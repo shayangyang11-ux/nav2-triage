@@ -317,10 +317,16 @@ FILES = (
     "edge/linear.py",
     "edge/sensing.py",
     "evals/edge_shadow.py",
+    "evals/edge_library.py",
+    "evals/edge_sources.py",
+    "evals/edge_gate.py",
+    "evals/edge_label_view.py",
+    "evals/edge_dataset_view.py",
     "evals/shadow_view.py",
     "scripts/fit_edge.py",
     "scripts/compare_edge.py",
     "examples/edge/logit-v1.json",
+    "examples/edge/logit-v2.json",
     "docs/edge-shadow.md",
     "edge/worker.py",
     "edge/runtime.py",
@@ -333,6 +339,7 @@ FILES = (
     "evals/device_evidence.py",
     "evals/device_view.py",
     "scripts/edge_station.py",
+    "scripts/edge_dataset.py",
     "scripts/ros2_edge_smoke.py",
     "docs/edge-device.md",
     "edge/deployment.py",
@@ -341,6 +348,7 @@ FILES = (
     "scripts/edge_fleet.py",
     "evals/fleet_view.py",
     "docs/edge-service.md",
+    "docs/edge-dataset.md",
 )
 
 

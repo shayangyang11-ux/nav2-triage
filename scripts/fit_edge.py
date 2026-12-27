@@ -43,7 +43,7 @@ def training_set():
                         yield (*obs.values, 1.0), int(target)
 
 
-def fit():
+def fit(*, candidate=False):
     rows = list(training_set())
     weights = [0.0] * (len(FEATURES) + 1)
     for _ in range(180):
@@ -51,6 +51,10 @@ def fit():
         for x, y in rows:
             z = sum(a * b for a, b in zip(weights, x, strict=True))
             error = 1 / (1 + math.exp(-z)) - y
+            # Predeclared cost-sensitive variant. Penalize missing scan interruptions
+            # twice as much, using only the synthetic injection schedule.
+            if candidate and y and x[FEATURES.index("is_repeat")] == 0:
+                error *= 2
             for i, value in enumerate(x):
                 grad[i] += error * value
         for i, g in enumerate(grad):
@@ -58,7 +62,7 @@ def fit():
     params = [round(v, 8) for v in weights]
     model = {
         "schema": SCHEMA,
-        "version": "0.1.0",
+        "version": "0.2.0" if candidate else "0.1.0",
         "features": FEATURES,
         "weights": params[:-1],
         "bias": params[-1],
@@ -69,8 +73,10 @@ def fit():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    path = parser.parse_args().output
-    data = fit()
+    parser.add_argument("--candidate", action="store_true")
+    args = parser.parse_args()
+    path = args.output
+    data = fit(candidate=args.candidate)
     path.parent.mkdir(exist_ok=True, parents=True)
     with path.open("xb") as f:
         f.write(data)
