@@ -49,7 +49,7 @@ def coverage(label, clips):
 
 
 def trial(recording, config, limits, folder, verify):
-    identity, frames, labels, source = recording
+    identity, frames, _, _ = recording
     start, end = identity["start_ms"], identity["end_ms"]
     alerts = replay(
         frames,
@@ -59,6 +59,12 @@ def trial(recording, config, limits, folder, verify):
         silence_ms=config.silence_ms,
         poll_ms=POLL_MS,
     )
+    return retain(recording, alerts, config, limits, folder, verify)
+
+
+def retain(recording, alerts, config, limits, folder, verify):
+    identity, _, labels, source = recording
+    start, end = identity["start_ms"], identity["end_ms"]
     policy = limits.policy(start, end, config.pre_ms, config.post_ms)
     decisions = [{**asdict(a), **asdict(policy.offer(a.at_ms))} for a in alerts]
     clips = export_clips(source, identity, policy.windows, limits.max_mcap_bytes, folder, verify)

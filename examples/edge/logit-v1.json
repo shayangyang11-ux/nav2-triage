@@ -1,0 +1,17 @@
+{
+  "schema": "edge-logit/v1",
+  "version": "0.1.0",
+  "features": [
+    "elapsed_periods",
+    "elapsed_seconds",
+    "peer_age_periods",
+    "is_repeat"
+  ],
+  "weights": [
+    1.05553675,
+    0.24491924,
+    -0.73981046,
+    1.78465996
+  ],
+  "bias": -4.30662949
+}

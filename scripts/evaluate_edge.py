@@ -19,7 +19,7 @@ EXAMPLE = ROOT / "examples/collector/window-gap.json"
 POLL_MS = 100
 
 
-def recordings(workspace: Path):
+def recordings_with_odometry(workspace: Path):
     with (workspace / "campaign.json").open("rb") as stream:
         data = stream.read(262145)
     if len(data) > 262144:
@@ -68,7 +68,13 @@ def recordings(workspace: Path):
             "end_ms": end,
             "frames": len(frames),
         }
-        yield identity, frames, labels, runner.recording_path(job, i)
+        odometry = [t for t, _ in trace.odom if start <= t < end]
+        yield (identity, frames, labels, runner.recording_path(job, i)), odometry
+
+
+def recordings(workspace: Path):
+    for recording, _ in recordings_with_odometry(workspace):
+        yield recording
 
 
 def trials(workspace: Path, config: WindowConfig):

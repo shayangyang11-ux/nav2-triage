@@ -314,6 +314,14 @@ FILES = (
     "scripts/retain_edge.py",
     "examples/edge/corridor.zip",
     "docs/edge-retention.md",
+    "edge/linear.py",
+    "edge/sensing.py",
+    "evals/edge_shadow.py",
+    "evals/shadow_view.py",
+    "scripts/fit_edge.py",
+    "scripts/compare_edge.py",
+    "examples/edge/logit-v1.json",
+    "docs/edge-shadow.md",
 )
 
 

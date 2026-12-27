@@ -4,7 +4,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from edge.timing import MS, TimingWatch
+from edge.sensing import Rules, ticks
 
 
 @dataclass(frozen=True)
@@ -48,30 +48,12 @@ def replay(
     poll_ms: int = 100,
 ) -> list[Alert]:
     """Header times and arrivals only. Never look at the schedule or monitor feedback."""
-    if poll_ms < 1 or not 0 <= start_ms < end_ms:
-        raise ValueError("Invalid replay clock")
-    watch = TimingWatch(repeat_ms, silence_ms)
-    result: list[Alert] = []
-    poll_at = start_ms
-
-    def advance(until: int) -> None:
-        nonlocal poll_at
-        while poll_at < until:
-            if cause := watch.poll(poll_at * MS):
-                result.append(Alert(cause, poll_at))
-            poll_at += poll_ms
-
-    for at, stamp in frames:
-        if not start_ms <= at < end_ms:
-            raise ValueError("Arrival outside replay")
-        advance(at)
-        if cause := watch.poll(at * MS):
-            result.append(Alert(cause, at))
-        if cause := watch.receive(at * MS, stamp * MS):
-            result.append(Alert(cause, at))
-        poll_at = at + poll_ms
-    advance(end_ms)
-    return result
+    watch = Rules(repeat_ms, silence_ms)
+    return [
+        Alert(cause, tick.at_ms)
+        for tick in ticks(frames, (), start_ms, end_ms, poll_ms)
+        if (cause := watch.step(tick))
+    ]
 
 
 def score(
