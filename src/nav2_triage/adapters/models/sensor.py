@@ -5,7 +5,7 @@ from nav2_triage.harness.protocol import Action, Citation, Collect, Context, Ins
 
 
 class SensorPlanner(ScriptedModel):
-    model_id = "sensor_timing_v1"
+    model_id = "sensor_timing_v2"
 
     def select(self, context: Context) -> Action:
         results = {r.tool: r.result for r in context.receipts}
@@ -20,14 +20,13 @@ class SensorPlanner(ScriptedModel):
         def inspect(tool: str) -> Inspect:
             return Inspect(kind="inspect", tool=tool, arguments=context.scope)
 
+        if context.guidance and context.guidance.options:
+            return inspect(context.guidance.options[0].tool)
         if "scan_clocks" not in results:
             return inspect("scan_clocks")
         kind = results["scan_clocks"].get("pattern")
         if kind in ("header_only", "unknown"):
             return collect("source_clock")
-        for tool in ("odom_continuity", "imu_continuity", "common_overlap"):
-            if tool not in results and any(t.name == tool for t in context.tools):
-                return inspect(tool)
         states = {r.get("state") for k, r in results.items() if k.endswith("_continuity")}
         if not states or not states <= {"continuous", "shared"}:
             return collect("reference_coverage")
@@ -47,4 +46,7 @@ class SensorPlanner(ScriptedModel):
             verdict = "shared_stamps" if kind == "both" and supported else "shared_gap"
         else:
             verdict = "record_gap" if kind == "record_only" else "scan_gap"
+            follow = results.get("scan_followup")
+            if verdict == "record_gap" and follow and follow.get("state") == "compressed":
+                verdict = "record_burst"
         return Submit(kind="submit", verdict=verdict, citations=refs)

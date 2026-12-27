@@ -45,10 +45,13 @@ def run(
     window=EXAMPLE,
     verify=False,
     investigate=False,
+    compare_policy=False,
     imu=None,
     focus=None,
 ):
     config = policy(window)
+    if compare_policy and not investigate:
+        raise ValueError("--compare-policy requires --investigate")
     if bool(archive) == bool(bag) or (archive and (scan or odom)):
         raise ValueError("Select exactly one source. Topic overrides apply only to local bags.")
     manifest = None
@@ -67,7 +70,7 @@ def run(
         row = analyze(name, info, tracks, config)
         rows.append(row)
         if investigate:
-            reviews.append(edge_investigation.review(row, tracks, config, focus))
+            reviews.append(edge_investigation.review(row, tracks, config, focus, compare_policy))
     result = {
         "schema_version": "edge-preflight/v1",
         "scope": "offline_unlabelled",
@@ -82,6 +85,8 @@ def run(
         from evals.edge_investigation_view import render_review
 
         report = edge_investigation.report(result, reviews)
+        if report["comparison"] is not None:
+            print("policy comparison", report["comparison"])
         artifact(output / "investigation.json", encode(report), verify)
         artifact(output / "investigation.html", render_review(report).encode(), verify)
         for record in reviews:
@@ -102,6 +107,11 @@ def main():
     )
     parser.add_argument("--imu-topic", help="Optional independent IMU for a local DB3")
     parser.add_argument(
+        "--compare-policy",
+        action="store_true",
+        help="Also replay fixed-order checks and a scan-clock rule",
+    )
+    parser.add_argument(
         "--focus-row",
         type=int,
         help="Inspect only the interval starting at this local scan message ID",
@@ -119,6 +129,7 @@ def main():
         window=args.window,
         verify=args.verify,
         investigate=args.investigate,
+        compare_policy=args.compare_policy,
         imu=args.imu_topic,
         focus=args.focus_row,
     )

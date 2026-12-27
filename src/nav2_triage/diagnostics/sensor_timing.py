@@ -19,6 +19,26 @@ def delta(a: Point, b: Point) -> int | None:
     return None if not a.stamp or not b.stamp else b.stamp - a.stamp
 
 
+FOLLOW_PAIRS = 3
+
+
+def follow_state(start: Point, tail: tuple[Point, ...], limit: int) -> str:
+    """Only the immediately following pairs count. Never bridge a second anomaly."""
+    if len(tail) != FOLLOW_PAIRS:
+        return "short"
+    compressed = True
+    for a, b in pairwise((start, *tail)):
+        logged = b.log - a.log
+        stamp = delta(a, b)
+        if stamp is None or not 0 < stamp < limit:
+            return "stamp_conflict"
+        if not 0 <= logged < limit:
+            return "new_gap"
+        if 2 * logged > stamp:
+            compressed = False
+    return "compressed" if compressed else "not_compressed"
+
+
 @dataclass(frozen=True, slots=True)
 class Gap:
     before: Point

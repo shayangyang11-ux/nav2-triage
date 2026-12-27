@@ -20,8 +20,13 @@ FINDINGS = {
     ),
     "record_gap": (
         "仅扫描记录空档",
-        "参照流持续更新，扫描记录间隔达到阈值，扫描头部时间增量较短。消息可能集中到达或写入。",
+        "参照流持续更新，扫描记录间隔达到阈值，扫描头部时间增量较短。后续数据未能证实连续三对集中记录。",
         "补采发布、订阅回调及录包入队的单调时间，核对 DDS 丢包计数和写盘等待。",
+    ),
+    "record_burst": (
+        "空档后集中记录",
+        "参照流持续更新。扫描记录出现空档，随后连续三对扫描的记录间隔均不超过各自头部增量的一半。这只能说明记录节奏发生了变化。",
+        "对照发布端、订阅回调与录包入队的单调时间，定位从哪里开始集中。核对帧号与队列深度，单凭录制无法排除丢帧。",
     ),
     "shared_gap": (
         "多路记录空档，头部证据不足",
@@ -57,11 +62,50 @@ TOOLS = {
     "odom_continuity": "核查里程计",
     "imu_continuity": "核查 IMU",
     "common_overlap": "求三路交集",
+    "scan_followup": "核查随后三对扫描",
+}
+REASONS = {
+    "compare_clocks": "区分头部与记录时间异常",
+    "test_common_path": "查找共同空档",
+    "cross_check_peer": "核对第二路参照",
+    "check_joint_silence": "排除彼此错开的空档",
+    "check_next_frames": "检查恢复后的记录节奏",
+}
+FOLLOW_STATES = {
+    "compressed": "三对均集中记录",
+    "not_compressed": "未连续满足三对",
+    "short": "窗口内后续帧不足",
+    "stamp_conflict": "头部异常或再次出现长间隔",
+    "new_gap": "记录再次出现空档",
 }
 
 
 def ms(value):
+    if value not in (None, "unknown") and 0 < abs(int(value)) < 1_000_000:
+        return f"{int(value) / 1000:,.3f} μs"
     return "未知" if value in (None, "unknown") else f"{int(value) / 1e6:,.2f} ms"
+
+
+def followup(start, values):
+    result = [f'<div class="signal"><strong>后续扫描 · {FOLLOW_STATES[values["state"]]}</strong>']
+    for i in range(1, int(values["pairs"]) + 1):
+        end = values[f"row_{i}"]
+        logged, stamped = ms(values[f"record_ns_{i}"]), ms(values[f"header_ns_{i}"])
+        result.append(
+            f'<div class="spread"><span>#{start} → #{end}</span><span>记录 {logged}</span><span>头部 {stamped}</span></div>'
+        )
+        start = end
+    return "".join(result) + "</div>"
+
+
+def comparison(summary):
+    if summary is None:
+        return ""
+    fixed, clock = summary["all"], summary["clock"]
+    return f"""<aside><strong>同一区间对照 · {fixed["pairs"]} 组</strong><br>
+    按证据选择检查 {fixed["adaptive_calls"]} 次，按扫描时钟筛选 {clock["fixed_calls"]} 次，固定顺序查完可用项 {fixed["fixed_calls"]} 次。
+    <br>与时钟规则、全部检查分别对比，结论分歧 {clock["decision_mismatches"]} / {fixed["decision_mismatches"]} 组，共用工具证据不一致 {clock["evidence_mismatches"]} / {fixed["evidence_mismatches"]} 组。
+    <br><small>两种策略共用判据。只统计工具执行次数，结论一致率不代表故障诊断准确率。</small></aside>"""
 
 
 def track(role, review, values):
@@ -99,10 +143,21 @@ def card(record, r):
         lines += "<small>横轴为两帧扫描之间的记录时间。每格为区间的 1/96，绿色表示有记录，橙线标出最长连续空档。</small>"
     if "common_overlap" in facts:
         lines += f"<p>三路最长共同空档　{ms(facts['common_overlap']['overlap_ns'])}</p>"
+    if "scan_followup" in facts:
+        lines += followup(r["rows"][1], facts["scan_followup"])
     evidence = "".join(
-        f'<div class="spread"><span>{i}　{TOOLS[c["tool"]]}</span><code title="{c["result"]["evidence_ids"][0]}">{c["result"]["evidence_ids"][0][:16]}</code></div>'
+        f'<div class="spread"><span>{i}　{TOOLS[c["tool"]]} · {REASONS[r["plans"][i - 1]["options"][0]["reason"]]}</span><code title="{c["result"]["evidence_ids"][0]}">{c["result"]["evidence_ids"][0][:16]}</code></div>'
         for i, c in enumerate(r["calls"], 1)
     )
+    if r["comparison"]:
+        for key, label in (("clock", "时钟规则"), ("all", "全部检查")):
+            pair = r["comparison"][key]
+            outcome = (
+                "一致"
+                if pair["same_decision"] and pair["same_common_results"]
+                else "存在分歧，需核对"
+            )
+            evidence += f"<p>{label} · {pair['fixed_calls']} 次检查 · {outcome}</p>"
     ids = " · ".join(escape(t) for t in record["mapping"].values())
     start, end = r["rows"]
     label = "下一帧预计在留证窗外" if r["window_short"] else ""
@@ -140,13 +195,14 @@ def render_review(report):
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
     <title>多传感器调查 · Nav2 Triage</title><style>{STYLE}{CSS}</style>
-    <main><header><div class="spread"><strong>NAV2 TRIAGE　/　EA-010</strong>
+    <main><header><div class="spread"><strong>NAV2 TRIAGE　/　EA-011</strong>
     <span><a href="index.html">采集预检与来源</a>　<a href="investigation.json">调查明细</a></span></div>
     <h1>多传感器时序调查</h1>
     本地规则规划 · 阈值 {report["window"]["silence_ms"]} ms · 已复核 {len(cases)} 段，未复核 {pending} 段</header>
-    <div class="grid"><article>仅扫描记录空档<b>{counts["record_gap"]}</b></article>
+    <div class="grid"><article>仅扫描记录空档<b>{counts["record_gap"] + counts["record_burst"]}</b><small>其中 {counts["record_burst"]} 段随后集中记录</small></article>
     <article>扫描双时钟空档<b>{counts["scan_gap"]}</b></article><article>多路共同空档<b>{counts["shared_gap"] + counts["shared_stamps"]}</b><small>其中 {counts["shared_stamps"]} 段各路头部间隔也长</small></article>
     <article>需补采或核对<b>{need}</b></article></div>
+    {comparison(report["comparison"])}
     <section><div class="controls"><select aria-label="录制" id="source"><option value="">全部录制</option>{sources}</select>
     <select aria-label="排查方向" id="kind"><option value="">全部排查方向</option>{choices}</select>
     <input id="row" placeholder="起始扫描行号" aria-label="起始扫描行号" inputmode="numeric"><small id="count"></small></div>
