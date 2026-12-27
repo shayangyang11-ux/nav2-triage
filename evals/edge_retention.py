@@ -48,7 +48,7 @@ def coverage(label, clips):
     return {"covered_by": None, "reason": "outside_windows"}
 
 
-def trial(recording, config, limits, folder, verify):
+def trial(recording, config, limits, folder, verify, *, peer=(), observe=None):
     identity, frames, _, _ = recording
     start, end = identity["start_ms"], identity["end_ms"]
     alerts = replay(
@@ -58,6 +58,8 @@ def trial(recording, config, limits, folder, verify):
         repeat_ms=config.repeat_ms,
         silence_ms=config.silence_ms,
         poll_ms=POLL_MS,
+        peer=peer,
+        observe=observe,
     )
     return retain(recording, alerts, config, limits, folder, verify)
 

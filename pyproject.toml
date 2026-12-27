@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "nav2-triage"
-version = "0.1.0.dev49"
+version = "0.1.0.dev50"
 description = "Bounded offline investigation of ROS 2 Nav2 navigation incidents"
 requires-python = ">=3.12"
 readme = "README.md"

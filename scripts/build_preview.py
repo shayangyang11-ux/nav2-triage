@@ -322,6 +322,12 @@ FILES = (
     "scripts/compare_edge.py",
     "examples/edge/logit-v1.json",
     "docs/edge-shadow.md",
+    "edge/worker.py",
+    "edge/runtime.py",
+    "edge/runtime_probe.py",
+    "evals/runtime_view.py",
+    "scripts/run_edge.py",
+    "docs/edge-runtime.md",
 )
 
 

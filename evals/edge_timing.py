@@ -1,10 +1,10 @@
 """Evaluate event detection separately from one-shot retention, using external labels."""
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
-from edge.sensing import Rules, ticks
+from edge.sensing import Rules, Tick, ticks
 
 
 @dataclass(frozen=True)
@@ -46,14 +46,18 @@ def replay(
     repeat_ms: int,
     silence_ms: int | None,
     poll_ms: int = 100,
+    peer: Iterable[int] = (),
+    observe: Callable[[Tick], bool] | None = None,
 ) -> list[Alert]:
     """Header times and arrivals only. Never look at the schedule or monitor feedback."""
     watch = Rules(repeat_ms, silence_ms)
-    return [
-        Alert(cause, tick.at_ms)
-        for tick in ticks(frames, (), start_ms, end_ms, poll_ms)
-        if (cause := watch.step(tick))
-    ]
+    alerts = []
+    for tick in ticks(frames, peer, start_ms, end_ms, poll_ms):
+        if cause := watch.step(tick):
+            alerts.append(Alert(cause, tick.at_ms))
+        if observe is not None:
+            observe(tick)
+    return alerts
 
 
 def score(

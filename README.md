@@ -4,7 +4,7 @@
 
 [MIT](LICENSE) · [架构](docs/architecture.md) · [开发路线](docs/roadmap.md) · [贡献指南](CONTRIBUTING.md) · [CI 配置模板（尚未启用）](docs/ci.yml)
 
-**开发预览版 · 0.1.0.dev49**　机器人在导航中突然停车，工程师需要判断哪一段最先改变了速度指令，停车保护是否正常，以及修复会不会引入新的风险。Nav2 Triage 把 ROS 2 MCAP、监控参数、Git 源码和仿真回执放在同一张工单里。受限 Agent 提出调查步骤，宿主核对工具权限、预算和证据引用，工程师审核隔离补丁。
+**开发预览版 · 0.1.0.dev50**　机器人在导航中突然停车，工程师需要判断哪一段最先改变了速度指令，停车保护是否正常，以及修复会不会引入新的风险。Nav2 Triage 把 ROS 2 MCAP、监控参数、Git 源码和仿真回执放在同一张工单里。受限 Agent 提出调查步骤，宿主核对工具权限、预算和证据引用，工程师审核隔离补丁。
 
 ![过期帧回归对照。左侧比较两次采样的帧龄与停车阈值，右侧列出速度、监控动作和录制摘要](docs/engineering-regression.png)
 
@@ -48,6 +48,8 @@ NAV2_TRIAGE_ENGINEERING=runs/engineering-demo/project.json uv run --locked nav2-
 **同一任务发生多次异常时，能留下几段可用证据？**　[离线多段留证演示](docs/edge-retention.md)附两份 Gazebo 录制。运行 `uv run --locked python -m scripts.retain_edge --demo --workbench --output runs/edge-demo`，打开 `runs/edge-demo/index.html` 对照事件和留存片段。无需 ROS 环境或模型密钥。
 
 **轻量模型能提前报警吗？**　运行 `uv run --locked python -m scripts.compare_edge --demo --output runs/edge-shadow`，打开 `runs/edge-shadow/index.html`。可逐段比较[固定规则与轻量分类器](docs/edge-shadow.md)在冻结、断流和正常低频扫描下的表现。两个检测器使用各自的留证预算，模型不会修改现场采集。
+
+**推理进程卡住时能否保住现场证据？**　运行 `uv run --locked python -m scripts.run_edge --demo --output runs/edge-runtime`，打开 `runs/edge-runtime/runtime.html`，查看队列峰值、进程内存、往返延迟与规则片段。[进程隔离与过载演示](docs/edge-runtime.md)还提供无需 ROS 的设备自检入口。
 
 **同一录制的配置差异**　[比较工单快照与外部 YAML](docs/configuration.md#同一录制对照两版配置)。列出字段来源、行号、监测范围和停车解释的变化。支持 HTML 与 JSON。
 

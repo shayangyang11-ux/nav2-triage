@@ -18,7 +18,7 @@ from nav2_triage.adapters.experiments.navigation import LocalNavigation
 from nav2_triage.application.experiments.campaign import Campaign
 from nav2_triage.bootstrap import local_runtime
 from nav2_triage.domain.retention import WindowConfig
-from scripts.evaluate_edge import ROOT, recordings
+from scripts.evaluate_edge import ROOT, recordings_with_odometry
 
 DEFAULT = ROOT / "examples/collector/window-corridor.json"
 DEMO_SHA = "c545be74e85af9e22c62d1ad67edcb21b1f027d1071eb56c4cd96dcbdc57ef7e"
@@ -74,7 +74,7 @@ def investigate(folder, rows):
     return count
 
 
-def run(workspaces, config, limits, folder, *, verify=False, workbench=False):
+def run(workspaces, config, limits, folder, *, verify=False, workbench=False, shadow=None):
     if config.repeat_role != "observation" or not config.repeat_ms or not config.silence_ms:
         raise ValueError("Expected observation timing thresholds")
     if not 1 <= len(workspaces) <= 16:
@@ -87,13 +87,29 @@ def run(workspaces, config, limits, folder, *, verify=False, workbench=False):
     rows = []
     seen = set()
     for workspace in workspaces:
-        for recording in recordings(workspace):
+        for recording, odometry in recordings_with_odometry(workspace):
             digest = recording[0]["recording_sha256"]
             if digest in seen:
                 raise ValueError("Duplicate recording")
             seen.add(digest)
             target = folder / f"recording-{len(rows) + 1:02d}"
-            rows.append(trial(recording, config, limits, target, verify))
+            if shadow is None:
+                rows.append(trial(recording, config, limits, target, verify))
+            else:
+                session = shadow.begin()
+                rows.append(
+                    trial(
+                        recording,
+                        config,
+                        limits,
+                        target,
+                        verify,
+                        peer=odometry,
+                        observe=session.offer,
+                    )
+                )
+                # Only collect model outputs once the authoritative clips have been read back.
+                shadow.complete(session, digest)
     if not rows or {p.name for p in folder.glob("recording-*")} != {
         f"recording-{i + 1:02d}" for i in range(len(rows))
     }:
