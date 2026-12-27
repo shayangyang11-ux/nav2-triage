@@ -307,6 +307,13 @@ FILES = (
     "evals/edge_timing.py",
     "scripts/evaluate_edge.py",
     "docs/edge-timing.md",
+    "edge/episodes.py",
+    "evals/edge_clips.py",
+    "evals/edge_retention.py",
+    "evals/retention_view.py",
+    "scripts/retain_edge.py",
+    "examples/edge/corridor.zip",
+    "docs/edge-retention.md",
 )
 
 

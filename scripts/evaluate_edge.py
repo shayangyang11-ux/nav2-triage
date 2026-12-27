@@ -19,7 +19,7 @@ EXAMPLE = ROOT / "examples/collector/window-gap.json"
 POLL_MS = 100
 
 
-def trials(workspace: Path, config: WindowConfig):
+def recordings(workspace: Path):
     with (workspace / "campaign.json").open("rb") as stream:
         data = stream.read(262145)
     if len(data) > 262144:
@@ -58,15 +58,7 @@ def trials(workspace: Path, config: WindowConfig):
             )
         if len(labels) != 2:
             raise ValueError("Both independent events are required")
-        scores = {}
-        for name, gap in (("repeat_only", None), ("combined", config.silence_ms)):
-            alerts = replay(
-                frames, start, end, repeat_ms=config.repeat_ms, silence_ms=gap, poll_ms=POLL_MS
-            )
-            scores[name] = asdict(
-                score(labels, alerts, start, end, pre_ms=config.pre_ms, post_ms=config.post_ms)
-            )
-        yield {
+        identity = {
             "campaign_sha256": sha256(data).hexdigest(),
             "recording_sha256": receipt.recording_sha256,
             "params_sha256": receipt.params_sha256,
@@ -75,8 +67,22 @@ def trials(workspace: Path, config: WindowConfig):
             "start_ms": start,
             "end_ms": end,
             "frames": len(frames),
-            "scores": scores,
         }
+        yield identity, frames, labels, runner.recording_path(job, i)
+
+
+def trials(workspace: Path, config: WindowConfig):
+    for identity, frames, labels, _ in recordings(workspace):
+        start, end = identity["start_ms"], identity["end_ms"]
+        scores = {}
+        for name, gap in (("repeat_only", None), ("combined", config.silence_ms)):
+            alerts = replay(
+                frames, start, end, repeat_ms=config.repeat_ms, silence_ms=gap, poll_ms=POLL_MS
+            )
+            scores[name] = asdict(
+                score(labels, alerts, start, end, pre_ms=config.pre_ms, post_ms=config.post_ms)
+            )
+        yield {**identity, "scores": scores}
 
 
 def summarize(rows, mode):

@@ -56,6 +56,9 @@ class LocalNavigation:
             / f"round-{index + 1}-attempt-{job.attempts[index]}"
         )
 
+    def recording_path(self, job: Campaign, index: int) -> Path:
+        return self._path(job, index) / "capture" / "mission.mcap"
+
     def _inspect(self, job: Campaign, index: int) -> tuple[Round, Trace]:
         folder = self._path(job, index)
         capture = folder / "capture"
@@ -77,7 +80,7 @@ class LocalNavigation:
         controls = _sha(
             json.dumps([environment, settings], sort_keys=True, allow_nan=False).encode()
         )
-        trace, recording = read_mission(capture / "mission.mcap")
+        trace, recording = read_mission(self.recording_path(job, index))
         receipt = assess(
             plan,
             trace,
