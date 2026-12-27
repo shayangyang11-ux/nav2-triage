@@ -1,0 +1,14 @@
+{
+  "version": "motion/v1",
+  "kinematics": "ackermann",
+  "odometry_source": "measured",
+  "adapters": [
+    {
+      "message_type": "demo_robot_msgs/msg/ChassisRequest",
+      "speed": "speed_mm_s",
+      "steering_angle": "angle_deg",
+      "linear_unit": "mm/s",
+      "angular_unit": "deg"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "driver-snapshot/v1",
+  "device_id": "amr-02",
+  "observed_unix_s": 1700030120,
+  "ros_version": "2",
+  "ros_distro": "jazzy",
+  "domain_id": 16,
+  "packages": {
+    "diff_drive_controller": true
+  },
+  "mcap_writer": true,
+  "graph_status": "observed",
+  "topics": {
+    "/fleet/amr_02/drive": [
+      {
+        "direction": "subscriber",
+        "node": "/fleet/amr_02/controller",
+        "message_type": "geometry_msgs/msg/TwistStamped",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      }
+    ],
+    "/fleet/amr_02/odom": [
+      {
+        "direction": "publisher",
+        "node": "/fleet/amr_02/controller",
+        "message_type": "nav_msgs/msg/Odometry",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      }
+    ]
+  }
+}

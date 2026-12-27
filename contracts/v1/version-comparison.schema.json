@@ -1,0 +1,128 @@
+{
+  "$defs": {
+    "CandidateVersion": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "git": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GitSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "sha256",
+        "git"
+      ],
+      "title": "CandidateVersion",
+      "type": "object"
+    },
+    "Commit": {
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+      "type": "string"
+    },
+    "GitSource": {
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "commit",
+        "path"
+      ],
+      "title": "GitSource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "version-comparison/v1",
+      "default": "version-comparison/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "case_id": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "origin_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Origin Sha256",
+      "type": "string"
+    },
+    "reference_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Reference Sha256",
+      "type": "string"
+    },
+    "control_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Control Sha256",
+      "type": "string"
+    },
+    "candidate": {
+      "$ref": "#/$defs/CandidateVersion"
+    },
+    "mode": {
+      "enum": [
+        "fixture_only",
+        "approved_patch"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "review_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Review Id"
+    },
+    "schedule_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Schedule Sha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "case_id",
+    "origin_sha256",
+    "reference_sha256",
+    "control_sha256",
+    "candidate",
+    "mode",
+    "review_id",
+    "schedule_sha256"
+  ],
+  "title": "GateInput",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

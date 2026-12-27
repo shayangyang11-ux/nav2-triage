@@ -1,0 +1,294 @@
+{
+  "$defs": {
+    "ComponentCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "missing_packages": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Packages",
+          "type": "array"
+        },
+        "unknown_packages": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unknown Packages",
+          "type": "array"
+        },
+        "interfaces": {
+          "items": {
+            "$ref": "#/$defs/InterfaceCheck"
+          },
+          "title": "Interfaces",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "blocked",
+            "review",
+            "matched"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "required",
+        "missing_packages",
+        "unknown_packages",
+        "interfaces",
+        "status"
+      ],
+      "title": "ComponentCheck",
+      "type": "object"
+    },
+    "Endpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "publisher",
+            "subscriber"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "node": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Node"
+        },
+        "message_type": {
+          "maxLength": 256,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*/msg/[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "reliability": {
+          "pattern": "^[A-Z_]{1,48}$",
+          "title": "Reliability",
+          "type": "string"
+        },
+        "durability": {
+          "pattern": "^[A-Z_]{1,48}$",
+          "title": "Durability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "node",
+        "message_type",
+        "reliability",
+        "durability"
+      ],
+      "title": "Endpoint",
+      "type": "object"
+    },
+    "InterfaceCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "expected": {
+          "$ref": "#/$defs/RequiredEndpoint"
+        },
+        "observed": {
+          "items": {
+            "$ref": "#/$defs/Endpoint"
+          },
+          "title": "Observed",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "unobserved",
+            "absent",
+            "wrong_node",
+            "ambiguous_type",
+            "wrong_type",
+            "multiple",
+            "unverified_node",
+            "matched"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "expected",
+        "observed",
+        "status"
+      ],
+      "title": "InterfaceCheck",
+      "type": "object"
+    },
+    "RequiredEndpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "maxLength": 512,
+          "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+          "title": "Topic",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "publisher",
+            "subscriber"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "types": {
+          "items": {
+            "maxLength": 256,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*/msg/[A-Za-z][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Types",
+          "type": "array"
+        },
+        "node": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node"
+        }
+      },
+      "required": [
+        "topic",
+        "direction",
+        "types"
+      ],
+      "title": "RequiredEndpoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "driver-check/v1",
+      "default": "driver-check/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device_id": {
+      "title": "Device Id",
+      "type": "string"
+    },
+    "observed_unix_s": {
+      "title": "Observed Unix S",
+      "type": "integer"
+    },
+    "ros_distro": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ros Distro"
+    },
+    "domain_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Domain Id"
+    },
+    "graph_status": {
+      "title": "Graph Status",
+      "type": "string"
+    },
+    "mcap_writer": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Mcap Writer"
+    },
+    "components": {
+      "items": {
+        "$ref": "#/$defs/ComponentCheck"
+      },
+      "title": "Components",
+      "type": "array"
+    },
+    "blockers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Blockers",
+      "type": "array"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "blocked",
+        "review",
+        "matched"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "device_id",
+    "observed_unix_s",
+    "ros_distro",
+    "domain_id",
+    "graph_status",
+    "mcap_writer",
+    "components",
+    "blockers",
+    "notes",
+    "status"
+  ],
+  "title": "DriverCheck",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

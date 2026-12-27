@@ -1,0 +1,631 @@
+{
+  "$defs": {
+    "Assessment": {
+      "additionalProperties": false,
+      "properties": {
+        "item": {
+          "exclusiveMaximum": 48,
+          "minimum": 0,
+          "title": "Item",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "covered",
+            "missing",
+            "incomparable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item",
+        "status",
+        "reason"
+      ],
+      "title": "Assessment",
+      "type": "object"
+    },
+    "CaptureOrigin": {
+      "additionalProperties": false,
+      "properties": {
+        "recording_window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Window"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "field_context": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FieldContext"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "archive_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Archive Sha256",
+          "type": "string"
+        },
+        "recording_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Recording Sha256",
+          "type": "string"
+        },
+        "external_target_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "External Target Sha256"
+        },
+        "task_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Task Sha256",
+          "type": "string"
+        },
+        "task_id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "title": "Task Id",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "ros2",
+            "offline_replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "capture",
+            "recovery"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "completed",
+            "partial"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "messages": {
+          "exclusiveMinimum": 0,
+          "title": "Messages",
+          "type": "integer"
+        },
+        "findings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "follow_up": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FollowUp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "archive_sha256",
+        "recording_sha256",
+        "external_target_sha256",
+        "task_sha256",
+        "task_id",
+        "mode",
+        "origin",
+        "state",
+        "messages",
+        "findings",
+        "follow_up"
+      ],
+      "title": "CaptureOrigin",
+      "type": "object"
+    },
+    "FieldContext": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "field-context/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "archive_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Archive Sha256",
+          "type": "string"
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        },
+        "history_ns": {
+          "default": "0",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "History Ns",
+          "type": "string"
+        },
+        "software_version": {
+          "anyOf": [
+            {
+              "pattern": "^[a-zA-Z0-9_.+/-]{1,96}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Software Version"
+        },
+        "goal_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goal Id"
+        },
+        "source_timeout_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Timeout Ns"
+        },
+        "observation_header_on_log_clock": {
+          "default": false,
+          "title": "Observation Header On Log Clock",
+          "type": "boolean"
+        },
+        "investigation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InvestigationSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MotionReference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "schema_version",
+        "archive_sha256",
+        "window"
+      ],
+      "title": "FieldContext",
+      "type": "object"
+    },
+    "FollowUp": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "plan_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Plan Sha256",
+          "type": "string"
+        },
+        "include_startup": {
+          "title": "Include Startup",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "run_id",
+        "plan_sha256",
+        "include_startup"
+      ],
+      "title": "FollowUp",
+      "type": "object"
+    },
+    "Handoff": {
+      "additionalProperties": false,
+      "properties": {
+        "actor": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "title": "Actor",
+          "type": "string"
+        },
+        "review_version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Review Version"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Assessment"
+          },
+          "maxItems": 48,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "actor",
+        "review_version",
+        "items"
+      ],
+      "title": "Handoff",
+      "type": "object"
+    },
+    "InvestigationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "invalid_source/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "logger": {
+          "pattern": "^[a-zA-Z0-9_.-]{1,128}$",
+          "title": "Logger",
+          "type": "string"
+        },
+        "source_frame": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Source Frame",
+          "type": "string"
+        },
+        "target_frame": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Target Frame",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "logger",
+        "source_frame",
+        "target_frame"
+      ],
+      "title": "InvestigationSpec",
+      "type": "object"
+    },
+    "Material": {
+      "additionalProperties": false,
+      "properties": {
+        "capture": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CaptureOrigin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "bundle_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Bundle Id",
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Manifest Sha256",
+          "type": "string"
+        },
+        "recording_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Recording Sha256",
+          "type": "string"
+        },
+        "parameters_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Parameters Sha256"
+        },
+        "input_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Sha256",
+          "type": "string"
+        },
+        "incident_id": {
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "device_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Device Id"
+        },
+        "size_bytes": {
+          "exclusiveMinimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "coverage": {
+          "enum": [
+            "ok",
+            "partial",
+            "no_data"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "bundle_id",
+        "manifest_sha256",
+        "recording_sha256",
+        "parameters_sha256",
+        "input_sha256",
+        "incident_id",
+        "device_id",
+        "size_bytes",
+        "coverage",
+        "warnings"
+      ],
+      "title": "Material",
+      "type": "object"
+    },
+    "MotionReference": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "operator",
+            "video",
+            "external_log",
+            "synthetic"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "reference_id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "motion": {
+          "enum": [
+            "stopped",
+            "moving"
+          ],
+          "title": "Motion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "reference_id",
+        "motion"
+      ],
+      "title": "MotionReference",
+      "type": "object"
+    },
+    "RunLink": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "linked_utc": {
+          "title": "Linked Utc",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "linked_utc",
+        "version"
+      ],
+      "title": "RunLink",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "revision_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "ordinal": {
+      "minimum": 1,
+      "title": "Ordinal",
+      "type": "integer"
+    },
+    "parent_revision_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{32}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Parent Revision Id"
+    },
+    "source_run_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{32}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Source Run Id"
+    },
+    "relation": {
+      "enum": [
+        "initial",
+        "supplement",
+        "correction",
+        "reproduction"
+      ],
+      "title": "Relation",
+      "type": "string"
+    },
+    "reason": {
+      "maxLength": 240,
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+      "title": "Reason",
+      "type": "string"
+    },
+    "created_utc": {
+      "title": "Created Utc",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "material": {
+      "$ref": "#/$defs/Material"
+    },
+    "runs": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RunLink"
+      },
+      "title": "Runs",
+      "type": "array"
+    },
+    "handoff": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Handoff"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "revision_id",
+    "ordinal",
+    "parent_revision_id",
+    "source_run_id",
+    "relation",
+    "reason",
+    "created_utc",
+    "version",
+    "material"
+  ],
+  "title": "Revision",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

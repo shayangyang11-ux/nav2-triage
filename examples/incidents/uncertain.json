@@ -1,0 +1,38 @@
+{
+  "schema_version": "1",
+  "incident_id": "D01-uncertain",
+  "recording": "protection.mcap",
+  "window": {
+    "start_ns": "1600000000",
+    "end_ns": "2500000000"
+  },
+  "history_ns": "600000000",
+  "clock_domain": "simulation",
+  "role_clocks": {
+    "observation": {
+      "domain": "simulation",
+      "source": "recorder",
+      "header_on_log_clock": true
+    },
+    "monitor": {
+      "domain": "system",
+      "source": "other_host"
+    }
+  },
+  "deployment": {
+    "config_id": "synthetic-v1",
+    "source_timeout_ns": "500000000",
+    "stop_polygons": [
+      "FrontStop"
+    ]
+  },
+  "topics": {
+    "upstream": "/demo/cmd_vel_nav",
+    "smoothed": "/demo/cmd_vel_smoothed",
+    "output": "/demo/cmd_vel",
+    "odometry": "/demo/odom",
+    "navigation": "/demo/navigate_to_pose/_action/status",
+    "observation": "/demo/scan",
+    "monitor": "/demo/collision_monitor_state"
+  }
+}

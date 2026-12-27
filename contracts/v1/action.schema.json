@@ -1,0 +1,161 @@
+{
+  "$defs": {
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "call_id": {
+          "pattern": "^[0-9a-f]{32}:[1-8]:0$",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "call_id",
+        "evidence_ids"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Collect": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "collect",
+          "title": "Kind",
+          "type": "string"
+        },
+        "need": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Need",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 6,
+          "title": "Citations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "need",
+        "citations"
+      ],
+      "title": "Collect",
+      "type": "object"
+    },
+    "Inspect": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "inspect",
+          "title": "Kind",
+          "type": "string"
+        },
+        "tool": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Tool",
+          "type": "string"
+        },
+        "arguments": {
+          "$ref": "#/$defs/Scope"
+        }
+      },
+      "required": [
+        "kind",
+        "tool",
+        "arguments"
+      ],
+      "title": "Inspect",
+      "type": "object"
+    },
+    "Scope": {
+      "additionalProperties": false,
+      "properties": {
+        "recording_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recording_id",
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Scope",
+      "type": "object"
+    },
+    "Submit": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "submit",
+          "title": "Kind",
+          "type": "string"
+        },
+        "verdict": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Verdict",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 6,
+          "title": "Citations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "verdict",
+        "citations"
+      ],
+      "title": "Submit",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "collect": "#/$defs/Collect",
+      "inspect": "#/$defs/Inspect",
+      "submit": "#/$defs/Submit"
+    },
+    "propertyName": "kind"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Inspect"
+    },
+    {
+      "$ref": "#/$defs/Submit"
+    },
+    {
+      "$ref": "#/$defs/Collect"
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

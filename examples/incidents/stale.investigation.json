@@ -1,0 +1,908 @@
+{
+  "schema_version": "1",
+  "incident_id": "D01-stale",
+  "input_sha256": "54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01",
+  "recording_sha256": "0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65",
+  "rules": {
+    "version": "d01/1.2",
+    "source": "synthetic_baseline",
+    "zero_linear_m_s": 0.01,
+    "zero_angular_rad_s": 0.02,
+    "min_stop_ns": "200000000",
+    "max_gap_ns": "150000000",
+    "alignment_ns": "50000000",
+    "max_response_ns": "250000000",
+    "max_goal_age_ns": "1000000000"
+  },
+  "trace": {
+    "cache_scope": {
+      "plugin": "nav2_d01",
+      "plugin_version": "1.2.0",
+      "rules_sha256": "e913cdce75e483cfd8a75e7dd351b853e6a528fa440f3cb271ec6a4c568b70b6"
+    },
+    "version": "1",
+    "run_id": "55555555555555555555555555555555",
+    "model_id": "scripted_d01_v1",
+    "accounting": "offline_bytes",
+    "scope": {
+      "recording_id": "c5e7b3f69bc01e69533a59c520c821fd457d37c75311c83663a8b8931c5cb7a8",
+      "start_ns": "1600000000",
+      "end_ns": "2500000000"
+    },
+    "tools": [
+      {
+        "name": "inspect_recording",
+        "version": "1",
+        "permission": "read_snapshot",
+        "requires": [],
+        "max_bytes": 4096,
+        "timeout_ms": 5000
+      },
+      {
+        "name": "inspect_clock",
+        "version": "1",
+        "permission": "read_snapshot",
+        "requires": [
+          "inspect_recording"
+        ],
+        "max_bytes": 4096,
+        "timeout_ms": 5000
+      },
+      {
+        "name": "trace_velocity_chain",
+        "version": "1",
+        "permission": "read_snapshot",
+        "requires": [
+          "inspect_clock"
+        ],
+        "max_bytes": 4096,
+        "timeout_ms": 5000
+      },
+      {
+        "name": "inspect_navigation",
+        "version": "1",
+        "permission": "read_snapshot",
+        "requires": [
+          "trace_velocity_chain"
+        ],
+        "max_bytes": 4096,
+        "timeout_ms": 5000
+      },
+      {
+        "name": "inspect_observation",
+        "version": "1",
+        "permission": "read_snapshot",
+        "requires": [
+          "trace_velocity_chain"
+        ],
+        "max_bytes": 4096,
+        "timeout_ms": 5000
+      }
+    ],
+    "limits": {
+      "steps": 8,
+      "tools": 6,
+      "wall_ms": 120000,
+      "model_ms": 30000,
+      "tokens": 60000,
+      "output_tokens": 4096,
+      "context_bytes": 16384,
+      "cost_microusd": 0
+    },
+    "metrics": {
+      "steps": 6,
+      "attempts": 6,
+      "executions": 5,
+      "cache_hits": 0,
+      "rejected": 0,
+      "elapsed_ms": 0,
+      "usage": {
+        "input_tokens": 18005,
+        "output_tokens": 2748,
+        "cost_microusd": 0
+      },
+      "usage_known": true
+    },
+    "events": [
+      {
+        "schema_version": "1",
+        "seq": 1,
+        "step": 0,
+        "elapsed_ms": 0,
+        "kind": "started",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": null
+      },
+      {
+        "schema_version": "1",
+        "seq": 2,
+        "step": 1,
+        "elapsed_ms": 0,
+        "kind": "request",
+        "attempt": 1,
+        "offered": [
+          "inspect_recording"
+        ],
+        "context_sha256": "0e6b9507125ffaa572701d92d7dacb8aec90cfe5e5233b36ddb6d7d43b07b081",
+        "reservation": {
+          "input_tokens": 343,
+          "cost_microusd": 0
+        },
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 3,
+        "step": 1,
+        "elapsed_ms": 0,
+        "kind": "response",
+        "attempt": 1,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": {
+          "input_tokens": 343,
+          "output_tokens": 187,
+          "cost_microusd": 0
+        }
+      },
+      {
+        "schema_version": "1",
+        "seq": 4,
+        "step": 1,
+        "elapsed_ms": 0,
+        "kind": "intent",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": "inspect_recording",
+        "call_id": "55555555555555555555555555555555:1:0",
+        "query_sha256": "0a5af6e1e9f7e8e3bb510a429e042b23545aa000e8c5994537902b437dfb12d2",
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 5,
+        "step": 1,
+        "elapsed_ms": 0,
+        "kind": "receipt",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": "inspect_recording",
+        "call_id": "55555555555555555555555555555555:1:0",
+        "query_sha256": "0a5af6e1e9f7e8e3bb510a429e042b23545aa000e8c5994537902b437dfb12d2",
+        "code": "partial",
+        "usage": null
+      },
+      {
+        "schema_version": "1",
+        "seq": 6,
+        "step": 2,
+        "elapsed_ms": 0,
+        "kind": "request",
+        "attempt": 1,
+        "offered": [
+          "inspect_recording",
+          "inspect_clock"
+        ],
+        "context_sha256": "52537ed17ddc392a07768349385deee7c6e64bb90fba15d0493894d31895fc45",
+        "reservation": {
+          "input_tokens": 1326,
+          "cost_microusd": 0
+        },
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 7,
+        "step": 2,
+        "elapsed_ms": 0,
+        "kind": "response",
+        "attempt": 1,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": {
+          "input_tokens": 1326,
+          "output_tokens": 183,
+          "cost_microusd": 0
+        }
+      },
+      {
+        "schema_version": "1",
+        "seq": 8,
+        "step": 2,
+        "elapsed_ms": 0,
+        "kind": "intent",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": "inspect_clock",
+        "call_id": "55555555555555555555555555555555:2:0",
+        "query_sha256": "a003b94425c18fc2190949f2ad1187800601e50364909db001f367b84374a5f4",
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 9,
+        "step": 2,
+        "elapsed_ms": 0,
+        "kind": "receipt",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": "inspect_clock",
+        "call_id": "55555555555555555555555555555555:2:0",
+        "query_sha256": "a003b94425c18fc2190949f2ad1187800601e50364909db001f367b84374a5f4",
+        "code": "ok",
+        "usage": null
+      },
+      {
+        "schema_version": "1",
+        "seq": 10,
+        "step": 3,
+        "elapsed_ms": 0,
+        "kind": "request",
+        "attempt": 1,
+        "offered": [
+          "inspect_recording",
+          "inspect_clock",
+          "trace_velocity_chain"
+        ],
+        "context_sha256": "cfab3fd423c5d6f5e5c34690655f33c143ea3a09101c6591afb6360d3321f8bf",
+        "reservation": {
+          "input_tokens": 2231,
+          "cost_microusd": 0
+        },
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 11,
+        "step": 3,
+        "elapsed_ms": 0,
+        "kind": "response",
+        "attempt": 1,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": {
+          "input_tokens": 2231,
+          "output_tokens": 190,
+          "cost_microusd": 0
+        }
+      },
+      {
+        "schema_version": "1",
+        "seq": 12,
+        "step": 3,
+        "elapsed_ms": 0,
+        "kind": "intent",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": "trace_velocity_chain",
+        "call_id": "55555555555555555555555555555555:3:0",
+        "query_sha256": "d6dfa64431523396c5914973878874cab9e772d099d3492a0e4aeaa99aa6c5be",
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 13,
+        "step": 3,
+        "elapsed_ms": 0,
+        "kind": "receipt",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": "trace_velocity_chain",
+        "call_id": "55555555555555555555555555555555:3:0",
+        "query_sha256": "d6dfa64431523396c5914973878874cab9e772d099d3492a0e4aeaa99aa6c5be",
+        "code": "ok",
+        "usage": null
+      },
+      {
+        "schema_version": "1",
+        "seq": 14,
+        "step": 4,
+        "elapsed_ms": 0,
+        "kind": "request",
+        "attempt": 1,
+        "offered": [
+          "inspect_recording",
+          "inspect_clock",
+          "trace_velocity_chain",
+          "inspect_navigation",
+          "inspect_observation"
+        ],
+        "context_sha256": "2ecbd629219dbfeb383efcc0ea22f83701621e801225a1338244824e9170b8a5",
+        "reservation": {
+          "input_tokens": 4235,
+          "cost_microusd": 0
+        },
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 15,
+        "step": 4,
+        "elapsed_ms": 0,
+        "kind": "response",
+        "attempt": 1,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": {
+          "input_tokens": 4235,
+          "output_tokens": 188,
+          "cost_microusd": 0
+        }
+      },
+      {
+        "schema_version": "1",
+        "seq": 16,
+        "step": 4,
+        "elapsed_ms": 0,
+        "kind": "intent",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": "inspect_navigation",
+        "call_id": "55555555555555555555555555555555:4:0",
+        "query_sha256": "45227d700cb0001e83cda09eb46c0976fe954d4eb242ce2c68e2ff41cf4176dd",
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 17,
+        "step": 4,
+        "elapsed_ms": 0,
+        "kind": "receipt",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": "inspect_navigation",
+        "call_id": "55555555555555555555555555555555:4:0",
+        "query_sha256": "45227d700cb0001e83cda09eb46c0976fe954d4eb242ce2c68e2ff41cf4176dd",
+        "code": "ok",
+        "usage": null
+      },
+      {
+        "schema_version": "1",
+        "seq": 18,
+        "step": 5,
+        "elapsed_ms": 0,
+        "kind": "request",
+        "attempt": 1,
+        "offered": [
+          "inspect_recording",
+          "inspect_clock",
+          "trace_velocity_chain",
+          "inspect_navigation",
+          "inspect_observation"
+        ],
+        "context_sha256": "65884caf8de5d58ce847b52c358b27e8c1c198efd7a1bc52c15847c98c787bdb",
+        "reservation": {
+          "input_tokens": 4604,
+          "cost_microusd": 0
+        },
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 19,
+        "step": 5,
+        "elapsed_ms": 0,
+        "kind": "response",
+        "attempt": 1,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": {
+          "input_tokens": 4604,
+          "output_tokens": 189,
+          "cost_microusd": 0
+        }
+      },
+      {
+        "schema_version": "1",
+        "seq": 20,
+        "step": 5,
+        "elapsed_ms": 0,
+        "kind": "intent",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": "inspect_observation",
+        "call_id": "55555555555555555555555555555555:5:0",
+        "query_sha256": "ce006be91c608f3c56f1eaab088a5c29d0ec7221efd1ff5eccdd1c8c1643d502",
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 21,
+        "step": 5,
+        "elapsed_ms": 0,
+        "kind": "receipt",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": "inspect_observation",
+        "call_id": "55555555555555555555555555555555:5:0",
+        "query_sha256": "ce006be91c608f3c56f1eaab088a5c29d0ec7221efd1ff5eccdd1c8c1643d502",
+        "code": "ok",
+        "usage": null
+      },
+      {
+        "schema_version": "1",
+        "seq": 22,
+        "step": 6,
+        "elapsed_ms": 0,
+        "kind": "request",
+        "attempt": 1,
+        "offered": [
+          "inspect_recording",
+          "inspect_clock",
+          "trace_velocity_chain",
+          "inspect_navigation",
+          "inspect_observation"
+        ],
+        "context_sha256": "70fee2c4973fe6a1eef446467ed92331d6de7b09227bc22eba7baafdc8c86a20",
+        "reservation": {
+          "input_tokens": 5266,
+          "cost_microusd": 0
+        },
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": null
+      },
+      {
+        "duration_us": 0,
+        "schema_version": "1",
+        "seq": 23,
+        "step": 6,
+        "elapsed_ms": 0,
+        "kind": "response",
+        "attempt": 1,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": null,
+        "usage": {
+          "input_tokens": 5266,
+          "output_tokens": 1811,
+          "cost_microusd": 0
+        }
+      },
+      {
+        "schema_version": "1",
+        "seq": 24,
+        "step": 6,
+        "elapsed_ms": 0,
+        "kind": "validating",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": "submit",
+        "usage": null
+      },
+      {
+        "schema_version": "1",
+        "seq": 25,
+        "step": 6,
+        "elapsed_ms": 0,
+        "kind": "completed",
+        "attempt": null,
+        "offered": null,
+        "context_sha256": null,
+        "reservation": null,
+        "tool": null,
+        "call_id": null,
+        "query_sha256": null,
+        "code": "submit",
+        "usage": null
+      }
+    ],
+    "receipts": [
+      {
+        "call_id": "55555555555555555555555555555555:1:0",
+        "tool": "inspect_recording",
+        "query_sha256": "0a5af6e1e9f7e8e3bb510a429e042b23545aa000e8c5994537902b437dfb12d2",
+        "result": {
+          "status": "partial",
+          "facts": [
+            {
+              "name": "rules",
+              "value": "d01_v1"
+            },
+            {
+              "name": "upstream",
+              "value": "resolved"
+            },
+            {
+              "name": "upstream_count",
+              "value": "9"
+            },
+            {
+              "name": "smoothed",
+              "value": "resolved"
+            },
+            {
+              "name": "smoothed_count",
+              "value": "9"
+            },
+            {
+              "name": "output",
+              "value": "resolved"
+            },
+            {
+              "name": "output_count",
+              "value": "9"
+            },
+            {
+              "name": "odometry",
+              "value": "resolved"
+            },
+            {
+              "name": "odometry_count",
+              "value": "9"
+            },
+            {
+              "name": "observation",
+              "value": "resolved"
+            },
+            {
+              "name": "observation_count",
+              "value": "8"
+            },
+            {
+              "name": "navigation",
+              "value": "resolved"
+            },
+            {
+              "name": "navigation_count",
+              "value": "1"
+            },
+            {
+              "name": "monitor",
+              "value": "resolved"
+            },
+            {
+              "name": "monitor_count",
+              "value": "1"
+            }
+          ],
+          "evidence_ids": [],
+          "quality_flags": []
+        },
+        "elapsed_ms": 0,
+        "cached_from": null
+      },
+      {
+        "call_id": "55555555555555555555555555555555:2:0",
+        "tool": "inspect_clock",
+        "query_sha256": "a003b94425c18fc2190949f2ad1187800601e50364909db001f367b84374a5f4",
+        "result": {
+          "status": "ok",
+          "facts": [
+            {
+              "name": "comparable",
+              "value": "yes"
+            }
+          ],
+          "evidence_ids": [
+            "adb6d7f099c6741d97063331c79b297568349dcedfc5b6d588d4271089539d00",
+            "f220814485a70b90fe9e5d4dde1afe20370830ee645d1e6b423eb4c1b430910b",
+            "7bcf524e00b294fc97c01c44e7c5f106e242dfab97ec28f3afd4e715e3b12c5d",
+            "57a0018356d115290d0ce278d3d912e72436dbc68cdccd6bc27fd795b2e3d8a6",
+            "1b9cda5d5c97e684de51dbe69d0e4c7d3fc29abcf94628d4c0c726af4ee2f279",
+            "5f0bac15effd3fe060509abae1fa9e4b51712d3559b8ca23b11983e3ff920bc3",
+            "4333ccb20396be5a513363988a67d3b4cce271f1d740a1e7cdd8eaddbf85b013"
+          ],
+          "quality_flags": []
+        },
+        "elapsed_ms": 0,
+        "cached_from": null
+      },
+      {
+        "call_id": "55555555555555555555555555555555:3:0",
+        "tool": "trace_velocity_chain",
+        "query_sha256": "d6dfa64431523396c5914973878874cab9e772d099d3492a0e4aeaa99aa6c5be",
+        "result": {
+          "status": "ok",
+          "facts": [
+            {
+              "name": "boundary",
+              "value": "smoothed_to_output"
+            },
+            {
+              "name": "upstream",
+              "value": "moving"
+            },
+            {
+              "name": "upstream_onset_ns",
+              "value": "unknown"
+            },
+            {
+              "name": "upstream_duration_ns",
+              "value": "unknown"
+            },
+            {
+              "name": "upstream_gap_ns",
+              "value": "100000000"
+            },
+            {
+              "name": "smoothed",
+              "value": "moving"
+            },
+            {
+              "name": "smoothed_onset_ns",
+              "value": "unknown"
+            },
+            {
+              "name": "smoothed_duration_ns",
+              "value": "unknown"
+            },
+            {
+              "name": "smoothed_gap_ns",
+              "value": "100000000"
+            },
+            {
+              "name": "output",
+              "value": "stopped"
+            },
+            {
+              "name": "output_onset_ns",
+              "value": "2000000000"
+            },
+            {
+              "name": "output_duration_ns",
+              "value": "400000000"
+            },
+            {
+              "name": "output_gap_ns",
+              "value": "100000000"
+            },
+            {
+              "name": "odometry",
+              "value": "stopped"
+            },
+            {
+              "name": "odometry_onset_ns",
+              "value": "2100000000"
+            },
+            {
+              "name": "odometry_duration_ns",
+              "value": "300000000"
+            },
+            {
+              "name": "odometry_gap_ns",
+              "value": "100000000"
+            }
+          ],
+          "evidence_ids": [
+            "80c79efbc42f19634dbbefff8b03e3e1fbda218d76d84022d848931f6f0354ac",
+            "2276cea9aa8830ee325dceac688fa6cea7f5ce9344599a23c15355bc57473bec",
+            "4672f8aa2668ac5712f643b1820b3185f0e71aec5678a6d2fbda30e9e9fb54df",
+            "1e8bf5e192567761619ef0cc6e9abd60074edb9184443665c5bc23fc73e0a1e3",
+            "dc31fa1b0f1d6261e37cab7183c7d8ad5598d84b7467191229bd20b47e98edb6",
+            "aaaeebadfcb200f15621c75c28dc29876e054c694e8bdacf75b50a9e1879f8ea",
+            "4c9b066ce62aed565f5cfff5ed60df1a6dc39060ec92b8d8c67b7e099d72cb30",
+            "6740fd9b87a4e82eca9cc8f8c50cf8b1d1e4cfbb955e521d1fdc95e50b2d9cc4",
+            "988bc19b914ca840de910a1691caba461b83e0f1b9c7252ac67019f4463c3b8a",
+            "1189afdc515153060010eb899d94c2501deb7f6f7e01e9dea4eaab787073eba8"
+          ],
+          "quality_flags": []
+        },
+        "elapsed_ms": 0,
+        "cached_from": null
+      },
+      {
+        "call_id": "55555555555555555555555555555555:4:0",
+        "tool": "inspect_navigation",
+        "query_sha256": "45227d700cb0001e83cda09eb46c0976fe954d4eb242ce2c68e2ff41cf4176dd",
+        "result": {
+          "status": "ok",
+          "facts": [
+            {
+              "name": "goal",
+              "value": "executing"
+            }
+          ],
+          "evidence_ids": [
+            "5f0bac15effd3fe060509abae1fa9e4b51712d3559b8ca23b11983e3ff920bc3"
+          ],
+          "quality_flags": []
+        },
+        "elapsed_ms": 0,
+        "cached_from": null
+      },
+      {
+        "call_id": "55555555555555555555555555555555:5:0",
+        "tool": "inspect_observation",
+        "query_sha256": "ce006be91c608f3c56f1eaab088a5c29d0ec7221efd1ff5eccdd1c8c1643d502",
+        "result": {
+          "status": "ok",
+          "facts": [
+            {
+              "name": "monitor",
+              "value": "invalid_source"
+            },
+            {
+              "name": "scan",
+              "value": "stale"
+            },
+            {
+              "name": "age_ns",
+              "value": "585000000"
+            },
+            {
+              "name": "timeout_ns",
+              "value": "500000000"
+            },
+            {
+              "name": "valid_return",
+              "value": "yes"
+            }
+          ],
+          "evidence_ids": [
+            "4333ccb20396be5a513363988a67d3b4cce271f1d740a1e7cdd8eaddbf85b013",
+            "8b78e9db2d3fc7a1173da4acb277038a96d0aeb9bd22c72f35b134ae288fe6ae",
+            "ab468bb055ba31095d25e40ed33f89f8b0b4e6b42a1da01a3fae933ab0e702e8"
+          ],
+          "quality_flags": []
+        },
+        "elapsed_ms": 0,
+        "cached_from": null
+      }
+    ],
+    "status": "completed",
+    "reason": "submit",
+    "accepted": {
+      "kind": "submit",
+      "verdict": "mechanism_supported",
+      "citations": [
+        {
+          "call_id": "55555555555555555555555555555555:1:0",
+          "evidence_ids": []
+        },
+        {
+          "call_id": "55555555555555555555555555555555:2:0",
+          "evidence_ids": [
+            "adb6d7f099c6741d97063331c79b297568349dcedfc5b6d588d4271089539d00",
+            "f220814485a70b90fe9e5d4dde1afe20370830ee645d1e6b423eb4c1b430910b",
+            "7bcf524e00b294fc97c01c44e7c5f106e242dfab97ec28f3afd4e715e3b12c5d",
+            "57a0018356d115290d0ce278d3d912e72436dbc68cdccd6bc27fd795b2e3d8a6",
+            "1b9cda5d5c97e684de51dbe69d0e4c7d3fc29abcf94628d4c0c726af4ee2f279",
+            "5f0bac15effd3fe060509abae1fa9e4b51712d3559b8ca23b11983e3ff920bc3",
+            "4333ccb20396be5a513363988a67d3b4cce271f1d740a1e7cdd8eaddbf85b013"
+          ]
+        },
+        {
+          "call_id": "55555555555555555555555555555555:3:0",
+          "evidence_ids": [
+            "80c79efbc42f19634dbbefff8b03e3e1fbda218d76d84022d848931f6f0354ac",
+            "2276cea9aa8830ee325dceac688fa6cea7f5ce9344599a23c15355bc57473bec",
+            "4672f8aa2668ac5712f643b1820b3185f0e71aec5678a6d2fbda30e9e9fb54df",
+            "1e8bf5e192567761619ef0cc6e9abd60074edb9184443665c5bc23fc73e0a1e3",
+            "dc31fa1b0f1d6261e37cab7183c7d8ad5598d84b7467191229bd20b47e98edb6",
+            "aaaeebadfcb200f15621c75c28dc29876e054c694e8bdacf75b50a9e1879f8ea",
+            "4c9b066ce62aed565f5cfff5ed60df1a6dc39060ec92b8d8c67b7e099d72cb30",
+            "6740fd9b87a4e82eca9cc8f8c50cf8b1d1e4cfbb955e521d1fdc95e50b2d9cc4",
+            "988bc19b914ca840de910a1691caba461b83e0f1b9c7252ac67019f4463c3b8a",
+            "1189afdc515153060010eb899d94c2501deb7f6f7e01e9dea4eaab787073eba8"
+          ]
+        },
+        {
+          "call_id": "55555555555555555555555555555555:4:0",
+          "evidence_ids": [
+            "5f0bac15effd3fe060509abae1fa9e4b51712d3559b8ca23b11983e3ff920bc3"
+          ]
+        },
+        {
+          "call_id": "55555555555555555555555555555555:5:0",
+          "evidence_ids": [
+            "4333ccb20396be5a513363988a67d3b4cce271f1d740a1e7cdd8eaddbf85b013",
+            "8b78e9db2d3fc7a1173da4acb277038a96d0aeb9bd22c72f35b134ae288fe6ae",
+            "ab468bb055ba31095d25e40ed33f89f8b0b4e6b42a1da01a3fae933ab0e702e8"
+          ]
+        }
+      ]
+    }
+  },
+  "decision": {
+    "verdict": "mechanism_supported",
+    "reason": "invalid_source_with_stale_scan",
+    "boundary": "smoothed_to_output",
+    "limitations": [
+      "tf_failure_or_other_source_not_excluded",
+      "record_time_is_not_monitor_execution_time"
+    ],
+    "next_steps": [
+      "check_tf_and_enabled_sources",
+      "verify_sensor_clock_and_transport"
+    ]
+  }
+}

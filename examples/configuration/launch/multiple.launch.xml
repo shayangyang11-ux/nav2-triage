@@ -1,0 +1,6 @@
+<launch>
+  <node pkg="nav2_collision_monitor" exec="collision_monitor"
+        name="collision_monitor" namespace="/demo">
+    <param from="$(dirname)/../config/monitor.yaml"/>
+  </node>
+</launch>

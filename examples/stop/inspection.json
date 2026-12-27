@@ -1,0 +1,73 @@
+{
+  "schema_version": "1",
+  "status": "ok",
+  "incident_id": "DEMO-STOP-01",
+  "recording_sha256": "2fd9784f72fe616b6ba2f92d93fac3a66a65e7b3b546955bc683912c4742cc2e",
+  "size_bytes": 2361,
+  "window": {
+    "start_ns": "1200000000",
+    "end_ns": "1500000000"
+  },
+  "clock_domain": "simulation",
+  "time_basis": "log_time",
+  "read_mode": "full_scan",
+  "has_chunk_index": true,
+  "file_stats": {
+    "message_count": 12,
+    "first_ns": "1000000000",
+    "last_ns": "1600000000"
+  },
+  "window_stats": {
+    "message_count": 4,
+    "first_ns": "1200000000",
+    "last_ns": "1400000000"
+  },
+  "channels": [
+    {
+      "channel_id": 1,
+      "topic": "/demo/cmd_vel_nav",
+      "message_type": "geometry_msgs/msg/Twist",
+      "encoding": "cdr",
+      "schema_encoding": "ros2msg",
+      "decode_status": "sample_ok",
+      "file": {
+        "message_count": 5,
+        "first_ns": "1000000000",
+        "last_ns": "1600000000"
+      },
+      "window": {
+        "message_count": 1,
+        "first_ns": "1200000000",
+        "last_ns": "1200000000"
+      }
+    },
+    {
+      "channel_id": 2,
+      "topic": "/demo/cmd_vel",
+      "message_type": "geometry_msgs/msg/Twist",
+      "encoding": "cdr",
+      "schema_encoding": "ros2msg",
+      "decode_status": "sample_ok",
+      "file": {
+        "message_count": 7,
+        "first_ns": "1000000000",
+        "last_ns": "1600000000"
+      },
+      "window": {
+        "message_count": 3,
+        "first_ns": "1200000000",
+        "last_ns": "1400000000"
+      }
+    }
+  ],
+  "missing_roles": [
+    "smoothed",
+    "odometry",
+    "observation",
+    "navigation",
+    "monitor"
+  ],
+  "warnings": [
+    "missing_roles"
+  ]
+}

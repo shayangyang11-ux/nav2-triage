@@ -1,0 +1,12 @@
+{
+  "name": "nav2-triage-report-checks",
+  "private": true,
+  "scripts": {
+    "test": "node report.cjs",
+    "format:check": "prettier --print-width 100 --check \"../../src/nav2_triage/interfaces/report/*.{css,js,html}\" report.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1",
+    "prettier": "3.6.2"
+  }
+}

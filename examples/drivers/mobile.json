@@ -1,0 +1,57 @@
+{
+  "schema_version": "driver-profile/v1",
+  "device_id": "lab-01",
+  "distributions": [
+    "humble",
+    "jazzy"
+  ],
+  "require_mcap": false,
+  "components": {
+    "base": {
+      "required": true,
+      "interfaces": [
+        {
+          "topic": "/cart/drive",
+          "direction": "subscriber",
+          "types": [
+            "geometry_msgs/msg/Twist",
+            "geometry_msgs/msg/TwistStamped"
+          ],
+          "node": "/cart/base"
+        },
+        {
+          "topic": "/cart/wheel_feedback",
+          "direction": "publisher",
+          "types": [
+            "nav_msgs/msg/Odometry"
+          ],
+          "node": "/cart/base"
+        }
+      ]
+    },
+    "lidar": {
+      "required": true,
+      "interfaces": [
+        {
+          "topic": "/cart/scan",
+          "direction": "publisher",
+          "types": [
+            "sensor_msgs/msg/LaserScan"
+          ]
+        }
+      ]
+    },
+    "depth": {
+      "required": false,
+      "interfaces": [
+        {
+          "topic": "/cart/depth",
+          "direction": "publisher",
+          "types": [
+            "sensor_msgs/msg/Image"
+          ]
+        }
+      ]
+    }
+  }
+}

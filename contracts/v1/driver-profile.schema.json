@@ -1,0 +1,150 @@
+{
+  "$defs": {
+    "DriverComponent": {
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "packages": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Packages",
+          "type": "array"
+        },
+        "interfaces": {
+          "items": {
+            "$ref": "#/$defs/RequiredEndpoint"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Interfaces",
+          "type": "array"
+        }
+      },
+      "required": [
+        "required",
+        "interfaces"
+      ],
+      "title": "DriverComponent",
+      "type": "object"
+    },
+    "RequiredEndpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "maxLength": 512,
+          "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+          "title": "Topic",
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "publisher",
+            "subscriber"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "types": {
+          "items": {
+            "maxLength": 256,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*/msg/[A-Za-z][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Types",
+          "type": "array"
+        },
+        "node": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Node"
+        }
+      },
+      "required": [
+        "topic",
+        "direction",
+        "types"
+      ],
+      "title": "RequiredEndpoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "driver-profile/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device_id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "domain_id": {
+      "anyOf": [
+        {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Domain Id"
+    },
+    "distributions": {
+      "default": [],
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Distributions",
+      "type": "array"
+    },
+    "require_mcap": {
+      "title": "Require Mcap",
+      "type": "boolean"
+    },
+    "components": {
+      "maxProperties": 32,
+      "minProperties": 1,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/DriverComponent"
+        }
+      },
+      "title": "Components",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "device_id",
+    "require_mcap",
+    "components"
+  ],
+  "title": "DriverProfile",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "collector-policy/v1",
+  "policy_id": "lab-shift-A",
+  "device_id": "amr-01",
+  "domain_id": 25,
+  "distributions": [
+    "humble",
+    "jazzy"
+  ],
+  "max_snapshot_age_s": 120,
+  "max_duration_s": 180,
+  "max_bytes": 536870912,
+  "allow": [
+    {
+      "role": "upstream",
+      "topic": "/demo/cmd_vel_nav",
+      "message_type": "geometry_msgs/msg/Twist"
+    },
+    {
+      "role": "smoothed",
+      "topic": "/demo/cmd_vel_smoothed",
+      "message_type": "geometry_msgs/msg/Twist"
+    },
+    {
+      "role": "output",
+      "topic": "/demo/cmd_vel",
+      "message_type": "geometry_msgs/msg/Twist"
+    },
+    {
+      "role": "odometry",
+      "topic": "/demo/odom",
+      "message_type": "nav_msgs/msg/Odometry"
+    },
+    {
+      "role": "navigation",
+      "topic": "/demo/navigate_to_pose/_action/status",
+      "message_type": "action_msgs/msg/GoalStatusArray"
+    },
+    {
+      "role": "observation",
+      "topic": "/demo/scan",
+      "message_type": "sensor_msgs/msg/LaserScan"
+    },
+    {
+      "role": "monitor",
+      "topic": "/demo/collision_monitor_state",
+      "message_type": "nav2_msgs/msg/CollisionMonitorState"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": "capture-target/v1",
+  "device": {
+    "schema_version": "device/v1",
+    "device_id": "amr-02",
+    "kind": "mobile_base",
+    "capabilities": [
+      "motion_control",
+      "odometry",
+      "navigation"
+    ],
+    "adapters": [
+      "ros2_mcap"
+    ],
+    "plugins": [
+      "nav2_d01"
+    ]
+  },
+  "motion": {
+    "version": "motion/v1",
+    "kinematics": "differential",
+    "odometry_source": "measured"
+  },
+  "control_chain": [
+    "upstream",
+    "smoothed",
+    "output",
+    "odometry"
+  ],
+  "topics": {
+    "upstream": "/fleet/amr_02/nav",
+    "smoothed": "/fleet/amr_02/smooth",
+    "output": "/fleet/amr_02/drive",
+    "odometry": "/fleet/amr_02/odom",
+    "navigation": "/fleet/amr_02/navigate_to_pose/_action/status"
+  },
+  "serial_ports": {}
+}

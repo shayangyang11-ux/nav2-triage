@@ -1,0 +1,189 @@
+{
+  "$defs": {
+    "InvestigationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "invalid_source/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "logger": {
+          "pattern": "^[a-zA-Z0-9_.-]{1,128}$",
+          "title": "Logger",
+          "type": "string"
+        },
+        "source_frame": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Source Frame",
+          "type": "string"
+        },
+        "target_frame": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Target Frame",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "logger",
+        "source_frame",
+        "target_frame"
+      ],
+      "title": "InvestigationSpec",
+      "type": "object"
+    },
+    "MotionReference": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "operator",
+            "video",
+            "external_log",
+            "synthetic"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "reference_id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "motion": {
+          "enum": [
+            "stopped",
+            "moving"
+          ],
+          "title": "Motion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "reference_id",
+        "motion"
+      ],
+      "title": "MotionReference",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "field-context/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "archive_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Archive Sha256",
+      "type": "string"
+    },
+    "window": {
+      "$ref": "#/$defs/Window"
+    },
+    "history_ns": {
+      "default": "0",
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "title": "History Ns",
+      "type": "string"
+    },
+    "software_version": {
+      "anyOf": [
+        {
+          "pattern": "^[a-zA-Z0-9_.+/-]{1,96}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Software Version"
+    },
+    "goal_id": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{32}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Goal Id"
+    },
+    "source_timeout_ns": {
+      "anyOf": [
+        {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Timeout Ns"
+    },
+    "observation_header_on_log_clock": {
+      "default": false,
+      "title": "Observation Header On Log Clock",
+      "type": "boolean"
+    },
+    "investigation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/InvestigationSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "reference": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MotionReference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "schema_version",
+    "archive_sha256",
+    "window"
+  ],
+  "title": "FieldContext",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

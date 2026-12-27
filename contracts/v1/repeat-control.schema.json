@@ -1,0 +1,142 @@
+{
+  "$defs": {
+    "TimingResult": {
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "const": "timing_model_only",
+          "title": "Scope",
+          "type": "string"
+        },
+        "ticks": {
+          "maximum": 30000,
+          "minimum": 1,
+          "title": "Ticks",
+          "type": "integer"
+        },
+        "stale_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Stale Ticks",
+          "type": "integer"
+        },
+        "arrival_gap_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Arrival Gap Ticks",
+          "type": "integer"
+        },
+        "recent_arrival_stale_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Recent Arrival Stale Ticks",
+          "type": "integer"
+        },
+        "first_stale_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Stale Ns"
+        },
+        "max_age_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Age Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "ticks",
+        "stale_ticks",
+        "arrival_gap_ticks",
+        "recent_arrival_stale_ticks",
+        "first_stale_ns",
+        "max_age_ns"
+      ],
+      "title": "TimingResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "repeat-control/v1",
+      "default": "repeat-control/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "timing_model_only",
+      "default": "timing_model_only",
+      "title": "Scope",
+      "type": "string"
+    },
+    "plan_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Plan Sha256",
+      "type": "string"
+    },
+    "candidate_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Candidate Sha256",
+      "type": "string"
+    },
+    "repeated_scans": {
+      "maximum": 4096,
+      "minimum": 0,
+      "title": "Repeated Scans",
+      "type": "integer"
+    },
+    "baseline": {
+      "$ref": "#/$defs/TimingResult"
+    },
+    "candidate": {
+      "$ref": "#/$defs/TimingResult"
+    },
+    "normal": {
+      "$ref": "#/$defs/TimingResult"
+    },
+    "blackout": {
+      "$ref": "#/$defs/TimingResult"
+    },
+    "removed_ticks": {
+      "maximum": 30000,
+      "minimum": 0,
+      "title": "Removed Ticks",
+      "type": "integer"
+    },
+    "finding": {
+      "enum": [
+        "not_reproduced",
+        "no_repeat",
+        "short_window",
+        "clock_regression",
+        "unchanged",
+        "partial",
+        "cleared"
+      ],
+      "title": "Finding",
+      "type": "string"
+    }
+  },
+  "required": [
+    "plan_sha256",
+    "candidate_sha256",
+    "repeated_scans",
+    "baseline",
+    "candidate",
+    "normal",
+    "blackout",
+    "removed_ticks",
+    "finding"
+  ],
+  "title": "TimingComparison",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

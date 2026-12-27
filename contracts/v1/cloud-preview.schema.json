@@ -1,0 +1,260 @@
+{
+  "$defs": {
+    "Disclosure": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_version": {
+          "default": "d01/1.0",
+          "enum": [
+            "d01/1.0",
+            "d01/1.1",
+            "d01/1.2"
+          ],
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "input_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Sha256",
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/$defs/Profile"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "fields": {
+          "default": [
+            "static_instructions",
+            "allowed_choices",
+            "step",
+            "correction_code",
+            "receipt_number",
+            "tool",
+            "status",
+            "facts",
+            "quality_codes",
+            "candidate_codes_and_receipt_numbers",
+            "ranked_checks_and_remaining_slots"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "excluded": {
+          "default": [
+            "mcap",
+            "paths",
+            "topic_names",
+            "raw_logs",
+            "identifiers",
+            "absolute_timestamps",
+            "coordinates",
+            "raw_sensor_samples"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Excluded",
+          "type": "array"
+        }
+      },
+      "required": [
+        "input_sha256",
+        "profile",
+        "limits"
+      ],
+      "title": "Disclosure",
+      "type": "object"
+    },
+    "Limits": {
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "default": 8,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "tools": {
+          "default": 6,
+          "maximum": 6,
+          "minimum": 0,
+          "title": "Tools",
+          "type": "integer"
+        },
+        "wall_ms": {
+          "default": 120000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Wall Ms",
+          "type": "integer"
+        },
+        "model_ms": {
+          "default": 30000,
+          "maximum": 30000,
+          "minimum": 1,
+          "title": "Model Ms",
+          "type": "integer"
+        },
+        "tokens": {
+          "default": 60000,
+          "maximum": 60000,
+          "minimum": 1,
+          "title": "Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 4096,
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "context_bytes": {
+          "default": 16384,
+          "maximum": 16384,
+          "minimum": 1,
+          "title": "Context Bytes",
+          "type": "integer"
+        },
+        "cost_microusd": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cost Microusd",
+          "type": "integer"
+        },
+        "cost_microcny": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cost Microcny",
+          "type": "integer"
+        }
+      },
+      "title": "Limits",
+      "type": "object"
+    },
+    "Profile": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "enum": [
+            "deepseek",
+            "qwen"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "endpoint": {
+          "title": "Endpoint",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "key_variable": {
+          "title": "Key Variable",
+          "type": "string"
+        },
+        "prompt_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Prompt Sha256",
+          "type": "string"
+        },
+        "prompt_version": {
+          "default": "d01_cloud_v1",
+          "enum": [
+            "d01_cloud_v1",
+            "d01_cloud_v2",
+            "d01_cloud_v3",
+            "d01_cloud_v4",
+            "d01_cloud_v5"
+          ],
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "thinking": {
+          "const": false,
+          "default": false,
+          "title": "Thinking",
+          "type": "boolean"
+        },
+        "temperature": {
+          "const": 0,
+          "default": 0,
+          "title": "Temperature",
+          "type": "integer"
+        },
+        "pricing": {
+          "const": "cny_20261224_peak_no_cache",
+          "default": "cny_20261224_peak_no_cache",
+          "title": "Pricing",
+          "type": "string"
+        },
+        "input_microcny_per_token": {
+          "const": 2,
+          "default": 2,
+          "title": "Input Microcny Per Token",
+          "type": "integer"
+        },
+        "output_microcny_per_token": {
+          "const": 8,
+          "default": 8,
+          "title": "Output Microcny Per Token",
+          "type": "integer"
+        },
+        "fact_names": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fact Names",
+          "type": "array"
+        }
+      },
+      "required": [
+        "provider",
+        "endpoint",
+        "model",
+        "model_id",
+        "key_variable",
+        "prompt_sha256",
+        "fact_names"
+      ],
+      "title": "Profile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "disclosure": {
+      "$ref": "#/$defs/Disclosure"
+    },
+    "approval": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Approval",
+      "type": "string"
+    }
+  },
+  "required": [
+    "disclosure",
+    "approval"
+  ],
+  "title": "Preview",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

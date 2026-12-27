@@ -1,0 +1,8 @@
+{
+  "schema_version": "device/v1",
+  "device_id": "amr-01",
+  "kind": "mobile_robot",
+  "capabilities": ["motion_control", "odometry", "navigation", "obstacle_detection", "lidar"],
+  "adapters": ["ros2_mcap"],
+  "plugins": ["nav2_d01"]
+}

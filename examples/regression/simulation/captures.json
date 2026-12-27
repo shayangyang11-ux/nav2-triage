@@ -1,0 +1,81 @@
+{
+  "schema_version": "scan-captures/v1",
+  "plan_sha256": "2dedc372ec9a97d91d73ef0073a4481a9b8c4e83b1e0f86215a090ee275b554f",
+  "origin": "synthetic",
+  "clock": "simulation",
+  "simulator": "fixture-v1",
+  "nav2": "unavailable",
+  "environment_sha256": "445464a9208925ebdb0265a4ddebdc11eada4283e975da7be34a9ad0798c7750",
+  "topics": {
+    "observation": "/bench/laser",
+    "upstream": "/bench/request",
+    "output": "/bench/command",
+    "monitor": "/bench/state"
+  },
+  "captures": [
+    {
+      "case": "a03-repeated",
+      "arm": "original",
+      "recording": "a03-repeated-original.mcap",
+      "recording_sha256": "648b8681a7c7df22d130e8c341b2f9d5c899ef361d10d8bc8fe8e83fe4c4b500",
+      "shift_ns": "1000000000",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "a03-repeated",
+      "arm": "candidate",
+      "recording": "a03-repeated-candidate.mcap",
+      "recording_sha256": "ad596b8b67b3a1c3302dda4298d935c129d0e9162787d62f2802f41b2415598a",
+      "shift_ns": "2000000000",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "a03-repeated",
+      "arm": "normal",
+      "recording": "a03-repeated-normal.mcap",
+      "recording_sha256": "d1a0eda63f6225ef9d5b0ba57f1accf8248454491c4fdd7a9c26e5074352077f",
+      "shift_ns": "3000000000",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "a03-repeated",
+      "arm": "blackout",
+      "recording": "a03-repeated-blackout.mcap",
+      "recording_sha256": "f8411636a060ce37dcd6b141697f70bf7706e1e7ddb6ef5c4d1a49266e10fa46",
+      "shift_ns": "4000000000",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "uneven-repeated",
+      "arm": "original",
+      "recording": "uneven-repeated-original.mcap",
+      "recording_sha256": "7f2fd263fcb44a84760b9645036f42b18cc5cf4b6349781c31b8190fdefb665c",
+      "shift_ns": "5000000000",
+      "timeout_ns": "45000000"
+    },
+    {
+      "case": "uneven-repeated",
+      "arm": "candidate",
+      "recording": "uneven-repeated-candidate.mcap",
+      "recording_sha256": "9f8a112ba61beb18784fdc64ca7523aa1e6c4db11de695997636e0551dad8d71",
+      "shift_ns": "6000000000",
+      "timeout_ns": "45000000"
+    },
+    {
+      "case": "uneven-repeated",
+      "arm": "normal",
+      "recording": "uneven-repeated-normal.mcap",
+      "recording_sha256": "8ccf82567ff52f8535ae4690725743a5292bf3c1e3403060ce6ac3270f3f56c6",
+      "shift_ns": "7000000000",
+      "timeout_ns": "45000000"
+    },
+    {
+      "case": "uneven-repeated",
+      "arm": "blackout",
+      "recording": "uneven-repeated-blackout.mcap",
+      "recording_sha256": "56c2f49b8156b45187d421c0c36e342a5bd6b4722a6fdb401d83a5d4e617b271",
+      "shift_ns": "8000000000",
+      "timeout_ns": "45000000"
+    }
+  ]
+}

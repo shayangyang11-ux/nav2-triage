@@ -1,0 +1,184 @@
+{
+  "$defs": {
+    "Endpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "publisher",
+            "subscriber"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "node": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Node"
+        },
+        "message_type": {
+          "maxLength": 256,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*/msg/[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "reliability": {
+          "pattern": "^[A-Z_]{1,48}$",
+          "title": "Reliability",
+          "type": "string"
+        },
+        "durability": {
+          "pattern": "^[A-Z_]{1,48}$",
+          "title": "Durability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "node",
+        "message_type",
+        "reliability",
+        "durability"
+      ],
+      "title": "Endpoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "driver-snapshot/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device_id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "observed_unix_s": {
+      "minimum": 0,
+      "title": "Observed Unix S",
+      "type": "integer"
+    },
+    "ros_version": {
+      "anyOf": [
+        {
+          "enum": [
+            "1",
+            "2"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ros Version"
+    },
+    "ros_distro": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ros Distro"
+    },
+    "domain_id": {
+      "anyOf": [
+        {
+          "maximum": 4294967295,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Domain Id"
+    },
+    "packages": {
+      "anyOf": [
+        {
+          "maxProperties": 128,
+          "patternProperties": {
+            "^[A-Za-z][A-Za-z0-9_]{0,127}$": {
+              "type": "boolean"
+            }
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Packages"
+    },
+    "mcap_writer": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Mcap Writer"
+    },
+    "graph_status": {
+      "enum": [
+        "observed",
+        "not_ros2",
+        "unavailable",
+        "timeout",
+        "failed",
+        "too_large"
+      ],
+      "title": "Graph Status",
+      "type": "string"
+    },
+    "topics": {
+      "maxProperties": 64,
+      "patternProperties": {
+        "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$": {
+          "items": {
+            "$ref": "#/$defs/Endpoint"
+          },
+          "type": "array"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 512
+      },
+      "title": "Topics",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "device_id",
+    "observed_unix_s",
+    "ros_version",
+    "ros_distro",
+    "domain_id",
+    "packages",
+    "mcap_writer",
+    "graph_status",
+    "topics"
+  ],
+  "title": "DriverSnapshot",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

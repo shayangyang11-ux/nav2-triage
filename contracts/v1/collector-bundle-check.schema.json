@@ -1,0 +1,187 @@
+{
+  "$defs": {
+    "BundleIndex": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "collector-bundle/v1",
+          "default": "collector-bundle/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "capture",
+            "recovery"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "ros2",
+            "offline_replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "completed",
+            "partial"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "device_id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "task_id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "title": "Task Id",
+          "type": "string"
+        },
+        "task_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Task Sha256",
+          "type": "string"
+        },
+        "recording": {
+          "$ref": "#/$defs/RecordedFile"
+        },
+        "counts": {
+          "patternProperties": {
+            "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 512
+          },
+          "title": "Counts",
+          "type": "object"
+        },
+        "documents": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Member"
+          },
+          "propertyNames": {
+            "enum": [
+              "task.json",
+              "target.json",
+              "status.json",
+              "quality.json",
+              "recovery.json"
+            ]
+          },
+          "title": "Documents",
+          "type": "object"
+        },
+        "findings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Findings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "origin",
+        "mode",
+        "state",
+        "device_id",
+        "task_id",
+        "task_sha256",
+        "recording",
+        "counts",
+        "documents",
+        "findings"
+      ],
+      "title": "BundleIndex",
+      "type": "object"
+    },
+    "Member": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "exclusiveMinimum": 0,
+          "maximum": 65536,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "bytes",
+        "sha256"
+      ],
+      "title": "Member",
+      "type": "object"
+    },
+    "RecordedFile": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "pattern": "^bag/[A-Za-z0-9_-]+\\.mcap$",
+          "title": "Path",
+          "type": "string"
+        },
+        "bytes": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "bytes",
+        "sha256"
+      ],
+      "title": "RecordedFile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "collector-bundle-check/v1",
+      "default": "collector-bundle-check/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "archive_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Archive Sha256",
+      "type": "string"
+    },
+    "archive_bytes": {
+      "minimum": 0,
+      "title": "Archive Bytes",
+      "type": "integer"
+    },
+    "index": {
+      "$ref": "#/$defs/BundleIndex"
+    }
+  },
+  "required": [
+    "archive_sha256",
+    "archive_bytes",
+    "index"
+  ],
+  "title": "BundleCheck",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

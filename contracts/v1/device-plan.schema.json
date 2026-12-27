@@ -1,0 +1,93 @@
+{
+  "$defs": {
+    "ExcludedTool": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "reasons"
+      ],
+      "title": "ExcludedTool",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "device-plan/v1",
+      "default": "device-plan/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device_id": {
+      "title": "Device Id",
+      "type": "string"
+    },
+    "kind": {
+      "title": "Kind",
+      "type": "string"
+    },
+    "basis": {
+      "enum": [
+        "declaration",
+        "recording"
+      ],
+      "title": "Basis",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "available",
+        "limited",
+        "unsupported"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "enabled_tools": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Enabled Tools",
+      "type": "array"
+    },
+    "excluded_tools": {
+      "items": {
+        "$ref": "#/$defs/ExcludedTool"
+      },
+      "title": "Excluded Tools",
+      "type": "array"
+    },
+    "issues": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Issues",
+      "type": "array"
+    }
+  },
+  "required": [
+    "device_id",
+    "kind",
+    "basis",
+    "status",
+    "enabled_tools",
+    "excluded_tools",
+    "issues"
+  ],
+  "title": "DevicePlan",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

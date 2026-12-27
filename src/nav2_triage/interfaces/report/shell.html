@@ -1,0 +1,140 @@
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 19 28 3 17 30l-3-11Z" fill="#5ed6fe" />
+        <path d="m3 19 11 0L28 3Z" fill="#f5fcff" />
+        <path d="m14 19 3 11L28 3Z" fill="#539aff" />
+        <path
+          d="m4 25 5-3m-2 7 5-4"
+          stroke="#5ed6fe"
+          stroke-width="2"
+          stroke-linecap="round"
+        /></svg
+      >Nav2 Triage
+    </div>
+    <nav aria-label="报告视图">
+      <button data-view="overview" data-icon="layout">诊断总览</button>
+      <button data-view="library" data-icon="database">证据库<span id="count"></span></button>
+      <button data-view="agent" data-icon="branch">Agent 轨迹</button>
+    </nav>
+    <span class="offline">本地离线</span>
+    <button id="download" data-icon="download">导出 JSON</button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="intro">
+    <div>
+      <div class="headline">
+        <h1 id="title"></h1>
+        <span id="verdict"></span>
+      </div>
+      <div id="meta"></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="details" data-icon="file">报告详情</button>
+      <button class="btn primary" id="proof" data-icon="branch">判断依据</button>
+    </div>
+  </section>
+  <div id="overview">
+    <div class="split">
+      <section class="card scope">
+        <div class="heading">
+          <h2 data-icon="pulse">信号时间轴</h2>
+          <div class="tools" id="controls">
+            <div class="segment" aria-label="速度分量">
+              <button data-field="linear_x_m_s" title="纵向线速度">Vx</button>
+              <button data-field="linear_y_m_s" title="横向线速度">Vy</button>
+              <button data-field="angular_z_rad_s" title="偏航角速度">ωz</button>
+              <button id="steering" data-field="steering_angle_rad" title="目标转向角" hidden>
+                δ
+              </button>
+            </div>
+            <label id="history-label"><input id="history" type="checkbox" />前置历史</label>
+            <div class="zoom">
+              <button id="minus" data-icon="minus" aria-label="缩小"></button>
+              <button id="plus" data-icon="plus" aria-label="放大"></button>
+              <button id="reset" data-icon="fit" aria-label="重置时间范围"></button>
+            </div>
+          </div>
+        </div>
+        <div id="route" aria-label="控制链与观测状态" hidden></div>
+        <div
+          id="chart"
+          tabindex="0"
+          role="group"
+          aria-label="方向键左右切换采样，上下切换通道"
+        ></div>
+        <div id="hint"></div>
+      </section>
+      <aside class="card chain">
+        <div class="heading">
+          <h2 data-icon="path">关键事件</h2>
+          <span id="order"></span>
+        </div>
+        <div id="events"></div>
+        <div id="boundary"></div>
+      </aside>
+    </div>
+    <section class="card" id="selection" aria-live="polite"></section>
+    <section class="card" id="configuration" hidden></section>
+    <section class="card" id="transforms" hidden></section>
+    <section class="card" id="hypotheses" hidden></section>
+    <section class="card" id="planning" hidden></section>
+    <section class="card" id="capture" hidden></section>
+    <section class="card split notes" id="notes"></section>
+  </div>
+  <section class="card" id="library" hidden>
+    <div class="heading">
+      <h2 data-icon="database">证据库</h2>
+      <span id="matches"></span>
+    </div>
+    <div class="filters">
+      <input
+        type="search"
+        id="query"
+        placeholder="搜索话题、时间戳、证据 ID 或内容"
+        aria-label="搜索证据"
+      />
+      <select id="role" aria-label="按通道筛选">
+        <option value="">所有通道</option>
+      </select>
+      <select id="phase" aria-label="按时间范围筛选">
+        <option value="">全部时段</option>
+        <option value="event">事件窗口</option>
+        <option value="history">前置历史</option>
+      </select>
+      <select id="finding" aria-label="按判断依据筛选">
+        <option value="">所有记录</option>
+      </select>
+      <label><input type="checkbox" id="cited" />工具回执引用</label>
+      <button class="link" id="clear">清除筛选</button>
+    </div>
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th>记录时间 (ns)</th>
+            <th>通道角色</th>
+            <th>话题</th>
+            <th>序号</th>
+            <th>采样摘要</th>
+            <th>回查</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="pages" class="tools"></div>
+  </section>
+  <div id="agent" hidden></div>
+  <footer><span>Nav2 Triage　/　离线诊断报告 v1</span><span id="run"></span></footer>
+</main>
+<dialog aria-labelledby="dialog-title">
+  <div class="heading">
+    <h2 id="dialog-title"></h2>
+    <button class="btn" id="close" aria-label="关闭" data-icon="close"></button>
+  </div>
+  <div id="content"></div>
+</dialog>
+<noscript>请启用 JavaScript 查看离线交互报告。</noscript>

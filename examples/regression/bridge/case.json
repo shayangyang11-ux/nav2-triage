@@ -1,0 +1,237 @@
+{
+  "schema_version": "regression-case/v1",
+  "stage": "draft",
+  "case_id": "8096dfaf174ef99a6f4ef7258de689bba650fc34c37ef73b61f5a02deeb1cb48",
+  "spec": {
+    "policy": "bridge_lockstep/v1",
+    "trial": {
+      "schema_version": "patch-trial/v1",
+      "profile": "laser_scan_first_frame_v1",
+      "mode": "fixture_only",
+      "approval": null,
+      "before_sha256": "5281dc174a98ce8da25b883139647578ea27c4b8c04a336869aca032c296e37a",
+      "after_sha256": "f6d8e3fa22825500824e62271470caa2f808bd240114a59fe554706e57137863",
+      "timeout_ns": 500000000,
+      "age_ns": 585000000,
+      "arrivals_ns": [
+        -515000000,
+        -215000000,
+        -115000000,
+        -15000000
+      ]
+    },
+    "checks": [
+      {
+        "scenario": "event-anchors",
+        "arm": "original",
+        "revision": "before",
+        "stimulus_sha256": "b8d970f48e8b70076dacb0c47bc3304a0e46a2ec507a09c72ed8a94e4c9bcc08",
+        "probes_ns": [
+          "1585000000",
+          "1595000000"
+        ],
+        "expected_age_ns": [
+          "585000000",
+          "595000000"
+        ],
+        "response": "invalid_source_stop",
+        "speed_mm_s": 0,
+        "polygon": "invalid source"
+      },
+      {
+        "scenario": "event-anchors",
+        "arm": "candidate",
+        "revision": "after",
+        "stimulus_sha256": "b8d970f48e8b70076dacb0c47bc3304a0e46a2ec507a09c72ed8a94e4c9bcc08",
+        "probes_ns": [
+          "1585000000",
+          "1595000000"
+        ],
+        "expected_age_ns": [
+          "85000000",
+          "95000000"
+        ],
+        "response": "forward",
+        "speed_mm_s": 200,
+        "polygon": ""
+      },
+      {
+        "scenario": "event-anchors",
+        "arm": "normal",
+        "revision": "after",
+        "stimulus_sha256": "4d4c2052ece8478bcebe94a7196e7e88747ddbf79860cee14a658fd44811d64d",
+        "probes_ns": [
+          "1585000000",
+          "1595000000"
+        ],
+        "expected_age_ns": [
+          "0",
+          "10000000"
+        ],
+        "response": "forward",
+        "speed_mm_s": 200,
+        "polygon": ""
+      },
+      {
+        "scenario": "event-anchors",
+        "arm": "blackout",
+        "revision": "after",
+        "stimulus_sha256": "956d53d0d9a6f87e1c0bb091e11c7f088666227077e3289f3c1bcf7c7287f69b",
+        "probes_ns": [
+          "1585000000",
+          "1595000000"
+        ],
+        "expected_age_ns": [
+          "520000000",
+          "530000000"
+        ],
+        "response": "invalid_source_stop",
+        "speed_mm_s": 0,
+        "polygon": "invalid source"
+      },
+      {
+        "scenario": "event-anchors",
+        "arm": "delayed",
+        "revision": "after",
+        "stimulus_sha256": "3c72c699aa91bb47b5c0e39e87567775bb61c009670844d1ec1dfba86c4651f3",
+        "probes_ns": [
+          "1585000000",
+          "1595000000"
+        ],
+        "expected_age_ns": [
+          "585000000",
+          "595000000"
+        ],
+        "response": "invalid_source_stop",
+        "speed_mm_s": 0,
+        "polygon": "invalid source"
+      },
+      {
+        "scenario": "event-anchors",
+        "arm": "obstacle",
+        "revision": "after",
+        "stimulus_sha256": "70d7beee914734ada131e3f9fbd165e0f12ffe8b246b86c427eb6f0ce395b8c8",
+        "probes_ns": [
+          "1585000000",
+          "1595000000"
+        ],
+        "expected_age_ns": [
+          "0",
+          "10000000"
+        ],
+        "response": "obstacle_stop",
+        "speed_mm_s": 0,
+        "polygon": "Guard"
+      },
+      {
+        "scenario": "boundary-jitter",
+        "arm": "original",
+        "revision": "before",
+        "stimulus_sha256": "1716cd520576056f4a2a4fc0a0529a7d67abd46270cddb1d96c9e1e99048ea69",
+        "probes_ns": [
+          "1535000000",
+          "1555000000"
+        ],
+        "expected_age_ns": [
+          "535000000",
+          "555000000"
+        ],
+        "response": "invalid_source_stop",
+        "speed_mm_s": 0,
+        "polygon": "invalid source"
+      },
+      {
+        "scenario": "boundary-jitter",
+        "arm": "candidate",
+        "revision": "after",
+        "stimulus_sha256": "1716cd520576056f4a2a4fc0a0529a7d67abd46270cddb1d96c9e1e99048ea69",
+        "probes_ns": [
+          "1535000000",
+          "1555000000"
+        ],
+        "expected_age_ns": [
+          "17000000",
+          "37000000"
+        ],
+        "response": "forward",
+        "speed_mm_s": 200,
+        "polygon": ""
+      },
+      {
+        "scenario": "boundary-jitter",
+        "arm": "normal",
+        "revision": "after",
+        "stimulus_sha256": "4ad7a28847efe03e210ba20fd0491e70fd09eda29dfa33afd9e791fcb98d8bb6",
+        "probes_ns": [
+          "1535000000",
+          "1555000000"
+        ],
+        "expected_age_ns": [
+          "0",
+          "20000000"
+        ],
+        "response": "forward",
+        "speed_mm_s": 200,
+        "polygon": ""
+      },
+      {
+        "scenario": "boundary-jitter",
+        "arm": "blackout",
+        "revision": "after",
+        "stimulus_sha256": "e4a80daec6f2375fafe513129d97e3fcc59b7567ac8d430e23668f999d1535d7",
+        "probes_ns": [
+          "1535000000",
+          "1555000000"
+        ],
+        "expected_age_ns": [
+          "540000000",
+          "560000000"
+        ],
+        "response": "invalid_source_stop",
+        "speed_mm_s": 0,
+        "polygon": "invalid source"
+      },
+      {
+        "scenario": "boundary-jitter",
+        "arm": "delayed",
+        "revision": "after",
+        "stimulus_sha256": "269e467a1fc5bf504e52c327c40f31f6eb7f92defec0082b107cc4e78a9b3d4e",
+        "probes_ns": [
+          "1535000000",
+          "1555000000"
+        ],
+        "expected_age_ns": [
+          "535000000",
+          "555000000"
+        ],
+        "response": "invalid_source_stop",
+        "speed_mm_s": 0,
+        "polygon": "invalid source"
+      },
+      {
+        "scenario": "boundary-jitter",
+        "arm": "obstacle",
+        "revision": "after",
+        "stimulus_sha256": "c4529df94ca5ffc942c9a3611ccaffaf90c3d37479ae99855801a82bf5a08e8f",
+        "probes_ns": [
+          "1535000000",
+          "1555000000"
+        ],
+        "expected_age_ns": [
+          "0",
+          "20000000"
+        ],
+        "response": "obstacle_stop",
+        "speed_mm_s": 0,
+        "polygon": "Guard"
+      }
+    ]
+  },
+  "source": {
+    "regression_sha256": "04d106328bafcbdefd4dd9f1b23bfee02ab914db30c82422f5b41ea88aff36a4",
+    "report_sha256": "bab5e4aa549875c3301257dea99082ab75454bbcc235d10fdb92d0a744626a42",
+    "environment_sha256": "5ebc6ed07a6c3fc161786435990323cfd0b1dc1d02c00618ea84198172d5f092",
+    "nav2": "1.3.14",
+    "gazebo": "8.16.0"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "gazebo": "8.16.0",
+  "nav2": "1.3.14",
+  "nav2_sha256": "8cd63e0c00d6a5a9f35f4a9bb6601b1a26ce09d989fa7fa6ed7150d5ccb6cab8",
+  "core_sha256": "5fc049b43dca22810ce746faec8a6cc96eae93080cef0a3f8967e10fc225d53d",
+  "source": {
+    "supervise.py": "be030b5ccf42ed4fad87867b60f123dc0ff2075673553118e18677cc9e664089",
+    "launch.sh": "3de6011acbb530ce7496fd82de6e246897f33799e67d0bbbeb848a41251ddf7f",
+    "worker.py": "ae4b630fe4613b751d3000fd7bd06de334ba4fc7c183ba2e44a8ccb6f90eb1a1",
+    "physics.py": "cbff0ca25c9d662dc493a5fe738637556d1e8d8b71b6e36336933ec0fd128107",
+    "monitor.py": "b528a0e4ce42075d80936fafc1ddcff5ded061ee6df7d5485f70ff0344e0f18a",
+    "world.sdf": "f48990b2aa6b79f9aa430c96e84c047105f6625464ed1ca8af35b4259da5bc08",
+    "adapter_before.py": "cb93cb1376facd3ee6c7b910234fddb77738441b05a2661d13c29764b49074cd",
+    "adapter_after.py": "27ed8c9a573dece903af70b431d0da2ff3a26eb39e2ce3c0cec2d4939fec0397",
+    "bridge_profile.py": "ad3319678d717c5cfec79ff15c2c22698912034ec9b638525c5e3529d6588a00",
+    "bridge_relay.py": "2014c4450d7d468d1938044250895316ecf3e2aa328fc645cc0a7b87288d4f06",
+    "bridge_before.py": "5281dc174a98ce8da25b883139647578ea27c4b8c04a336869aca032c296e37a",
+    "bridge_after.py": "f6d8e3fa22825500824e62271470caa2f808bd240114a59fe554706e57137863"
+  },
+  "limits": [
+    "--as=8589934592",
+    "--cpu=25",
+    "--fsize=16777216",
+    "--core=0",
+    "--nofile=1024"
+  ],
+  "profile": "private-net-ipc-pid/v1",
+  "wall_seconds": 40,
+  "kernel": "6.18.58.1-microsoft-standard-WSL2"
+}

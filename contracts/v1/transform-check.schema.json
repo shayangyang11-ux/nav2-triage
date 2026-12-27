@@ -1,0 +1,435 @@
+{
+  "$defs": {
+    "Pose": {
+      "additionalProperties": false,
+      "properties": {
+        "translation": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Translation",
+          "type": "array"
+        },
+        "rotation_xyzw": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rotation Xyzw",
+          "type": "array"
+        }
+      },
+      "required": [
+        "translation",
+        "rotation_xyzw"
+      ],
+      "title": "Pose",
+      "type": "object"
+    },
+    "TransformLeg": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Target",
+          "type": "string"
+        },
+        "time_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Time Ns"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "past_extrapolation",
+            "future_extrapolation",
+            "sampling_gap",
+            "disconnected",
+            "conflicting_tree",
+            "cycle",
+            "depth_limit",
+            "no_common_time",
+            "invalid_data",
+            "missing_context",
+            "unverified_clock",
+            "invalid_query",
+            "missing_tf"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/TransformStep"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "frontier": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Frontier",
+          "type": "array"
+        },
+        "conflicts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/TransformRef"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "pose": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pose"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "time_ns",
+        "status",
+        "steps"
+      ],
+      "title": "TransformLeg",
+      "type": "object"
+    },
+    "TransformQuery": {
+      "additionalProperties": false,
+      "properties": {
+        "include_static_history": {
+          "default": false,
+          "title": "Include Static History",
+          "type": "boolean"
+        },
+        "schema_version": {
+          "const": "nav2-tf/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "target_time_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Time Ns"
+        },
+        "max_interpolation_gap_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Interpolation Gap Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "max_interpolation_gap_ns"
+      ],
+      "title": "TransformQuery",
+      "type": "object"
+    },
+    "TransformRef": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "index": {
+          "exclusiveMaximum": 128,
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "index"
+      ],
+      "title": "TransformRef",
+      "type": "object"
+    },
+    "TransformReview": {
+      "additionalProperties": false,
+      "properties": {
+        "nearby_log_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nearby Log Id"
+        },
+        "schema_version": {
+          "const": "transform-review/v1",
+          "default": "transform-review/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "past_extrapolation",
+            "future_extrapolation",
+            "sampling_gap",
+            "disconnected",
+            "conflicting_tree",
+            "cycle",
+            "depth_limit",
+            "no_common_time",
+            "invalid_data",
+            "missing_context",
+            "unverified_clock",
+            "invalid_query",
+            "missing_tf"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "fixed_frame",
+            "latest_common",
+            "unknown"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "cutoff_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cutoff Ns"
+        },
+        "tolerance_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tolerance Ns"
+        },
+        "legs": {
+          "items": {
+            "$ref": "#/$defs/TransformLeg"
+          },
+          "title": "Legs",
+          "type": "array"
+        },
+        "pose": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pose"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "mode",
+        "cutoff_ns",
+        "tolerance_ns",
+        "legs",
+        "pose",
+        "evidence_ids"
+      ],
+      "title": "TransformReview",
+      "type": "object"
+    },
+    "TransformStep": {
+      "additionalProperties": false,
+      "properties": {
+        "parent": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Parent",
+          "type": "string"
+        },
+        "child": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Child",
+          "type": "string"
+        },
+        "inverse": {
+          "title": "Inverse",
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "static",
+            "exact",
+            "interpolated",
+            "past_extrapolation",
+            "future_extrapolation",
+            "sampling_gap"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "earliest_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Earliest Ns"
+        },
+        "latest_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Latest Ns"
+        },
+        "gap_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gap Ns"
+        },
+        "refs": {
+          "items": {
+            "$ref": "#/$defs/TransformRef"
+          },
+          "title": "Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "parent",
+        "child",
+        "inverse",
+        "status",
+        "refs"
+      ],
+      "title": "TransformStep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "input_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "recording_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Recording Sha256",
+      "type": "string"
+    },
+    "query": {
+      "$ref": "#/$defs/TransformQuery"
+    },
+    "review": {
+      "$ref": "#/$defs/TransformReview"
+    }
+  },
+  "required": [
+    "run_id",
+    "input_sha256",
+    "recording_sha256",
+    "query",
+    "review"
+  ],
+  "title": "TransformCheck",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,743 @@
+{
+  "$defs": {
+    "ChannelQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "topic": {
+          "maxLength": 512,
+          "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+          "title": "Topic",
+          "type": "string"
+        },
+        "message_type": {
+          "maxLength": 256,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*/msg/[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "first_elapsed_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Elapsed Ns"
+        },
+        "last_elapsed_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Elapsed Ns"
+        },
+        "rate_hz": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Rate Hz"
+        },
+        "jitter_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Jitter Ns"
+        },
+        "max_interval_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Interval Ns"
+        },
+        "max_interval_end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Interval End"
+        },
+        "suspected_gaps": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Suspected Gaps"
+        },
+        "trailing_silence": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Trailing Silence"
+        },
+        "log_regressions": {
+          "minimum": 0,
+          "title": "Log Regressions",
+          "type": "integer"
+        },
+        "header": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stamps"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "qos": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SubscriptionQuality"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "role",
+        "topic",
+        "message_type",
+        "count",
+        "first_elapsed_ns",
+        "last_elapsed_ns",
+        "rate_hz",
+        "jitter_ns",
+        "max_interval_ns",
+        "max_interval_end",
+        "suspected_gaps",
+        "trailing_silence",
+        "log_regressions",
+        "header",
+        "qos"
+      ],
+      "title": "ChannelQuality",
+      "type": "object"
+    },
+    "CollectorQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "collector-quality/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "ros2",
+            "offline_replay"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "task_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Task Sha256",
+          "type": "string"
+        },
+        "recording_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recording Sha256"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Retention"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "elapsed_ns": {
+          "minimum": 0,
+          "title": "Elapsed Ns",
+          "type": "integer"
+        },
+        "log_regressions": {
+          "minimum": 0,
+          "title": "Log Regressions",
+          "type": "integer"
+        },
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/ChannelQuality"
+          },
+          "maxItems": 11,
+          "minItems": 1,
+          "title": "Channels",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "task_sha256",
+        "recording_sha256",
+        "elapsed_ns",
+        "log_regressions",
+        "channels"
+      ],
+      "title": "CollectorQuality",
+      "type": "object"
+    },
+    "Offered": {
+      "additionalProperties": false,
+      "properties": {
+        "reliability": {
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "RELIABLE",
+                  "BEST_EFFORT"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "UNKNOWN",
+                "type": "string"
+              }
+            ]
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Reliability",
+          "type": "array"
+        },
+        "durability": {
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "TRANSIENT_LOCAL",
+                  "VOLATILE"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "UNKNOWN",
+                "type": "string"
+              }
+            ]
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Durability",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reliability",
+        "durability"
+      ],
+      "title": "Offered",
+      "type": "object"
+    },
+    "Requested": {
+      "additionalProperties": false,
+      "properties": {
+        "depth": {
+          "const": 10,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "reliability": {
+          "enum": [
+            "RELIABLE",
+            "BEST_EFFORT"
+          ],
+          "title": "Reliability",
+          "type": "string"
+        },
+        "durability": {
+          "enum": [
+            "TRANSIENT_LOCAL",
+            "VOLATILE"
+          ],
+          "title": "Durability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "depth",
+        "reliability",
+        "durability"
+      ],
+      "title": "Requested",
+      "type": "object"
+    },
+    "Retention": {
+      "additionalProperties": false,
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/WindowConfig"
+        },
+        "trigger": {
+          "anyOf": [
+            {
+              "enum": [
+                "operator",
+                "header_repeated",
+                "source_lost",
+                "arrival_gap"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Trigger"
+        },
+        "last_arrival_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Arrival Ns"
+        },
+        "trigger_elapsed_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Trigger Elapsed Ns"
+        },
+        "start_elapsed_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Start Elapsed Ns"
+        },
+        "end_elapsed_ns": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End Elapsed Ns"
+        },
+        "pre_truncated": {
+          "title": "Pre Truncated",
+          "type": "boolean"
+        },
+        "seen": {
+          "minimum": 0,
+          "title": "Seen",
+          "type": "integer"
+        },
+        "expired": {
+          "minimum": 0,
+          "title": "Expired",
+          "type": "integer"
+        },
+        "evicted": {
+          "minimum": 0,
+          "title": "Evicted",
+          "type": "integer"
+        },
+        "unwritten": {
+          "minimum": 0,
+          "title": "Unwritten",
+          "type": "integer"
+        },
+        "peak_buffer_bytes": {
+          "minimum": 0,
+          "title": "Peak Buffer Bytes",
+          "type": "integer"
+        },
+        "min_free_bytes": {
+          "minimum": 0,
+          "title": "Min Free Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "config",
+        "trigger",
+        "trigger_elapsed_ns",
+        "start_elapsed_ns",
+        "end_elapsed_ns",
+        "pre_truncated",
+        "seen",
+        "expired",
+        "evicted",
+        "unwritten",
+        "peak_buffer_bytes",
+        "min_free_bytes"
+      ],
+      "title": "Retention",
+      "type": "object"
+    },
+    "Role": {
+      "enum": [
+        "rosout",
+        "tf",
+        "tf_static",
+        "upstream",
+        "smoothed",
+        "arbiter",
+        "output",
+        "odometry",
+        "observation",
+        "navigation",
+        "monitor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "Stamps": {
+      "additionalProperties": false,
+      "properties": {
+        "zero": {
+          "minimum": 0,
+          "title": "Zero",
+          "type": "integer"
+        },
+        "unreadable": {
+          "minimum": 0,
+          "title": "Unreadable",
+          "type": "integer"
+        },
+        "regressions": {
+          "minimum": 0,
+          "title": "Regressions",
+          "type": "integer"
+        },
+        "repeats": {
+          "minimum": 0,
+          "title": "Repeats",
+          "type": "integer"
+        },
+        "longest_repeat_ns": {
+          "minimum": 0,
+          "title": "Longest Repeat Ns",
+          "type": "integer"
+        },
+        "repeat_first": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repeat First"
+        },
+        "repeat_last": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repeat Last"
+        },
+        "log_minus_header_min_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|-?[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Log Minus Header Min Ns"
+        },
+        "log_minus_header_max_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|-?[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Log Minus Header Max Ns"
+        }
+      },
+      "required": [
+        "zero",
+        "unreadable",
+        "regressions",
+        "repeats",
+        "longest_repeat_ns",
+        "repeat_first",
+        "repeat_last",
+        "log_minus_header_min_ns",
+        "log_minus_header_max_ns"
+      ],
+      "title": "Stamps",
+      "type": "object"
+    },
+    "SubscriptionQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "requested": {
+          "$ref": "#/$defs/Requested"
+        },
+        "first_offered": {
+          "$ref": "#/$defs/Offered"
+        },
+        "last_offered": {
+          "$ref": "#/$defs/Offered"
+        },
+        "changes": {
+          "minimum": 0,
+          "title": "Changes",
+          "type": "integer"
+        },
+        "unknown_seen": {
+          "title": "Unknown Seen",
+          "type": "boolean"
+        },
+        "incompatible_seen": {
+          "title": "Incompatible Seen",
+          "type": "boolean"
+        },
+        "reported_lost": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reported Lost"
+        }
+      },
+      "required": [
+        "requested",
+        "first_offered",
+        "last_offered",
+        "changes",
+        "unknown_seen",
+        "incompatible_seen",
+        "reported_lost"
+      ],
+      "title": "SubscriptionQuality",
+      "type": "object"
+    },
+    "WindowConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "collector-window/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "pre_ms": {
+          "maximum": 3600000,
+          "minimum": 1,
+          "title": "Pre Ms",
+          "type": "integer"
+        },
+        "post_ms": {
+          "maximum": 3600000,
+          "minimum": 1,
+          "title": "Post Ms",
+          "type": "integer"
+        },
+        "buffer_bytes": {
+          "maximum": 134217728,
+          "minimum": 1,
+          "title": "Buffer Bytes",
+          "type": "integer"
+        },
+        "max_messages": {
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Max Messages",
+          "type": "integer"
+        },
+        "reserve_bytes": {
+          "maximum": 9223372036854775807,
+          "minimum": 1048576,
+          "title": "Reserve Bytes",
+          "type": "integer"
+        },
+        "repeat_role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "repeat_ms": {
+          "anyOf": [
+            {
+              "maximum": 3600000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Repeat Ms"
+        },
+        "silence_ms": {
+          "maximum": 3600000,
+          "minimum": 1,
+          "title": "Silence Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "pre_ms",
+        "post_ms",
+        "buffer_bytes",
+        "max_messages",
+        "reserve_bytes",
+        "repeat_role",
+        "repeat_ms"
+      ],
+      "title": "WindowConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "collector-review/v1",
+      "default": "collector-review/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device_id": {
+      "title": "Device Id",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "capture_state": {
+      "title": "Capture State",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "review",
+        "observed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "findings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "quality": {
+      "$ref": "#/$defs/CollectorQuality"
+    }
+  },
+  "required": [
+    "device_id",
+    "task_id",
+    "capture_state",
+    "status",
+    "findings",
+    "quality"
+  ],
+  "title": "QualityReview",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,537 @@
+{
+  "$defs": {
+    "Engine": {
+      "additionalProperties": false,
+      "properties": {
+        "sandbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sandbox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "const": "local_timing/v1",
+          "default": "local_timing/v1",
+          "title": "Name",
+          "type": "string"
+        },
+        "worker_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Worker Sha256",
+          "type": "string"
+        },
+        "python": {
+          "maxLength": 64,
+          "title": "Python",
+          "type": "string"
+        },
+        "wall_ms": {
+          "const": 5000,
+          "default": 5000,
+          "title": "Wall Ms",
+          "type": "integer"
+        },
+        "max_ticks": {
+          "const": 30000,
+          "default": 30000,
+          "title": "Max Ticks",
+          "type": "integer"
+        },
+        "max_scans": {
+          "const": 4096,
+          "default": 4096,
+          "title": "Max Scans",
+          "type": "integer"
+        },
+        "max_output_bytes": {
+          "const": 512,
+          "default": 512,
+          "title": "Max Output Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "worker_sha256",
+        "python"
+      ],
+      "title": "Engine",
+      "type": "object"
+    },
+    "ExperimentRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "experiment-request/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "template": {
+          "const": "scan_freshness/v1",
+          "title": "Template",
+          "type": "string"
+        },
+        "case_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "tick_ms": {
+          "default": 10,
+          "enum": [
+            10,
+            20,
+            50
+          ],
+          "title": "Tick Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema_version",
+        "template",
+        "case_id",
+        "version",
+        "run_id"
+      ],
+      "title": "ExperimentRequest",
+      "type": "object"
+    },
+    "Plan": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimingAnchor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "request": {
+          "$ref": "#/$defs/ExperimentRequest"
+        },
+        "engine": {
+          "$ref": "#/$defs/Engine"
+        },
+        "revision_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "input_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Sha256",
+          "type": "string"
+        },
+        "recording_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Recording Sha256",
+          "type": "string"
+        },
+        "timing_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Timing Sha256",
+          "type": "string"
+        },
+        "timeout_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Timeout Ns",
+          "type": "string"
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        },
+        "scan_count": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Scan Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "request",
+        "engine",
+        "revision_id",
+        "input_sha256",
+        "recording_sha256",
+        "timing_sha256",
+        "timeout_ns",
+        "window",
+        "scan_count"
+      ],
+      "title": "Plan",
+      "type": "object"
+    },
+    "Sandbox": {
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "const": "trusted_timing/v1",
+          "default": "trusted_timing/v1",
+          "title": "Policy",
+          "type": "string"
+        },
+        "backend": {
+          "enum": [
+            "windows_job",
+            "linux_rlimit"
+          ],
+          "title": "Backend",
+          "type": "string"
+        },
+        "architecture": {
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+          "title": "Architecture",
+          "type": "string"
+        },
+        "interpreter_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Interpreter Sha256",
+          "type": "string"
+        },
+        "supervisor_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Supervisor Sha256",
+          "type": "string"
+        },
+        "memory_mib": {
+          "const": 128,
+          "default": 128,
+          "title": "Memory Mib",
+          "type": "integer"
+        },
+        "cpu_seconds": {
+          "const": 2,
+          "default": 2,
+          "title": "Cpu Seconds",
+          "type": "integer"
+        },
+        "max_input_bytes": {
+          "const": 262144,
+          "default": 262144,
+          "title": "Max Input Bytes",
+          "type": "integer"
+        },
+        "parent_exit_cleanup": {
+          "const": true,
+          "default": true,
+          "title": "Parent Exit Cleanup",
+          "type": "boolean"
+        },
+        "network_isolated": {
+          "const": false,
+          "default": false,
+          "title": "Network Isolated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "backend",
+        "architecture",
+        "interpreter_sha256",
+        "supervisor_sha256"
+      ],
+      "title": "Sandbox",
+      "type": "object"
+    },
+    "TimingAnchor": {
+      "additionalProperties": false,
+      "description": "Small, evidence-linked projection from the independently replayed investigation.",
+      "properties": {
+        "event_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Event Ns",
+          "type": "string"
+        },
+        "monitor_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Monitor Id",
+          "type": "string"
+        },
+        "scan_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Scan Id",
+          "type": "string"
+        },
+        "previous_scan_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Previous Scan Id"
+        },
+        "observed_age_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Observed Age Ns",
+          "type": "string"
+        },
+        "scan_state": {
+          "enum": [
+            "stale",
+            "fresh",
+            "uncertain"
+          ],
+          "title": "Scan State",
+          "type": "string"
+        },
+        "history": {
+          "enum": [
+            "repeated_stamp",
+            "advancing_stamp",
+            "history_unclear",
+            "not_checked"
+          ],
+          "title": "History",
+          "type": "string"
+        },
+        "alignment_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Alignment Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_ns",
+        "monitor_id",
+        "scan_id",
+        "previous_scan_id",
+        "observed_age_ns",
+        "scan_state",
+        "history",
+        "alignment_ns"
+      ],
+      "title": "TimingAnchor",
+      "type": "object"
+    },
+    "TimingResult": {
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "const": "timing_model_only",
+          "title": "Scope",
+          "type": "string"
+        },
+        "ticks": {
+          "maximum": 30000,
+          "minimum": 1,
+          "title": "Ticks",
+          "type": "integer"
+        },
+        "stale_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Stale Ticks",
+          "type": "integer"
+        },
+        "arrival_gap_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Arrival Gap Ticks",
+          "type": "integer"
+        },
+        "recent_arrival_stale_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Recent Arrival Stale Ticks",
+          "type": "integer"
+        },
+        "first_stale_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Stale Ns"
+        },
+        "max_age_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Age Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "ticks",
+        "stale_ticks",
+        "arrival_gap_ticks",
+        "recent_arrival_stale_ticks",
+        "first_stale_ns",
+        "max_age_ns"
+      ],
+      "title": "TimingResult",
+      "type": "object"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "queued",
+            "running",
+            "cancelling",
+            "cancelled",
+            "interrupted",
+            "completed",
+            "failed",
+            "timed_out"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "utc": {
+          "title": "Utc",
+          "type": "string"
+        },
+        "issue": {
+          "anyOf": [
+            {
+              "enum": [
+                "worker_error",
+                "invalid_output",
+                "deadline",
+                "engine_changed",
+                "owner_lost",
+                "operator_interrupt",
+                "sandbox_unavailable",
+                "resource_limit"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issue"
+        }
+      },
+      "required": [
+        "status",
+        "utc"
+      ],
+      "title": "Transition",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "experiment/v1",
+      "default": "experiment/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "experiment_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "plan": {
+      "$ref": "#/$defs/Plan"
+    },
+    "plan_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Plan Sha256",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "cancelling",
+        "cancelled",
+        "interrupted",
+        "completed",
+        "failed",
+        "timed_out"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "attempts": {
+      "maximum": 2,
+      "minimum": 0,
+      "title": "Attempts",
+      "type": "integer"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Transition"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Events",
+      "type": "array"
+    },
+    "result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TimingResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "experiment_id",
+    "plan",
+    "plan_sha256",
+    "status",
+    "attempts",
+    "events"
+  ],
+  "title": "Experiment",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

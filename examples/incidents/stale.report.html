@@ -1,0 +1,3575 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-216/dz2SzTxwZ9flRKaldTpaEpYI+SztojXiL2APcSM='; style-src 'sha256-60izPMsFQdf5QijjQtK9KmY+qY4JR/fw8Kep2nO3M8g='"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nav2 Triage · 诊断报告</title><style>* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #17283f;
+  --muted: #586b82;
+  --blue: #205acf;
+  --line: #dfe5ef;
+  --soft: #f3f6fa;
+  --gap: 18px;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #f2f5f9;
+  font:
+    14px/1.55 "Segoe UI",
+    "Microsoft YaHei UI",
+    "PingFang SC",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.4;
+}
+button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+button:not(:disabled):active {
+  transform: translateY(1px);
+}
+button,
+select,
+input {
+  transition:
+    background 0.12s,
+    color 0.12s,
+    border-color 0.12s;
+}
+:focus-visible {
+  outline: 3px solid #659bf2;
+  outline-offset: 2px;
+}
+svg {
+  display: block;
+  flex: none;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.4;
+}
+h2 svg {
+  color: var(--blue);
+  height: 19px;
+  width: 19px;
+}
+h3 {
+  font-size: 15px;
+  margin: 19px 0 8px;
+}
+p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.mono,
+pre,
+.pair strong,
+svg text {
+  font-family: Consolas, "SFMono-Regular", "Microsoft YaHei UI", monospace;
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  width: min(1536px, 94%);
+  margin: auto;
+}
+header {
+  background: #101f35;
+  color: #fff;
+}
+.bar,
+.brand,
+nav,
+.offline,
+.heading,
+.tools,
+.filters,
+.links,
+.headline,
+#meta,
+#intro,
+footer,
+#hint,
+.zoom,
+.segment,
+label {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  gap: 22px;
+  min-height: 64px;
+}
+.brand {
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.55px;
+  margin-right: 16px;
+  white-space: nowrap;
+}
+nav {
+  align-self: stretch;
+  gap: 12px;
+}
+nav button {
+  font-size: 14px;
+  color: #b9c8dc;
+  align-self: stretch;
+  padding: 0 17px;
+  position: relative;
+  font-weight: 500;
+}
+nav button:hover,
+nav button[aria-pressed="true"] {
+  color: white;
+  background: #1c304b;
+}
+nav button[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  width: 80%;
+  height: 3px;
+  background: #65afff;
+}
+nav button[aria-pressed="true"] svg {
+  color: #81c4ff;
+}
+#count {
+  font:
+    12px Consolas,
+    monospace;
+  padding: 2px 5px;
+  background: #30445f;
+  border-radius: 5px;
+}
+.offline {
+  margin-left: auto;
+  gap: 9px;
+  color: #c0d0e4;
+  font-size: 13px;
+}
+.offline:before {
+  content: "";
+  background: #48dbb5;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  box-shadow: 0 0 0 4px #183c46;
+}
+#download {
+  border: 1px solid #485c78;
+  border-radius: 7px;
+  padding: 8px 14px;
+  font-size: 13px;
+  background: #213650;
+  color: white;
+}
+#download:hover {
+  background: #2b486d;
+}
+#intro,
+.heading,
+footer {
+  justify-content: space-between;
+}
+#intro {
+  gap: 14px;
+  padding: 25px 0 22px;
+}
+.headline {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+h1 {
+  font-size: clamp(21px, 1.82vw, 28px);
+  line-height: 1.38;
+  letter-spacing: -0.4px;
+  font-weight: 650;
+}
+.badge,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  background: #fff5df;
+  color: #985009;
+  border: 1px solid #f4d798;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 6px;
+}
+.expected_stop,
+.no_stop_observed {
+  color: #08715f;
+  background: #e4f9f0;
+  border-color: #b5e5d7;
+}
+.tag,
+.boundary_localized {
+  background: #ebf3ff;
+  color: var(--blue);
+  border-color: #d4e4ff;
+}
+.failed,
+.cancelled {
+  color: #af3849;
+  background: #fff0f4;
+  border-color: #efbec8;
+}
+#meta {
+  gap: 0;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 10px;
+  row-gap: 5px;
+}
+#meta > * + *:before {
+  content: "";
+  display: inline-block;
+  height: 10px;
+  border-left: 1px solid #c4ceda;
+  margin: 0 13px;
+}
+#meta b {
+  font-size: 14px;
+  color: #354964;
+}
+.btn,
+.zoom,
+.segment,
+select,
+input[type="search"] {
+  border: 1px solid #d3dce8;
+  background: white;
+  border-radius: 7px;
+}
+.btn,
+.ref,
+.link {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.btn {
+  color: #334761;
+  padding: 8px 13px;
+  min-height: 34px;
+  box-shadow: 0 1px 2px #1e335509;
+}
+.btn:not(:disabled):hover,
+.zoom button:not(:disabled):hover,
+.ref:hover {
+  background: #eff5ff;
+  color: var(--blue);
+  border-color: #98b7ea;
+}
+.btn.primary {
+  background: var(--blue);
+  color: white;
+  border-color: var(--blue);
+}
+.btn.primary:hover:not(:disabled) {
+  background: #1649b8;
+  color: white;
+}
+.link,
+.ref {
+  color: var(--blue);
+}
+.link:hover {
+  text-decoration: underline;
+}
+.ref {
+  background: #f0f5ff;
+  border: 1px solid #dce8fc;
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+.ref svg,
+.link svg {
+  width: 14px;
+  height: 14px;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2.16fr) minmax(336px, 1fr);
+  gap: var(--gap);
+}
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow:
+    0 2px 5px #21396606,
+    0 1px 2px #21396604;
+  min-width: 0;
+}
+.heading {
+  gap: 12px;
+  min-height: 61px;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 20px;
+  flex-wrap: wrap;
+}
+.heading > span,
+#matches,
+#pages,
+.links,
+#hint,
+footer {
+  color: var(--muted);
+  font-size: 12px;
+}
+.tools,
+.links,
+.filters {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.scope {
+  display: flex;
+  flex-direction: column;
+}
+.segment {
+  padding: 2px;
+  background: var(--soft);
+  gap: 2px;
+}
+.segment button {
+  font:
+    600 13px "Segoe UI",
+    sans-serif;
+  color: #56687e;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  height: 26px;
+  width: 36px;
+}
+.segment button[aria-pressed="true"] {
+  background: white;
+  color: var(--blue);
+  border-color: #dbe4ee;
+  box-shadow: 0 1px 3px #173e7115;
+}
+label {
+  gap: 6px;
+  color: #445870;
+  font-size: 13px;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  accent-color: var(--blue);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.zoom button {
+  width: 32px;
+  height: 30px;
+  color: #455973;
+}
+.zoom button + button {
+  border-left: 1px solid var(--line);
+}
+#route {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px 18px 0;
+  gap: 6px;
+}
+#route .stage {
+  flex: 1 1 72px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 10px;
+  border-radius: 6px;
+  gap: 2px;
+  background: var(--soft);
+  font-size: 12px;
+}
+#route .stage:hover {
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+#route .stage span {
+  color: #8e5004;
+}
+#route .moving span {
+  color: var(--blue);
+}
+#route .stopped span {
+  color: #006e61;
+}
+#route .edge {
+  color: var(--muted);
+}
+#route .active {
+  color: #ba4a13;
+  font-weight: 800;
+}
+@media (max-width: 600px) {
+  #route {
+    gap: 4px;
+    padding: 8px 8px 0;
+  }
+  #route .stage {
+    flex: 1 1 0;
+    padding: 5px 2px;
+    align-items: center;
+    font-size: 11px;
+  }
+  #route .edge {
+    display: none;
+  }
+}
+#chart {
+  min-height: 416px;
+  outline-offset: -3px;
+}
+#chart > svg {
+  cursor: crosshair;
+}
+#hint {
+  gap: 7px;
+  padding: 9px 20px;
+  min-height: 40px;
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+  overflow-wrap: anywhere;
+}
+#hint span:last-child {
+  margin-left: auto;
+}
+.chain {
+  display: flex;
+  flex-direction: column;
+}
+#events {
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  flex: 1;
+}
+.event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 11px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  text-align: left;
+  align-items: start;
+  min-height: 68px;
+}
+.event:not(:last-child):before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  width: 1px;
+  background: #dbe3ee;
+  height: calc(100% + 18px);
+  top: 24px;
+}
+.event > div {
+  display: grid;
+  gap: 6px;
+}
+.event > div {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.blocker,
+.outcome {
+  padding: 16px 20px;
+  background: var(--soft);
+  border-radius: 8px;
+  margin: 6px;
+  overflow-wrap: anywhere;
+}
+#events:has(.blocker) {
+  justify-content: flex-start;
+}
+.proof-row {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.proof-row p,
+.blocker p,
+.outcome p {
+  font-size: 13px;
+  margin-top: 4px;
+}
+.outcome .link {
+  margin-top: 8px;
+}
+.formula {
+  margin-block: 12px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #edf5ff;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.formula p {
+  margin-top: 6px;
+}
+.formula .ref {
+  margin: 8px 6px 0 0;
+  background: white;
+}
+.event b {
+  font-size: 14px;
+}
+.event small {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--muted);
+}
+.event .mono {
+  color: #445b75;
+  font-size: 13px;
+  padding-top: 1px;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  margin: 5px 2px 0;
+  border-radius: 50%;
+  display: block;
+  position: relative;
+  background: currentColor;
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 4px #e6ebf4;
+  color: #3464db;
+}
+.navigation .dot,
+.smoothed .dot {
+  color: #7655d9;
+}
+.odometry .dot {
+  color: #008d86;
+}
+.monitor .dot {
+  color: #cd4864;
+}
+.output .dot {
+  color: #e46823;
+}
+.event:hover,
+.log:hover,
+.source:hover:not(:disabled),
+tbody tr:hover {
+  background: #f5f8fd;
+}
+.event[aria-pressed="true"],
+.source[aria-pressed="true"],
+tr.selected {
+  background: #edf4ff;
+  border-color: #c4d9ff;
+}
+.event[aria-pressed="true"] b,
+.event[aria-pressed="true"] .mono {
+  color: #1d55bf;
+}
+#boundary {
+  margin: 0 18px 17px;
+  background: var(--soft);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#boundary strong {
+  color: var(--ink);
+}
+#planning,
+#capture {
+  margin-top: var(--gap);
+}
+#planning .heading,
+#capture .heading,
+.plan-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.plan-step {
+  background: #f3f6fa;
+  color: #405375;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-width: 32px;
+  height: 32px;
+  cursor: pointer;
+}
+.plan-step[aria-pressed="true"] {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+}
+.plan-meta,
+.capture-grid,
+.plan-columns {
+  display: grid;
+  gap: 18px;
+  padding: 16px 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.plan-meta {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--line);
+  background: #f7faff;
+}
+.plan-columns h3 {
+  font-weight: 600;
+  font-size: 13px;
+  color: #526580;
+  margin: 0 0 8px;
+}
+.plan-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  font-size: 13px;
+  padding: 10px 0;
+  min-height: 42px;
+  overflow-wrap: anywhere;
+}
+.plan-row + .plan-row {
+  border-top: 1px solid var(--line);
+}
+.plan-row b {
+  font-weight: 550;
+}
+.plan-row span,
+.plan-row small,
+.capture-summary small {
+  color: var(--muted);
+}
+.plan-row .lead {
+  color: #995500;
+}
+.plan-row .counterevidence {
+  color: var(--blue);
+}
+.plan-row .supported {
+  color: #006e65;
+}
+.plan-row small,
+.plan-row .link {
+  margin-left: auto;
+}
+.capture-summary {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #eff8f7;
+  border-left: 3px solid #16857c;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.capture-summary strong {
+  font-weight: 500;
+}
+.plan-row code {
+  overflow-wrap: anywhere;
+  color: #214995;
+  max-width: 100%;
+}
+@media (max-width: 900px) {
+  .plan-columns,
+  .capture-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .plan-meta {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .plan-step {
+    min-width: 28px;
+  }
+  .plan-steps {
+    gap: 4px;
+  }
+}
+#selection,
+#configuration,
+#transforms,
+#hypotheses,
+.notes,
+#agent .split {
+  margin-top: var(--gap);
+}
+#selection h2 .mono {
+  color: var(--blue);
+  font-weight: 500;
+  font-size: 14px;
+}
+.record {
+  display: grid;
+  grid-template-columns: 1.14fr 0.68fr 1fr 1fr 1.55fr;
+  padding: 17px 20px;
+  gap: 14px;
+}
+.pair {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.pair strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.links {
+  padding: 12px 20px;
+  border-top: 1px solid #e9eef5;
+}
+.tf-head,
+.tf-links,
+.tf-pose {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.tf-leg,
+.tf-pose {
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.tf-head {
+  color: var(--blue);
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.tf-edge {
+  display: grid;
+  grid-template-columns: 1.1fr 1.8fr 1.6fr;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+.tf-edge + .tf-edge {
+  border-top: 1px solid #edf2f8;
+}
+.tf-edge small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.tf-range svg {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+}
+.tf-pose {
+  background: #f6fafc;
+  justify-content: space-between;
+}
+.tf-links {
+  gap: 5px;
+}
+@media (max-width: 740px) {
+  .tf-edge {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  #transforms .heading {
+    flex-wrap: wrap;
+  }
+}
+.audit-state {
+  font-size: 13px;
+  color: #00766f;
+}
+.audit-state.conflict {
+  color: #ae332d;
+}
+.audit-state.limited,
+.audit-state.missing {
+  color: #925411;
+}
+.audit-meta,
+.audit-source {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  padding: 15px 20px;
+  overflow-wrap: anywhere;
+}
+.audit-source {
+  grid-template-columns: 1.4fr 2fr 0.9fr 1fr 1fr;
+  font-size: 13px;
+  padding-block: 11px;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+.audit-source.selected {
+  background: #f0f6ff;
+  box-shadow: inset 3px 0 var(--blue);
+}
+.audit-issue {
+  display: flex;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  background: #fff6e8;
+  padding: 12px 20px;
+  color: #824a0f;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.audit-note {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 13px 20px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 680px) {
+  .audit-meta,
+  .audit-source {
+    grid-template-columns: 1fr 1fr;
+  }
+  #configuration .heading {
+    flex-wrap: wrap;
+  }
+}
+.hypothesis {
+  display: grid;
+  grid-template-columns: minmax(156px, 18%) 1fr;
+  gap: 12px;
+  padding: 16px 21px;
+  border-top: 1px solid var(--line);
+}
+.hypothesis span {
+  display: block;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 5px;
+}
+.hypothesis .lead {
+  color: #97550d;
+}
+.hypothesis .supported {
+  color: #00766f;
+}
+.hypothesis .counterevidence {
+  color: var(--blue);
+}
+.hypothesis p {
+  margin: 0 0 4px;
+}
+.hypothesis p + p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.hypothesis .anchors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 6px;
+}
+@media (max-width: 680px) {
+  .hypothesis {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  #hypotheses .heading {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+}
+.notes {
+  grid-template-columns: 1fr 1fr;
+  padding: 21px;
+  gap: 24px;
+}
+.notes > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+}
+.notes h2 {
+  margin-bottom: 11px;
+}
+.notes p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.notes > div:first-child svg {
+  color: #bf730d;
+}
+footer {
+  padding: 22px 0 25px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#run {
+  font:
+    12px Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.filters {
+  padding: 16px 20px;
+  gap: 14px;
+}
+select,
+input[type="search"] {
+  padding: 9px 12px;
+  font-size: 13px;
+  min-width: 0;
+}
+input[type="search"] {
+  flex: 1;
+  min-width: min(260px, 100%);
+}
+.table {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+}
+th {
+  background: var(--soft);
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+td,
+th {
+  border-block: 1px solid #e4ebf4;
+  padding: 13px 18px;
+}
+td {
+  overflow-wrap: anywhere;
+  min-width: 115px;
+  max-width: 320px;
+}
+td:first-child {
+  min-width: 150px;
+}
+td:nth-child(3) {
+  min-width: 170px;
+}
+td:nth-child(4),
+td:last-child {
+  min-width: 78px;
+}
+td:nth-child(5) {
+  min-width: 230px;
+}
+#pages {
+  padding: 16px 20px;
+  justify-content: flex-end;
+}
+.empty {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
+}
+#agent .split {
+  align-items: start;
+  grid-template-columns: minmax(0, 1.5fr) minmax(390px, 1fr);
+}
+.runtime {
+  margin-top: var(--gap);
+}
+.runtime .heading,
+.run-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+.run-legend {
+  padding: 12px 20px;
+  background: #f6f9fd;
+  color: var(--muted);
+  font-size: 13px;
+}
+.run-legend b {
+  color: var(--ink);
+}
+.model-dot:before,
+.tool-dot:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background: #3566d2;
+}
+.tool-dot:before {
+  background: #07877e;
+}
+.runtime-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(135px, 1.4fr) minmax(100px, 2fr) 1.1fr 1fr 0.75fr 16px;
+  gap: 14px;
+  text-align: left;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.runtime-row:hover,
+.runtime-row:focus-visible {
+  background: #f2f7ff;
+}
+.runtime-row .pair strong {
+  font-size: 13px;
+}
+.runtime-choice {
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 4px;
+}
+.runtime-choice small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.runtime-bar {
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e9eff7;
+}
+.runtime-bar svg {
+  display: block;
+  height: 8px;
+  width: 100%;
+}
+@media (max-width: 840px) {
+  .runtime-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 12px 14px;
+  }
+  .runtime-choice {
+    grid-column: 1/3;
+  }
+  .runtime-bar {
+    grid-column: 1/-1;
+  }
+  .runtime-row > svg {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .runtime-row .pair strong {
+    font-size: 12px;
+  }
+}
+.receipt + details,
+.log + .log {
+  border-top: 1px solid var(--line);
+}
+summary {
+  padding: 18px 20px;
+  cursor: pointer;
+  font-size: 14px;
+}
+summary .mono {
+  float: right;
+  color: var(--muted);
+  font-size: 13px;
+}
+details[open] summary {
+  background: #eff5ff;
+  color: var(--blue);
+}
+.facts,
+.metadata {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 18px 20px;
+}
+.log {
+  display: grid;
+  width: 100%;
+  gap: 6px;
+  grid-template-columns: 26px 85px 1fr 64px;
+  text-align: left;
+  padding: 11px 16px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.log span {
+  color: var(--muted);
+}
+.log span:last-child {
+  text-align: right;
+}
+.journal {
+  max-height: 72vh;
+  overflow: auto;
+}
+.journal .heading {
+  position: sticky;
+  top: 0;
+  background: white;
+}
+.blocked {
+  padding: 0 20px 14px;
+}
+.blocked h3 {
+  color: #9c600c;
+}
+.blocked p {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.source {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 2fr auto 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+  margin-top: 6px;
+  text-align: left;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+dialog {
+  background: white;
+  border: none;
+  border-radius: 14px;
+  color: var(--ink);
+  padding: 0;
+  width: min(680px, 94vw);
+  max-height: 90vh;
+  box-shadow: 0 20px 100px #0b1e4140;
+}
+dialog::backdrop {
+  background: #0b192c83;
+}
+#content {
+  padding: 20px;
+  overflow: auto;
+  max-height: calc(90vh - 64px);
+}
+#content .tools {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.metadata {
+  grid-template-columns: 1fr 1fr;
+  padding: 0;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #132339;
+  color: #e3eefb;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 16px;
+  tab-size: 2;
+}
+@media (max-width: 1120px) {
+  .wrap {
+    width: 96%;
+  }
+  .bar,
+  nav {
+    gap: 8px;
+  }
+  .brand {
+    margin-right: 10px;
+  }
+  .heading {
+    padding: 12px 15px;
+  }
+  .record {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .record .pair:last-child {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 960px) {
+  .split,
+  #agent .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .offline {
+    display: none;
+  }
+  #download {
+    margin-left: auto;
+  }
+  nav button {
+    padding: 0 10px;
+  }
+  #overview {
+    display: flex;
+    flex-direction: column;
+  }
+  #overview > .split:first-child {
+    display: contents;
+  }
+  #selection {
+    order: 1;
+  }
+  .chain {
+    order: 2;
+    margin-top: var(--gap);
+  }
+  .notes {
+    order: 3;
+  }
+  .event {
+    min-height: 62px;
+  }
+}
+@media (max-width: 780px) {
+  :root {
+    --gap: 12px;
+  }
+  .bar {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-top: 10px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-around;
+    min-height: 46px;
+    margin-top: 4px;
+  }
+  nav button {
+    font-size: 13px;
+    gap: 5px;
+    padding: 0 5px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .wrap {
+    width: 94%;
+  }
+  #intro {
+    align-items: start;
+    flex-wrap: wrap;
+    padding: 18px 0;
+    gap: 10px;
+  }
+  #meta > * + *:before {
+    margin: 0 7px;
+  }
+  #meta {
+    font-size: 12px;
+  }
+  .headline {
+    gap: 8px;
+  }
+  #intro .btn {
+    padding: 4px 9px;
+    min-height: 29px;
+  }
+  .record,
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .heading,
+  .tools {
+    gap: 7px;
+  }
+  .btn {
+    padding: 7px 9px;
+  }
+  .notes,
+  .metadata {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .notes > div + div {
+    border: 0;
+    padding: 0;
+  }
+  .log {
+    grid-template-columns: 22px 70px 1fr 50px;
+    padding: 11px 9px;
+  }
+  #hint {
+    padding: 10px;
+    font-size: 11px;
+  }
+  #hint .mono {
+    display: none;
+  }
+  .segment button {
+    width: 29px;
+  }
+  .zoom button {
+    width: 27px;
+  }
+  label {
+    font-size: 12px;
+  }
+  .source {
+    font-size: 12px;
+    padding: 8px;
+  }
+  summary .mono {
+    float: none;
+    display: block;
+  }
+  .pair strong {
+    font-size: 13px;
+  }
+}
+@media (max-width: 390px) {
+  nav svg,
+  #count {
+    display: none;
+  }
+  .heading {
+    padding: 10px;
+  }
+  .event {
+    gap: 6px;
+  }
+  .event .mono {
+    font-size: 11px;
+  }
+  #selection .btn svg {
+    display: none;
+  }
+}
+</style></head><body><header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M3 19 28 3 17 30l-3-11Z" fill="#5ed6fe" />
+        <path d="m3 19 11 0L28 3Z" fill="#f5fcff" />
+        <path d="m14 19 3 11L28 3Z" fill="#539aff" />
+        <path
+          d="m4 25 5-3m-2 7 5-4"
+          stroke="#5ed6fe"
+          stroke-width="2"
+          stroke-linecap="round"
+        /></svg
+      >Nav2 Triage
+    </div>
+    <nav aria-label="报告视图">
+      <button data-view="overview" data-icon="layout">诊断总览</button>
+      <button data-view="library" data-icon="database">证据库<span id="count"></span></button>
+      <button data-view="agent" data-icon="branch">Agent 轨迹</button>
+    </nav>
+    <span class="offline">本地离线</span>
+    <button id="download" data-icon="download">导出 JSON</button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="intro">
+    <div>
+      <div class="headline">
+        <h1 id="title"></h1>
+        <span id="verdict"></span>
+      </div>
+      <div id="meta"></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="details" data-icon="file">报告详情</button>
+      <button class="btn primary" id="proof" data-icon="branch">判断依据</button>
+    </div>
+  </section>
+  <div id="overview">
+    <div class="split">
+      <section class="card scope">
+        <div class="heading">
+          <h2 data-icon="pulse">信号时间轴</h2>
+          <div class="tools" id="controls">
+            <div class="segment" aria-label="速度分量">
+              <button data-field="linear_x_m_s" title="纵向线速度">Vx</button>
+              <button data-field="linear_y_m_s" title="横向线速度">Vy</button>
+              <button data-field="angular_z_rad_s" title="偏航角速度">ωz</button>
+              <button id="steering" data-field="steering_angle_rad" title="目标转向角" hidden>
+                δ
+              </button>
+            </div>
+            <label id="history-label"><input id="history" type="checkbox" />前置历史</label>
+            <div class="zoom">
+              <button id="minus" data-icon="minus" aria-label="缩小"></button>
+              <button id="plus" data-icon="plus" aria-label="放大"></button>
+              <button id="reset" data-icon="fit" aria-label="重置时间范围"></button>
+            </div>
+          </div>
+        </div>
+        <div id="route" aria-label="控制链与观测状态" hidden></div>
+        <div
+          id="chart"
+          tabindex="0"
+          role="group"
+          aria-label="方向键左右切换采样，上下切换通道"
+        ></div>
+        <div id="hint"></div>
+      </section>
+      <aside class="card chain">
+        <div class="heading">
+          <h2 data-icon="path">关键事件</h2>
+          <span id="order"></span>
+        </div>
+        <div id="events"></div>
+        <div id="boundary"></div>
+      </aside>
+    </div>
+    <section class="card" id="selection" aria-live="polite"></section>
+    <section class="card" id="configuration" hidden></section>
+    <section class="card" id="transforms" hidden></section>
+    <section class="card" id="hypotheses" hidden></section>
+    <section class="card" id="planning" hidden></section>
+    <section class="card" id="capture" hidden></section>
+    <section class="card split notes" id="notes"></section>
+  </div>
+  <section class="card" id="library" hidden>
+    <div class="heading">
+      <h2 data-icon="database">证据库</h2>
+      <span id="matches"></span>
+    </div>
+    <div class="filters">
+      <input
+        type="search"
+        id="query"
+        placeholder="搜索话题、时间戳、证据 ID 或内容"
+        aria-label="搜索证据"
+      />
+      <select id="role" aria-label="按通道筛选">
+        <option value="">所有通道</option>
+      </select>
+      <select id="phase" aria-label="按时间范围筛选">
+        <option value="">全部时段</option>
+        <option value="event">事件窗口</option>
+        <option value="history">前置历史</option>
+      </select>
+      <select id="finding" aria-label="按判断依据筛选">
+        <option value="">所有记录</option>
+      </select>
+      <label><input type="checkbox" id="cited" />工具回执引用</label>
+      <button class="link" id="clear">清除筛选</button>
+    </div>
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th>记录时间 (ns)</th>
+            <th>通道角色</th>
+            <th>话题</th>
+            <th>序号</th>
+            <th>采样摘要</th>
+            <th>回查</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="pages" class="tools"></div>
+  </section>
+  <div id="agent" hidden></div>
+  <footer><span>Nav2 Triage　/　离线诊断报告 v1</span><span id="run"></span></footer>
+</main>
+<dialog aria-labelledby="dialog-title">
+  <div class="heading">
+    <h2 id="dialog-title"></h2>
+    <button class="btn" id="close" aria-label="关闭" data-icon="close"></button>
+  </div>
+  <div id="content"></div>
+</dialog>
+<noscript>请启用 JavaScript 查看离线交互报告。</noscript>
+<script type="application/json" id="report-data">{"runtime":{"schema_version":"runtime/v1","run_id":"55555555555555555555555555555555","accounting":"offline_bytes","outcome":"submitted","reason":"submit","usage_known":true,"elapsed_ms":0,"steps":[{"step":1,"offered":["inspect_recording"],"ranked":[],"selected":"inspect_recording","outcome":"partial","attempts":1,"executions":1,"cache_hit":false,"elapsed_ms":0,"model_us":0,"tool_us":0,"input_units":343,"output_units":187,"cost_microcny":0,"cost_microusd":0},{"step":2,"offered":["inspect_recording","inspect_clock"],"ranked":[],"selected":"inspect_clock","outcome":"ok","attempts":1,"executions":1,"cache_hit":false,"elapsed_ms":0,"model_us":0,"tool_us":0,"input_units":1326,"output_units":183,"cost_microcny":0,"cost_microusd":0},{"step":3,"offered":["inspect_recording","inspect_clock","trace_velocity_chain"],"ranked":[],"selected":"trace_velocity_chain","outcome":"ok","attempts":1,"executions":1,"cache_hit":false,"elapsed_ms":0,"model_us":0,"tool_us":0,"input_units":2231,"output_units":190,"cost_microcny":0,"cost_microusd":0},{"step":4,"offered":["inspect_recording","inspect_clock","trace_velocity_chain","inspect_navigation","inspect_observation"],"ranked":[],"selected":"inspect_navigation","outcome":"ok","attempts":1,"executions":1,"cache_hit":false,"elapsed_ms":0,"model_us":0,"tool_us":0,"input_units":4235,"output_units":188,"cost_microcny":0,"cost_microusd":0},{"step":5,"offered":["inspect_recording","inspect_clock","trace_velocity_chain","inspect_navigation","inspect_observation"],"ranked":[],"selected":"inspect_observation","outcome":"ok","attempts":1,"executions":1,"cache_hit":false,"elapsed_ms":0,"model_us":0,"tool_us":0,"input_units":4604,"output_units":189,"cost_microcny":0,"cost_microusd":0},{"step":6,"offered":["inspect_recording","inspect_clock","trace_velocity_chain","inspect_navigation","inspect_observation"],"ranked":[],"selected":"submit","outcome":"submit","attempts":1,"executions":0,"cache_hit":false,"elapsed_ms":0,"model_us":0,"tool_us":null,"input_units":5266,"output_units":1811,"cost_microcny":0,"cost_microusd":0}]},"schema_version":"1","snapshot":{"schema_version":"1","status":"partial","incident_id":"D01-stale","run_id":"55555555555555555555555555555555","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","window":{"start_ns":"1600000000","end_ns":"2500000000"},"history_start_ns":"1000000000","bindings":[{"role":"upstream","topic":"/demo/cmd_vel_nav","status":"resolved","candidates":[3],"channel_id":3,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":6,"event_count":9},{"role":"smoothed","topic":"/demo/cmd_vel_smoothed","status":"resolved","candidates":[4],"channel_id":4,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":6,"event_count":9},{"role":"output","topic":"/demo/cmd_vel","status":"resolved","candidates":[5],"channel_id":5,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":6,"event_count":9},{"role":"odometry","topic":"/demo/odom","status":"resolved","candidates":[6],"channel_id":6,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":6,"event_count":9},{"role":"observation","topic":"/demo/scan","status":"resolved","candidates":[1],"channel_id":1,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"history_count":6,"event_count":8},{"role":"navigation","topic":"/demo/navigate_to_pose/_action/status","status":"resolved","candidates":[2],"channel_id":2,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":0,"event_count":1},{"role":"monitor","topic":"/demo/collision_monitor_state","status":"resolved","candidates":[7],"channel_id":7,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":0,"event_count":1}],"clock":{"basis":"log_time","comparable":true,"blockers":[],"roles":["upstream","smoothed","output","odometry","observation","navigation","monitor"],"cadence":[{"role":"upstream","duplicate_log_count":0,"largest_event_gap_ns":"100000000","last_to_window_end_ns":"100000000"},{"role":"smoothed","duplicate_log_count":0,"largest_event_gap_ns":"100000000","last_to_window_end_ns":"100000000"},{"role":"output","duplicate_log_count":0,"largest_event_gap_ns":"100000000","last_to_window_end_ns":"100000000"},{"role":"odometry","duplicate_log_count":0,"largest_event_gap_ns":"100000000","last_to_window_end_ns":"100000000"},{"role":"observation","duplicate_log_count":0,"largest_event_gap_ns":"100000000","last_to_window_end_ns":"120000000"},{"role":"navigation","duplicate_log_count":0,"largest_event_gap_ns":null,"last_to_window_end_ns":"610000000"},{"role":"monitor","duplicate_log_count":0,"largest_event_gap_ns":null,"last_to_window_end_ns":"505000000"}]},"warnings":["empty_history:monitor","empty_history:navigation"],"evidence":[{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"adb6d7f099c6741d97063331c79b297568349dcedfc5b6d588d4271089539d00","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":3,"ordinal":0,"sequence":10,"log_ns":"1000000000","publish_ns":"1000000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"f220814485a70b90fe9e5d4dde1afe20370830ee645d1e6b423eb4c1b430910b","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":4,"ordinal":0,"sequence":10,"log_ns":"1000000000","publish_ns":"1000000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"7bcf524e00b294fc97c01c44e7c5f106e242dfab97ec28f3afd4e715e3b12c5d","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":5,"ordinal":0,"sequence":10,"log_ns":"1000000000","publish_ns":"1000000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"57a0018356d115290d0ce278d3d912e72436dbc68cdccd6bc27fd795b2e3d8a6","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":6,"ordinal":0,"sequence":10,"log_ns":"1000000000","publish_ns":"1000000000","header_ns":"1000000000","payload_sha256":"8b2c50d90f0b3b1822d31ba7a4876d7d1b391f71e55129aa5c2e7f599a6bbe2e","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"1b9cda5d5c97e684de51dbe69d0e4c7d3fc29abcf94628d4c0c726af4ee2f279","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"history","sample":{"channel_id":1,"ordinal":1,"sequence":11,"log_ns":"1080000000","publish_ns":"1080000000","header_ns":"1060000000","payload_sha256":"ede46b726c81e4bc4faa43036e8df7c1e6f9f87e209fe578f8cdd6c8567a9779","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"20000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"8c9e98f7da3a9629b803a2dbe0857e478391ef346728ce86b6181247bc33edf6","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":3,"ordinal":1,"sequence":11,"log_ns":"1100000000","publish_ns":"1100000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"a69cf2ce1038acdcf130fa5853ce67ecd17fe9cef0ebbbe99a9c32bc42557106","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":4,"ordinal":1,"sequence":11,"log_ns":"1100000000","publish_ns":"1100000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"e680e0c080fd58cf9c4926ed94d378bc4456dd312ac8f1faf26203432cdbb409","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":5,"ordinal":1,"sequence":11,"log_ns":"1100000000","publish_ns":"1100000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"3b04d551641270a06e380622ff4814651359143a7389b3bf20fd1dcaa4ffaa6e","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":6,"ordinal":1,"sequence":11,"log_ns":"1100000000","publish_ns":"1100000000","header_ns":"1100000000","payload_sha256":"93f5dbfa71d3b93547cfaf4366e06a8eccb86e02f843f3537af01eb69a45fa0b","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"a01f88a465aaca5c11ff8f38b7b437ab1bf0c2c99a8ed18567e432eb563f2931","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"history","sample":{"channel_id":1,"ordinal":2,"sequence":12,"log_ns":"1180000000","publish_ns":"1180000000","header_ns":"1160000000","payload_sha256":"3ef10da2b3da179140b680d199911de46ef627e8d912f8f20b4c65118378d55e","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"20000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"8da4cbbb7cb1d34904b99cefcec21c511cc1127562779741e0414292e068f162","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":3,"ordinal":2,"sequence":12,"log_ns":"1200000000","publish_ns":"1200000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"753d03699937f161e54995851c3fd02d65ef9fe69030b5a7e509c28b5c6164c2","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":4,"ordinal":2,"sequence":12,"log_ns":"1200000000","publish_ns":"1200000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"ab3654ba596489bf777fd98616678d42a263afaa42cacac70aec74847b1b55f7","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":5,"ordinal":2,"sequence":12,"log_ns":"1200000000","publish_ns":"1200000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"c54a7d73d4e68b8c63fc103302b5dba16abb6cebc73eb456d059ce56a1c52a8e","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":6,"ordinal":2,"sequence":12,"log_ns":"1200000000","publish_ns":"1200000000","header_ns":"1200000000","payload_sha256":"34e6619552c10d758336f08696284ffcbbcaa4b8de613f78593bb867d3bcb16a","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"42ba7d91dd46500197cf99203c532b540447247e914b730d8851ede9d91a5af2","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"history","sample":{"channel_id":1,"ordinal":3,"sequence":13,"log_ns":"1280000000","publish_ns":"1280000000","header_ns":"1260000000","payload_sha256":"11eb8d65fe2a233a0799dab88b7b1a3b7ef39cffcaa85c757e0369c39c232f19","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"20000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"be3fd95caf229d3c3b6d77d7811aed58e44ff6e929553851befb45e0e94c0c5b","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":3,"ordinal":3,"sequence":13,"log_ns":"1300000000","publish_ns":"1300000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"18475b19b99af4351978720fcdbf84dbf6986dbc059d5840ade48cf100c2f38a","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":4,"ordinal":3,"sequence":13,"log_ns":"1300000000","publish_ns":"1300000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"178e44714120a17f5498f2508b07164757903a487a110a9a0a9baa11e0c4ab69","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":5,"ordinal":3,"sequence":13,"log_ns":"1300000000","publish_ns":"1300000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"74f284d46c2d998a42cee3137c8fe42c883e4ebed917fec22b710491669505d2","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":6,"ordinal":3,"sequence":13,"log_ns":"1300000000","publish_ns":"1300000000","header_ns":"1300000000","payload_sha256":"d37f29f310c7dde5f62fbc6d9d46748746d20b7d45460beddd4a44f44861bccd","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"131cd59cdeb0d8477a9eff2cc5f2c1d84ea0ba9ea3d62fe1309112e357ee4a69","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"history","sample":{"channel_id":1,"ordinal":4,"sequence":14,"log_ns":"1380000000","publish_ns":"1380000000","header_ns":"1360000000","payload_sha256":"f611076106dabcf2c053bd95b79612818878ef8be3c1666913c357da88330b65","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"20000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"a9ca7fc1ffdc6207ce64f64587d5851af59e65758cb226663a0e7c1f443c5d74","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":3,"ordinal":4,"sequence":14,"log_ns":"1400000000","publish_ns":"1400000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"7339938c321e2dbb0c0bedbc4390719a9a8ae1a718544756f0b7fd640dd48d83","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":4,"ordinal":4,"sequence":14,"log_ns":"1400000000","publish_ns":"1400000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"ec75d006790c9c55b3a73a0fe96988c67a600f90e6f30aa4d47d9a971bfefa9b","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":5,"ordinal":4,"sequence":14,"log_ns":"1400000000","publish_ns":"1400000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"5f66491c61e2d9cbbb91c0aaad15495adf5af9c924552ab05f10df25328d8ba1","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":6,"ordinal":4,"sequence":14,"log_ns":"1400000000","publish_ns":"1400000000","header_ns":"1400000000","payload_sha256":"e0497a14f29c97d5b7d0459842318c65787c3ed85ac36e8e124b7eed7e56685d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"01eb0a5894733163984ece98f4d87914cf43ad45cc1359733253a28736144278","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"history","sample":{"channel_id":1,"ordinal":5,"sequence":15,"log_ns":"1480000000","publish_ns":"1480000000","header_ns":"1410000000","payload_sha256":"5faee73e77a8bddf0616b861fcd5273a2971f7a51667ef8ca701681ed487d429","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"70000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"17278dc2a0de7785721ff82d4d6630efefa7078a633024d801e9e49927d54cf7","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":3,"ordinal":5,"sequence":15,"log_ns":"1500000000","publish_ns":"1500000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"4e7c19c79c873aa0ad2962e40b6b9222198a421f9e13d79f7f3643ab80ad2b30","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":4,"ordinal":5,"sequence":15,"log_ns":"1500000000","publish_ns":"1500000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"c55ca38efd4494c7c968eed164fa291cdaa6b4671c0bccff019c8bad59708d7b","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":5,"ordinal":5,"sequence":15,"log_ns":"1500000000","publish_ns":"1500000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"41595ff6415973d98ea3e14fe77c6783951c6222f14c1f2828a1f6559e895e56","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"history","sample":{"channel_id":6,"ordinal":5,"sequence":15,"log_ns":"1500000000","publish_ns":"1500000000","header_ns":"1500000000","payload_sha256":"928e8319d9c7b8c0a7e4caf22c17c01b37bd8d6197ab318dcf49e506b8ed8ddf","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"5899ba5b5dec1fb47441567646676d423fd60fcf2e52484e47dff49b55b0722c","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"history","sample":{"channel_id":1,"ordinal":6,"sequence":16,"log_ns":"1580000000","publish_ns":"1580000000","header_ns":"1410000000","payload_sha256":"5faee73e77a8bddf0616b861fcd5273a2971f7a51667ef8ca701681ed487d429","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"170000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"80c79efbc42f19634dbbefff8b03e3e1fbda218d76d84022d848931f6f0354ac","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":3,"ordinal":6,"sequence":16,"log_ns":"1600000000","publish_ns":"1600000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"4672f8aa2668ac5712f643b1820b3185f0e71aec5678a6d2fbda30e9e9fb54df","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":4,"ordinal":6,"sequence":16,"log_ns":"1600000000","publish_ns":"1600000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"601121375d8469cdd6ce9c0b4b2019d604701c8f17d6c94c23d38cd56dd0f712","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":5,"ordinal":6,"sequence":16,"log_ns":"1600000000","publish_ns":"1600000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"32ce74e9a7420cd3a31ffe4b10ad19b1211ae4711f2868e15e099a923a72ce8e","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":6,"ordinal":6,"sequence":16,"log_ns":"1600000000","publish_ns":"1600000000","header_ns":"1600000000","payload_sha256":"ee91b176c28a775dad5c1a0d4c0ff75936bfc27c6c9be2eb6f72dcf556e91c55","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"cc18d8204a0c76787b6f21acd27ca397ecac0d22daeab934b22c1cc31d1dde82","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"event","sample":{"channel_id":1,"ordinal":7,"sequence":17,"log_ns":"1680000000","publish_ns":"1680000000","header_ns":"1410000000","payload_sha256":"5faee73e77a8bddf0616b861fcd5273a2971f7a51667ef8ca701681ed487d429","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"270000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"f81ae05df89e07f1f57af7fc48288c3c78898626d5e813efefdfc145c3691ae7","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":3,"ordinal":7,"sequence":17,"log_ns":"1700000000","publish_ns":"1700000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"db324315babe4bbec24cb6e86323397bca97417e8b06436328100293adf72117","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":4,"ordinal":7,"sequence":17,"log_ns":"1700000000","publish_ns":"1700000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"ca50425b48950f7eb1dca1ef5c04646b6c8aac962e5ce4a295948986ae4a18f8","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":5,"ordinal":7,"sequence":17,"log_ns":"1700000000","publish_ns":"1700000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"68f2a44dc207e59387e9f1b2961d24e6a2ffff41df9f8b22c3d52e7aa37dd9f4","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":6,"ordinal":7,"sequence":17,"log_ns":"1700000000","publish_ns":"1700000000","header_ns":"1700000000","payload_sha256":"71c66fb75c3e66412322653c15b96a5d70df244d3577cbbc9c506227423e0b28","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"7e6544758678c0b29aa19b71c7073e8e25970e62a32f9277ed5d11f1ca3d8fb3","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"event","sample":{"channel_id":1,"ordinal":8,"sequence":18,"log_ns":"1780000000","publish_ns":"1780000000","header_ns":"1410000000","payload_sha256":"5faee73e77a8bddf0616b861fcd5273a2971f7a51667ef8ca701681ed487d429","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"370000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"3970c6cf9c1b53e7840be84f964d4c083800dfb2be7aa0952b66c7373e848cb4","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":3,"ordinal":8,"sequence":18,"log_ns":"1800000000","publish_ns":"1800000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"efdcb9b431fe1bcc8eccc7a4e0c64282d0f4654845558764b821de61bc661f92","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":4,"ordinal":8,"sequence":18,"log_ns":"1800000000","publish_ns":"1800000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"b12f4681d0d26f2cdb8abcbabcd4b1e593a49a3cfce0a9b72f08e2ab7d679b79","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":5,"ordinal":8,"sequence":18,"log_ns":"1800000000","publish_ns":"1800000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"6177d360ead5137a704dced007e5ae116fd9098e49f899958fa5ac72fe83fd0f","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":6,"ordinal":8,"sequence":18,"log_ns":"1800000000","publish_ns":"1800000000","header_ns":"1800000000","payload_sha256":"eb039b5ffdc8ab9c0426ab59eb87ee67200c108fec46ae7c459d88f385a29bc7","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"ab468bb055ba31095d25e40ed33f89f8b0b4e6b42a1da01a3fae933ab0e702e8","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"event","sample":{"channel_id":1,"ordinal":9,"sequence":19,"log_ns":"1880000000","publish_ns":"1880000000","header_ns":"1410000000","payload_sha256":"5faee73e77a8bddf0616b861fcd5273a2971f7a51667ef8ca701681ed487d429","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"470000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"5f0bac15effd3fe060509abae1fa9e4b51712d3559b8ca23b11983e3ff920bc3","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"navigation","topic":"/demo/navigate_to_pose/_action/status","message_type":"action_msgs/msg/GoalStatusArray","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":2,"ordinal":1,"sequence":19,"log_ns":"1890000000","publish_ns":"1890000000","header_ns":null,"payload_sha256":"678fa126579d480455a675085e6fba9e0df13e171f3a662f6f89d7d2c422ea1a","velocity":null,"quality_flags":[],"goals":[{"goal_id":"11111111111111111111111111111111","status":2}],"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"7e0b68887fe7bf4f3903e140288b056b1f76506011194ada918ca7bc68ce7924","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":3,"ordinal":9,"sequence":19,"log_ns":"1900000000","publish_ns":"1900000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"6755b229cdbb236a0cc0a8cfef8e0ff94777711c1154bb15531c449f7d58c3f4","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":4,"ordinal":9,"sequence":19,"log_ns":"1900000000","publish_ns":"1900000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"dc31fa1b0f1d6261e37cab7183c7d8ad5598d84b7467191229bd20b47e98edb6","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":5,"ordinal":9,"sequence":19,"log_ns":"1900000000","publish_ns":"1900000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"868e3b3f894431bbe1dacd64e358d12d6b625d66f8173c59147f6a960344c102","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":6,"ordinal":9,"sequence":19,"log_ns":"1900000000","publish_ns":"1900000000","header_ns":"1900000000","payload_sha256":"e1aece802c771b0fea3bc8bf0c91513f6734336584c880fd1fb4c7edae9ce054","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"8b78e9db2d3fc7a1173da4acb277038a96d0aeb9bd22c72f35b134ae288fe6ae","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"event","sample":{"channel_id":1,"ordinal":10,"sequence":20,"log_ns":"1980000000","publish_ns":"1980000000","header_ns":"1410000000","payload_sha256":"5faee73e77a8bddf0616b861fcd5273a2971f7a51667ef8ca701681ed487d429","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"570000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"4333ccb20396be5a513363988a67d3b4cce271f1d740a1e7cdd8eaddbf85b013","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"monitor","topic":"/demo/collision_monitor_state","message_type":"nav2_msgs/msg/CollisionMonitorState","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":7,"ordinal":0,"sequence":20,"log_ns":"1995000000","publish_ns":"1995000000","header_ns":null,"payload_sha256":"1f98067eef5502a7072044cff2021154504c2bad4b68c80f3adfe93b20fe9529","velocity":null,"quality_flags":[],"goals":null,"monitor":{"action_type":1,"polygon_name":"invalid source"},"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"62eec6256623dff24ad19c382a20a7658899a5467355e10fbcb3649805a85dfd","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":3,"ordinal":10,"sequence":20,"log_ns":"2000000000","publish_ns":"2000000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"8026a38dc50898084f4212a5ea9731f3072ded08a89958c91b440029896f731e","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":4,"ordinal":10,"sequence":20,"log_ns":"2000000000","publish_ns":"2000000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"aaaeebadfcb200f15621c75c28dc29876e054c694e8bdacf75b50a9e1879f8ea","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":5,"ordinal":10,"sequence":20,"log_ns":"2000000000","publish_ns":"2000000000","header_ns":null,"payload_sha256":"ad3a198d7a073a75ad5a5e3403cd390a60831af9b881894f1753e4b5e77b698b","velocity":{"linear_x_m_s":0.0,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"6740fd9b87a4e82eca9cc8f8c50cf8b1d1e4cfbb955e521d1fdc95e50b2d9cc4","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":6,"ordinal":10,"sequence":20,"log_ns":"2000000000","publish_ns":"2000000000","header_ns":"2000000000","payload_sha256":"8a6b37f6e54a103eebf6c806484f082bbb11cb9f39e0efb51401bfc82cd61d22","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"efc0baa64546b68f64006416ca96abb5a61d4d0df5f7b588dd4bb0712f8c5e30","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"event","sample":{"channel_id":1,"ordinal":11,"sequence":21,"log_ns":"2080000000","publish_ns":"2080000000","header_ns":"1410000000","payload_sha256":"5faee73e77a8bddf0616b861fcd5273a2971f7a51667ef8ca701681ed487d429","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"670000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"8b6f8829380574b6cc46a54c2d75849cb9a962ed94357685b58860258d17e5ad","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":3,"ordinal":11,"sequence":21,"log_ns":"2100000000","publish_ns":"2100000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"da7f62624b56ef428032ee626747762b3592a0613a5a3484d0d686ccd3b38fdb","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":4,"ordinal":11,"sequence":21,"log_ns":"2100000000","publish_ns":"2100000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"3205e03606cf8d7df28aa06ade9b845c7db761fc7fc3f0eeeea6882848f159eb","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":5,"ordinal":11,"sequence":21,"log_ns":"2100000000","publish_ns":"2100000000","header_ns":null,"payload_sha256":"ad3a198d7a073a75ad5a5e3403cd390a60831af9b881894f1753e4b5e77b698b","velocity":{"linear_x_m_s":0.0,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"988bc19b914ca840de910a1691caba461b83e0f1b9c7252ac67019f4463c3b8a","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":6,"ordinal":11,"sequence":21,"log_ns":"2100000000","publish_ns":"2100000000","header_ns":"2100000000","payload_sha256":"9b15ce51b2f68db0742ece48d99ccf593ec5a2ec73aecd53895d9c472c9fff55","velocity":{"linear_x_m_s":0.0,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"464b0c8ee59d86b737e9a2c91e0f63f0914e09fc6135c68e6d52f006deefe18b","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"event","sample":{"channel_id":1,"ordinal":12,"sequence":22,"log_ns":"2180000000","publish_ns":"2180000000","header_ns":"1410000000","payload_sha256":"5faee73e77a8bddf0616b861fcd5273a2971f7a51667ef8ca701681ed487d429","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"770000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"c872c3fbdab1180a3e6d06f2b49f3ff4ffcdcf38f12de148f9a183857597434f","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":3,"ordinal":12,"sequence":22,"log_ns":"2200000000","publish_ns":"2200000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"8eeee8bd7067036accf1d72d9de500716ebbae09861d5f958d60ca5dd254a7c1","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":4,"ordinal":12,"sequence":22,"log_ns":"2200000000","publish_ns":"2200000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"a83f83dd4a69c1e12cfb2e217a4c11b77ffc6bab5f72c93e686bb6d2a18e94f9","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":5,"ordinal":12,"sequence":22,"log_ns":"2200000000","publish_ns":"2200000000","header_ns":null,"payload_sha256":"ad3a198d7a073a75ad5a5e3403cd390a60831af9b881894f1753e4b5e77b698b","velocity":{"linear_x_m_s":0.0,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"6c15839a5eb13c53dee2b44c96b8b0c89b8991cd1499b45661187467103ce78e","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":6,"ordinal":12,"sequence":22,"log_ns":"2200000000","publish_ns":"2200000000","header_ns":"2200000000","payload_sha256":"6a313ae5b344ec175822433bed50a63999e1f566ef317c0f149980174ff3cb4c","velocity":{"linear_x_m_s":0.0,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"711ae433e70b251b276f403646d0b090984150b377291b28ec560a8a7dd4f353","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"event","sample":{"channel_id":1,"ordinal":13,"sequence":23,"log_ns":"2280000000","publish_ns":"2280000000","header_ns":"1410000000","payload_sha256":"5faee73e77a8bddf0616b861fcd5273a2971f7a51667ef8ca701681ed487d429","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"870000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"96859972170e26d4b495ceee30a13ab5a96001906a26673303d2f0628bbf2381","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":3,"ordinal":13,"sequence":23,"log_ns":"2300000000","publish_ns":"2300000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"798b59ef3dceda6607d9775385df854e647294c8894f908984e8b3cb6f1c1ce7","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":4,"ordinal":13,"sequence":23,"log_ns":"2300000000","publish_ns":"2300000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"e6158dd5d26ee2d2a3cd1e1dd5ffc0f8880f961c691f785a4b09c2d2aa9820ca","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":5,"ordinal":13,"sequence":23,"log_ns":"2300000000","publish_ns":"2300000000","header_ns":null,"payload_sha256":"ad3a198d7a073a75ad5a5e3403cd390a60831af9b881894f1753e4b5e77b698b","velocity":{"linear_x_m_s":0.0,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"d1ae4cf0af756d3f8c0047984e7c2e2ca501fb4bd3a0e5b3c729e634d6f2baf4","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":6,"ordinal":13,"sequence":23,"log_ns":"2300000000","publish_ns":"2300000000","header_ns":"2300000000","payload_sha256":"e5ffd7c2eff84eaa3a3a5b653c3ca531ed6cb42f21de2f6ea73fee5595d6c264","velocity":{"linear_x_m_s":0.0,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"f66d9a4e47cc477969c0a6ea0b63d34fb279f4c7263552927e31d9f11665a9be","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"observation","topic":"/demo/scan","message_type":"sensor_msgs/msg/LaserScan","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"phase":"event","sample":{"channel_id":1,"ordinal":14,"sequence":24,"log_ns":"2380000000","publish_ns":"2380000000","header_ns":"1410000000","payload_sha256":"5faee73e77a8bddf0616b861fcd5273a2971f7a51667ef8ca701681ed487d429","velocity":null,"quality_flags":[],"goals":null,"monitor":null,"scan":{"ray_count":3,"valid_count":3,"nearest_m":2.0}},"log_minus_publish_ns":null,"log_minus_header_ns":"970000000"},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"2276cea9aa8830ee325dceac688fa6cea7f5ce9344599a23c15355bc57473bec","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"upstream","topic":"/demo/cmd_vel_nav","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":3,"ordinal":14,"sequence":24,"log_ns":"2400000000","publish_ns":"2400000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"1e8bf5e192567761619ef0cc6e9abd60074edb9184443665c5bc23fc73e0a1e3","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"smoothed","topic":"/demo/cmd_vel_smoothed","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":4,"ordinal":14,"sequence":24,"log_ns":"2400000000","publish_ns":"2400000000","header_ns":null,"payload_sha256":"3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d","velocity":{"linear_x_m_s":0.4,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"4c9b066ce62aed565f5cfff5ed60df1a6dc39060ec92b8d8c67b7e099d72cb30","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"output","topic":"/demo/cmd_vel","message_type":"geometry_msgs/msg/Twist","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":5,"ordinal":14,"sequence":24,"log_ns":"2400000000","publish_ns":"2400000000","header_ns":null,"payload_sha256":"ad3a198d7a073a75ad5a5e3403cd390a60831af9b881894f1753e4b5e77b698b","velocity":{"linear_x_m_s":0.0,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null},{"schema_version":"1","algorithm":"mcap_observation/v1","evidence_id":"1189afdc515153060010eb899d94c2501deb7f6f7e01e9dea4eaab787073eba8","run_id":"55555555555555555555555555555555","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","role":"odometry","topic":"/demo/odom","message_type":"nav_msgs/msg/Odometry","clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"phase":"event","sample":{"channel_id":6,"ordinal":14,"sequence":24,"log_ns":"2400000000","publish_ns":"2400000000","header_ns":"2400000000","payload_sha256":"1ff785bd71711fc658b72a9d9b0e82cec9cd1e5c3b20a1b47375a59fc4078f2d","velocity":{"linear_x_m_s":0.0,"linear_y_m_s":0.0,"angular_z_rad_s":0.0},"quality_flags":[],"goals":null,"monitor":null,"scan":null},"log_minus_publish_ns":null,"log_minus_header_ns":null}],"deployment":{"config_id":"synthetic-v1","goal_id":null,"source_timeout_ns":"500000000","stop_polygons":["FrontStop"]}},"investigation":{"schema_version":"1","incident_id":"D01-stale","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","rules":{"version":"d01/1.2","source":"synthetic_baseline","zero_linear_m_s":0.01,"zero_angular_rad_s":0.02,"min_stop_ns":"200000000","max_gap_ns":"150000000","alignment_ns":"50000000","max_response_ns":"250000000","max_goal_age_ns":"1000000000"},"trace":{"cache_scope":{"plugin":"nav2_d01","plugin_version":"1.2.0","rules_sha256":"e913cdce75e483cfd8a75e7dd351b853e6a528fa440f3cb271ec6a4c568b70b6"},"version":"1","run_id":"55555555555555555555555555555555","model_id":"scripted_d01_v1","accounting":"offline_bytes","scope":{"recording_id":"c5e7b3f69bc01e69533a59c520c821fd457d37c75311c83663a8b8931c5cb7a8","start_ns":"1600000000","end_ns":"2500000000"},"tools":[{"name":"inspect_recording","version":"1","permission":"read_snapshot","requires":[],"max_bytes":4096,"timeout_ms":5000},{"name":"inspect_clock","version":"1","permission":"read_snapshot","requires":["inspect_recording"],"max_bytes":4096,"timeout_ms":5000},{"name":"trace_velocity_chain","version":"1","permission":"read_snapshot","requires":["inspect_clock"],"max_bytes":4096,"timeout_ms":5000},{"name":"inspect_navigation","version":"1","permission":"read_snapshot","requires":["trace_velocity_chain"],"max_bytes":4096,"timeout_ms":5000},{"name":"inspect_observation","version":"1","permission":"read_snapshot","requires":["trace_velocity_chain"],"max_bytes":4096,"timeout_ms":5000}],"limits":{"steps":8,"tools":6,"wall_ms":120000,"model_ms":30000,"tokens":60000,"output_tokens":4096,"context_bytes":16384,"cost_microusd":0},"metrics":{"steps":6,"attempts":6,"executions":5,"cache_hits":0,"rejected":0,"elapsed_ms":0,"usage":{"input_tokens":18005,"output_tokens":2748,"cost_microusd":0},"usage_known":true},"events":[{"schema_version":"1","seq":1,"step":0,"elapsed_ms":0,"kind":"started","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":null},{"schema_version":"1","seq":2,"step":1,"elapsed_ms":0,"kind":"request","attempt":1,"offered":["inspect_recording"],"context_sha256":"0e6b9507125ffaa572701d92d7dacb8aec90cfe5e5233b36ddb6d7d43b07b081","reservation":{"input_tokens":343,"cost_microusd":0},"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":3,"step":1,"elapsed_ms":0,"kind":"response","attempt":1,"offered":null,"context_sha256":null,"reservation":null,"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":{"input_tokens":343,"output_tokens":187,"cost_microusd":0}},{"schema_version":"1","seq":4,"step":1,"elapsed_ms":0,"kind":"intent","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":"inspect_recording","call_id":"55555555555555555555555555555555:1:0","query_sha256":"0a5af6e1e9f7e8e3bb510a429e042b23545aa000e8c5994537902b437dfb12d2","code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":5,"step":1,"elapsed_ms":0,"kind":"receipt","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":"inspect_recording","call_id":"55555555555555555555555555555555:1:0","query_sha256":"0a5af6e1e9f7e8e3bb510a429e042b23545aa000e8c5994537902b437dfb12d2","code":"partial","usage":null},{"schema_version":"1","seq":6,"step":2,"elapsed_ms":0,"kind":"request","attempt":1,"offered":["inspect_recording","inspect_clock"],"context_sha256":"52537ed17ddc392a07768349385deee7c6e64bb90fba15d0493894d31895fc45","reservation":{"input_tokens":1326,"cost_microusd":0},"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":7,"step":2,"elapsed_ms":0,"kind":"response","attempt":1,"offered":null,"context_sha256":null,"reservation":null,"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":{"input_tokens":1326,"output_tokens":183,"cost_microusd":0}},{"schema_version":"1","seq":8,"step":2,"elapsed_ms":0,"kind":"intent","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":"inspect_clock","call_id":"55555555555555555555555555555555:2:0","query_sha256":"a003b94425c18fc2190949f2ad1187800601e50364909db001f367b84374a5f4","code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":9,"step":2,"elapsed_ms":0,"kind":"receipt","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":"inspect_clock","call_id":"55555555555555555555555555555555:2:0","query_sha256":"a003b94425c18fc2190949f2ad1187800601e50364909db001f367b84374a5f4","code":"ok","usage":null},{"schema_version":"1","seq":10,"step":3,"elapsed_ms":0,"kind":"request","attempt":1,"offered":["inspect_recording","inspect_clock","trace_velocity_chain"],"context_sha256":"cfab3fd423c5d6f5e5c34690655f33c143ea3a09101c6591afb6360d3321f8bf","reservation":{"input_tokens":2231,"cost_microusd":0},"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":11,"step":3,"elapsed_ms":0,"kind":"response","attempt":1,"offered":null,"context_sha256":null,"reservation":null,"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":{"input_tokens":2231,"output_tokens":190,"cost_microusd":0}},{"schema_version":"1","seq":12,"step":3,"elapsed_ms":0,"kind":"intent","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":"trace_velocity_chain","call_id":"55555555555555555555555555555555:3:0","query_sha256":"d6dfa64431523396c5914973878874cab9e772d099d3492a0e4aeaa99aa6c5be","code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":13,"step":3,"elapsed_ms":0,"kind":"receipt","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":"trace_velocity_chain","call_id":"55555555555555555555555555555555:3:0","query_sha256":"d6dfa64431523396c5914973878874cab9e772d099d3492a0e4aeaa99aa6c5be","code":"ok","usage":null},{"schema_version":"1","seq":14,"step":4,"elapsed_ms":0,"kind":"request","attempt":1,"offered":["inspect_recording","inspect_clock","trace_velocity_chain","inspect_navigation","inspect_observation"],"context_sha256":"2ecbd629219dbfeb383efcc0ea22f83701621e801225a1338244824e9170b8a5","reservation":{"input_tokens":4235,"cost_microusd":0},"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":15,"step":4,"elapsed_ms":0,"kind":"response","attempt":1,"offered":null,"context_sha256":null,"reservation":null,"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":{"input_tokens":4235,"output_tokens":188,"cost_microusd":0}},{"schema_version":"1","seq":16,"step":4,"elapsed_ms":0,"kind":"intent","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":"inspect_navigation","call_id":"55555555555555555555555555555555:4:0","query_sha256":"45227d700cb0001e83cda09eb46c0976fe954d4eb242ce2c68e2ff41cf4176dd","code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":17,"step":4,"elapsed_ms":0,"kind":"receipt","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":"inspect_navigation","call_id":"55555555555555555555555555555555:4:0","query_sha256":"45227d700cb0001e83cda09eb46c0976fe954d4eb242ce2c68e2ff41cf4176dd","code":"ok","usage":null},{"schema_version":"1","seq":18,"step":5,"elapsed_ms":0,"kind":"request","attempt":1,"offered":["inspect_recording","inspect_clock","trace_velocity_chain","inspect_navigation","inspect_observation"],"context_sha256":"65884caf8de5d58ce847b52c358b27e8c1c198efd7a1bc52c15847c98c787bdb","reservation":{"input_tokens":4604,"cost_microusd":0},"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":19,"step":5,"elapsed_ms":0,"kind":"response","attempt":1,"offered":null,"context_sha256":null,"reservation":null,"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":{"input_tokens":4604,"output_tokens":189,"cost_microusd":0}},{"schema_version":"1","seq":20,"step":5,"elapsed_ms":0,"kind":"intent","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":"inspect_observation","call_id":"55555555555555555555555555555555:5:0","query_sha256":"ce006be91c608f3c56f1eaab088a5c29d0ec7221efd1ff5eccdd1c8c1643d502","code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":21,"step":5,"elapsed_ms":0,"kind":"receipt","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":"inspect_observation","call_id":"55555555555555555555555555555555:5:0","query_sha256":"ce006be91c608f3c56f1eaab088a5c29d0ec7221efd1ff5eccdd1c8c1643d502","code":"ok","usage":null},{"schema_version":"1","seq":22,"step":6,"elapsed_ms":0,"kind":"request","attempt":1,"offered":["inspect_recording","inspect_clock","trace_velocity_chain","inspect_navigation","inspect_observation"],"context_sha256":"70fee2c4973fe6a1eef446467ed92331d6de7b09227bc22eba7baafdc8c86a20","reservation":{"input_tokens":5266,"cost_microusd":0},"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":null},{"duration_us":0,"schema_version":"1","seq":23,"step":6,"elapsed_ms":0,"kind":"response","attempt":1,"offered":null,"context_sha256":null,"reservation":null,"tool":null,"call_id":null,"query_sha256":null,"code":null,"usage":{"input_tokens":5266,"output_tokens":1811,"cost_microusd":0}},{"schema_version":"1","seq":24,"step":6,"elapsed_ms":0,"kind":"validating","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":null,"call_id":null,"query_sha256":null,"code":"submit","usage":null},{"schema_version":"1","seq":25,"step":6,"elapsed_ms":0,"kind":"completed","attempt":null,"offered":null,"context_sha256":null,"reservation":null,"tool":null,"call_id":null,"query_sha256":null,"code":"submit","usage":null}],"receipts":[{"call_id":"55555555555555555555555555555555:1:0","tool":"inspect_recording","query_sha256":"0a5af6e1e9f7e8e3bb510a429e042b23545aa000e8c5994537902b437dfb12d2","result":{"status":"partial","facts":[{"name":"rules","value":"d01_v1"},{"name":"upstream","value":"resolved"},{"name":"upstream_count","value":"9"},{"name":"smoothed","value":"resolved"},{"name":"smoothed_count","value":"9"},{"name":"output","value":"resolved"},{"name":"output_count","value":"9"},{"name":"odometry","value":"resolved"},{"name":"odometry_count","value":"9"},{"name":"observation","value":"resolved"},{"name":"observation_count","value":"8"},{"name":"navigation","value":"resolved"},{"name":"navigation_count","value":"1"},{"name":"monitor","value":"resolved"},{"name":"monitor_count","value":"1"}],"evidence_ids":[],"quality_flags":[]},"elapsed_ms":0,"cached_from":null},{"call_id":"55555555555555555555555555555555:2:0","tool":"inspect_clock","query_sha256":"a003b94425c18fc2190949f2ad1187800601e50364909db001f367b84374a5f4","result":{"status":"ok","facts":[{"name":"comparable","value":"yes"}],"evidence_ids":["adb6d7f099c6741d97063331c79b297568349dcedfc5b6d588d4271089539d00","f220814485a70b90fe9e5d4dde1afe20370830ee645d1e6b423eb4c1b430910b","7bcf524e00b294fc97c01c44e7c5f106e242dfab97ec28f3afd4e715e3b12c5d","57a0018356d115290d0ce278d3d912e72436dbc68cdccd6bc27fd795b2e3d8a6","1b9cda5d5c97e684de51dbe69d0e4c7d3fc29abcf94628d4c0c726af4ee2f279","5f0bac15effd3fe060509abae1fa9e4b51712d3559b8ca23b11983e3ff920bc3","4333ccb20396be5a513363988a67d3b4cce271f1d740a1e7cdd8eaddbf85b013"],"quality_flags":[]},"elapsed_ms":0,"cached_from":null},{"call_id":"55555555555555555555555555555555:3:0","tool":"trace_velocity_chain","query_sha256":"d6dfa64431523396c5914973878874cab9e772d099d3492a0e4aeaa99aa6c5be","result":{"status":"ok","facts":[{"name":"boundary","value":"smoothed_to_output"},{"name":"upstream","value":"moving"},{"name":"upstream_onset_ns","value":"unknown"},{"name":"upstream_duration_ns","value":"unknown"},{"name":"upstream_gap_ns","value":"100000000"},{"name":"smoothed","value":"moving"},{"name":"smoothed_onset_ns","value":"unknown"},{"name":"smoothed_duration_ns","value":"unknown"},{"name":"smoothed_gap_ns","value":"100000000"},{"name":"output","value":"stopped"},{"name":"output_onset_ns","value":"2000000000"},{"name":"output_duration_ns","value":"400000000"},{"name":"output_gap_ns","value":"100000000"},{"name":"odometry","value":"stopped"},{"name":"odometry_onset_ns","value":"2100000000"},{"name":"odometry_duration_ns","value":"300000000"},{"name":"odometry_gap_ns","value":"100000000"}],"evidence_ids":["80c79efbc42f19634dbbefff8b03e3e1fbda218d76d84022d848931f6f0354ac","2276cea9aa8830ee325dceac688fa6cea7f5ce9344599a23c15355bc57473bec","4672f8aa2668ac5712f643b1820b3185f0e71aec5678a6d2fbda30e9e9fb54df","1e8bf5e192567761619ef0cc6e9abd60074edb9184443665c5bc23fc73e0a1e3","dc31fa1b0f1d6261e37cab7183c7d8ad5598d84b7467191229bd20b47e98edb6","aaaeebadfcb200f15621c75c28dc29876e054c694e8bdacf75b50a9e1879f8ea","4c9b066ce62aed565f5cfff5ed60df1a6dc39060ec92b8d8c67b7e099d72cb30","6740fd9b87a4e82eca9cc8f8c50cf8b1d1e4cfbb955e521d1fdc95e50b2d9cc4","988bc19b914ca840de910a1691caba461b83e0f1b9c7252ac67019f4463c3b8a","1189afdc515153060010eb899d94c2501deb7f6f7e01e9dea4eaab787073eba8"],"quality_flags":[]},"elapsed_ms":0,"cached_from":null},{"call_id":"55555555555555555555555555555555:4:0","tool":"inspect_navigation","query_sha256":"45227d700cb0001e83cda09eb46c0976fe954d4eb242ce2c68e2ff41cf4176dd","result":{"status":"ok","facts":[{"name":"goal","value":"executing"}],"evidence_ids":["5f0bac15effd3fe060509abae1fa9e4b51712d3559b8ca23b11983e3ff920bc3"],"quality_flags":[]},"elapsed_ms":0,"cached_from":null},{"call_id":"55555555555555555555555555555555:5:0","tool":"inspect_observation","query_sha256":"ce006be91c608f3c56f1eaab088a5c29d0ec7221efd1ff5eccdd1c8c1643d502","result":{"status":"ok","facts":[{"name":"monitor","value":"invalid_source"},{"name":"scan","value":"stale"},{"name":"age_ns","value":"585000000"},{"name":"timeout_ns","value":"500000000"},{"name":"valid_return","value":"yes"}],"evidence_ids":["4333ccb20396be5a513363988a67d3b4cce271f1d740a1e7cdd8eaddbf85b013","8b78e9db2d3fc7a1173da4acb277038a96d0aeb9bd22c72f35b134ae288fe6ae","ab468bb055ba31095d25e40ed33f89f8b0b4e6b42a1da01a3fae933ab0e702e8"],"quality_flags":[]},"elapsed_ms":0,"cached_from":null}],"status":"completed","reason":"submit","accepted":{"kind":"submit","verdict":"mechanism_supported","citations":[{"call_id":"55555555555555555555555555555555:1:0","evidence_ids":[]},{"call_id":"55555555555555555555555555555555:2:0","evidence_ids":["adb6d7f099c6741d97063331c79b297568349dcedfc5b6d588d4271089539d00","f220814485a70b90fe9e5d4dde1afe20370830ee645d1e6b423eb4c1b430910b","7bcf524e00b294fc97c01c44e7c5f106e242dfab97ec28f3afd4e715e3b12c5d","57a0018356d115290d0ce278d3d912e72436dbc68cdccd6bc27fd795b2e3d8a6","1b9cda5d5c97e684de51dbe69d0e4c7d3fc29abcf94628d4c0c726af4ee2f279","5f0bac15effd3fe060509abae1fa9e4b51712d3559b8ca23b11983e3ff920bc3","4333ccb20396be5a513363988a67d3b4cce271f1d740a1e7cdd8eaddbf85b013"]},{"call_id":"55555555555555555555555555555555:3:0","evidence_ids":["80c79efbc42f19634dbbefff8b03e3e1fbda218d76d84022d848931f6f0354ac","2276cea9aa8830ee325dceac688fa6cea7f5ce9344599a23c15355bc57473bec","4672f8aa2668ac5712f643b1820b3185f0e71aec5678a6d2fbda30e9e9fb54df","1e8bf5e192567761619ef0cc6e9abd60074edb9184443665c5bc23fc73e0a1e3","dc31fa1b0f1d6261e37cab7183c7d8ad5598d84b7467191229bd20b47e98edb6","aaaeebadfcb200f15621c75c28dc29876e054c694e8bdacf75b50a9e1879f8ea","4c9b066ce62aed565f5cfff5ed60df1a6dc39060ec92b8d8c67b7e099d72cb30","6740fd9b87a4e82eca9cc8f8c50cf8b1d1e4cfbb955e521d1fdc95e50b2d9cc4","988bc19b914ca840de910a1691caba461b83e0f1b9c7252ac67019f4463c3b8a","1189afdc515153060010eb899d94c2501deb7f6f7e01e9dea4eaab787073eba8"]},{"call_id":"55555555555555555555555555555555:4:0","evidence_ids":["5f0bac15effd3fe060509abae1fa9e4b51712d3559b8ca23b11983e3ff920bc3"]},{"call_id":"55555555555555555555555555555555:5:0","evidence_ids":["4333ccb20396be5a513363988a67d3b4cce271f1d740a1e7cdd8eaddbf85b013","8b78e9db2d3fc7a1173da4acb277038a96d0aeb9bd22c72f35b134ae288fe6ae","ab468bb055ba31095d25e40ed33f89f8b0b4e6b42a1da01a3fae933ab0e702e8"]}]}},"decision":{"verdict":"mechanism_supported","reason":"invalid_source_with_stale_scan","boundary":"smoothed_to_output","limitations":["tf_failure_or_other_source_not_excluded","record_time_is_not_monitor_execution_time"],"next_steps":["check_tf_and_enabled_sources","verify_sensor_clock_and_transport"]}},"diagnosis":{"schema_version":"1","status":"completed","incident_id":"D01-stale","run_id":"55555555555555555555555555555555","input_sha256":"54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01","recording_sha256":"0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65","window":{"start_ns":"1600000000","end_ns":"2500000000"},"rules":{"version":"d01/1.2","source":"synthetic_baseline","zero_linear_m_s":0.01,"zero_angular_rad_s":0.02,"min_stop_ns":"200000000","max_gap_ns":"150000000","alignment_ns":"50000000","max_response_ns":"250000000","max_goal_age_ns":"1000000000"},"deployment":{"config_id":"synthetic-v1","goal_id":null,"source_timeout_ns":"500000000","stop_polygons":["FrontStop"]},"bindings":[{"role":"upstream","topic":"/demo/cmd_vel_nav","status":"resolved","candidates":[3],"channel_id":3,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":6,"event_count":9},{"role":"smoothed","topic":"/demo/cmd_vel_smoothed","status":"resolved","candidates":[4],"channel_id":4,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":6,"event_count":9},{"role":"output","topic":"/demo/cmd_vel","status":"resolved","candidates":[5],"channel_id":5,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":6,"event_count":9},{"role":"odometry","topic":"/demo/odom","status":"resolved","candidates":[6],"channel_id":6,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":6,"event_count":9},{"role":"observation","topic":"/demo/scan","status":"resolved","candidates":[1],"channel_id":1,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":true},"history_count":6,"event_count":8},{"role":"navigation","topic":"/demo/navigate_to_pose/_action/status","status":"resolved","candidates":[2],"channel_id":2,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":0,"event_count":1},{"role":"monitor","topic":"/demo/collision_monitor_state","status":"resolved","candidates":[7],"channel_id":7,"clock":{"domain":"simulation","source":"recorder","publish_on_log_clock":false,"header_on_log_clock":false},"history_count":0,"event_count":1}],"clock_blockers":[],"warnings":["empty_history:monitor","empty_history:navigation"],"velocity_chain":[{"role":"upstream","state":"moving","onset_ns":null,"sustained_ns":null,"max_gap_ns":"100000000","evidence_ids":["80c79efbc42f19634dbbefff8b03e3e1fbda218d76d84022d848931f6f0354ac","f81ae05df89e07f1f57af7fc48288c3c78898626d5e813efefdfc145c3691ae7","3970c6cf9c1b53e7840be84f964d4c083800dfb2be7aa0952b66c7373e848cb4","7e0b68887fe7bf4f3903e140288b056b1f76506011194ada918ca7bc68ce7924","62eec6256623dff24ad19c382a20a7658899a5467355e10fbcb3649805a85dfd","8b6f8829380574b6cc46a54c2d75849cb9a962ed94357685b58860258d17e5ad","c872c3fbdab1180a3e6d06f2b49f3ff4ffcdcf38f12de148f9a183857597434f","96859972170e26d4b495ceee30a13ab5a96001906a26673303d2f0628bbf2381","2276cea9aa8830ee325dceac688fa6cea7f5ce9344599a23c15355bc57473bec"]},{"role":"smoothed","state":"moving","onset_ns":null,"sustained_ns":null,"max_gap_ns":"100000000","evidence_ids":["4672f8aa2668ac5712f643b1820b3185f0e71aec5678a6d2fbda30e9e9fb54df","db324315babe4bbec24cb6e86323397bca97417e8b06436328100293adf72117","efdcb9b431fe1bcc8eccc7a4e0c64282d0f4654845558764b821de61bc661f92","6755b229cdbb236a0cc0a8cfef8e0ff94777711c1154bb15531c449f7d58c3f4","8026a38dc50898084f4212a5ea9731f3072ded08a89958c91b440029896f731e","da7f62624b56ef428032ee626747762b3592a0613a5a3484d0d686ccd3b38fdb","8eeee8bd7067036accf1d72d9de500716ebbae09861d5f958d60ca5dd254a7c1","798b59ef3dceda6607d9775385df854e647294c8894f908984e8b3cb6f1c1ce7","1e8bf5e192567761619ef0cc6e9abd60074edb9184443665c5bc23fc73e0a1e3"]},{"role":"output","state":"stopped","onset_ns":"2000000000","sustained_ns":"400000000","max_gap_ns":"100000000","evidence_ids":["601121375d8469cdd6ce9c0b4b2019d604701c8f17d6c94c23d38cd56dd0f712","ca50425b48950f7eb1dca1ef5c04646b6c8aac962e5ce4a295948986ae4a18f8","b12f4681d0d26f2cdb8abcbabcd4b1e593a49a3cfce0a9b72f08e2ab7d679b79","dc31fa1b0f1d6261e37cab7183c7d8ad5598d84b7467191229bd20b47e98edb6","aaaeebadfcb200f15621c75c28dc29876e054c694e8bdacf75b50a9e1879f8ea","3205e03606cf8d7df28aa06ade9b845c7db761fc7fc3f0eeeea6882848f159eb","a83f83dd4a69c1e12cfb2e217a4c11b77ffc6bab5f72c93e686bb6d2a18e94f9","e6158dd5d26ee2d2a3cd1e1dd5ffc0f8880f961c691f785a4b09c2d2aa9820ca","4c9b066ce62aed565f5cfff5ed60df1a6dc39060ec92b8d8c67b7e099d72cb30"]},{"role":"odometry","state":"stopped","onset_ns":"2100000000","sustained_ns":"300000000","max_gap_ns":"100000000","evidence_ids":["32ce74e9a7420cd3a31ffe4b10ad19b1211ae4711f2868e15e099a923a72ce8e","68f2a44dc207e59387e9f1b2961d24e6a2ffff41df9f8b22c3d52e7aa37dd9f4","6177d360ead5137a704dced007e5ae116fd9098e49f899958fa5ac72fe83fd0f","868e3b3f894431bbe1dacd64e358d12d6b625d66f8173c59147f6a960344c102","6740fd9b87a4e82eca9cc8f8c50cf8b1d1e4cfbb955e521d1fdc95e50b2d9cc4","988bc19b914ca840de910a1691caba461b83e0f1b9c7252ac67019f4463c3b8a","6c15839a5eb13c53dee2b44c96b8b0c89b8991cd1499b45661187467103ce78e","d1ae4cf0af756d3f8c0047984e7c2e2ca501fb4bd3a0e5b3c729e634d6f2baf4","1189afdc515153060010eb899d94c2501deb7f6f7e01e9dea4eaab787073eba8"]}],"navigation":{"state":"executing","goal_id":"11111111111111111111111111111111","evidence_ids":["5f0bac15effd3fe060509abae1fa9e4b51712d3559b8ca23b11983e3ff920bc3"]},"observation":{"state":"stale","monitor":{"action_type":1,"polygon_name":"invalid source"},"scan_age_ns":"585000000","nearest_m":2.0,"issue":null,"evidence_ids":["4333ccb20396be5a513363988a67d3b4cce271f1d740a1e7cdd8eaddbf85b013","8b78e9db2d3fc7a1173da4acb277038a96d0aeb9bd22c72f35b134ae288fe6ae","01eb0a5894733163984ece98f4d87914cf43ad45cc1359733253a28736144278","5899ba5b5dec1fb47441567646676d423fd60fcf2e52484e47dff49b55b0722c","cc18d8204a0c76787b6f21acd27ca397ecac0d22daeab934b22c1cc31d1dde82","7e6544758678c0b29aa19b71c7073e8e25970e62a32f9277ed5d11f1ca3d8fb3","ab468bb055ba31095d25e40ed33f89f8b0b4e6b42a1da01a3fae933ab0e702e8"]},"decision":{"verdict":"mechanism_supported","reason":"invalid_source_with_stale_scan","boundary":"smoothed_to_output","limitations":["tf_failure_or_other_source_not_excluded","record_time_is_not_monitor_execution_time"],"next_steps":["check_tf_and_enabled_sources","verify_sensor_clock_and_transport"]}}}</script><script>"use strict";
+const $ = (id) => document.getElementById(id);
+const all = (selector) => document.querySelectorAll(selector);
+const doc = JSON.parse($("report-data").textContent);
+const { snapshot: snap, investigation: run, diagnosis: diag } = doc;
+const { trace, decision, rules } = run;
+const comparable = snap.clock.comparable;
+const start = BigInt(snap.window.start_ns);
+const end = BigInt(snap.window.end_ns);
+const pre = BigInt(snap.history_start_ns);
+const records = snap.evidence;
+const profile = snap.deployment?.motion;
+const hasSteering = records.some((e) => e.sample.drive);
+const byId = new Map(records.map((row) => [row.evidence_id, row]));
+const cited = new Set(trace.receipts.flatMap((r) => r.result.evidence_ids));
+const roles = {
+  upstream: ["上游指令", "#3464db"],
+  smoothed: ["平滑指令", "#7655d9"],
+  arbiter: ["仲裁输出", "#a0468c"],
+  output: ["输出指令", "#e46823"],
+  odometry: ["里程计", "#008d86"],
+  observation: ["激光扫描", "#3284cb"],
+  monitor: ["碰撞监测", "#cd4864"],
+  navigation: ["导航目标", "#6756cb"],
+  rosout: ["节点日志", "#a05a19"],
+  tf: ["动态变换", "#087c9e"],
+  tf_static: ["静态变换", "#56704a"],
+};
+const motionRoles = snap.bindings
+  .map((b) => b.role)
+  .filter(
+    (r) => !["observation", "monitor", "navigation", "rosout", "tf", "tf_static"].includes(r),
+  );
+const channels = [
+  ...motionRoles,
+  "observation",
+  "monitor",
+  "navigation",
+  ...(snap.deployment?.investigation ? ["rosout"] : []),
+  ...(snap.deployment?.transform_query ? ["tf", "tf_static"] : []),
+];
+const samples = Object.fromEntries(channels.map((k) => [k, records.filter((e) => e.role === k)]));
+const state = { field: "linear_x_m_s", selected: null, from: start, to: end, page: 0 };
+const paths = {
+  layout: "M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z",
+  database:
+    "M3 6a9 3.5 0 1 0 18 0a9 3.5 0 1 0 -18 0 M3 6v12a9 3.5 0 0 0 18 0V6 M3 12a9 3.5 0 0 0 18 0",
+  branch:
+    "M6 8v8 M6 16c0-6 12-1 12-8 M3 5a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M3 19a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M15 5a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+  download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  file: "M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6m-6 4h5",
+  pulse: "M2 12h5l3-9 4 18 3-9h5",
+  path: "M4 5h12a3.5 3.5 0 1 1 0 7H8a3.5 3.5 0 1 0 0 7h12 M17 16l3 3-3 3",
+  plus: "M5 12h14M12 5v14",
+  minus: "M5 12h14",
+  fit: "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5",
+  close: "M6 6l12 12M6 18 18 6",
+  left: "M15 5l-7 7 7 7",
+  right: "M9 5l7 7-7 7",
+  clock: "M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0M12 7v5l3 2",
+  focus: "M3 12h4m10 0h4M12 3v4m0 10v4M19 12a7 7 0 1 1-14 0a7 7 0 1 1 14 0",
+  alert: "M12 3 2 21h20L12 3z M12 10v4m0 3v.1",
+  check: "M4 12l5 5L20 6",
+  arrow: "M3 12h17m-6-6 6 6-6 6",
+  code: "M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18",
+  copy: "M8 8h12v13H8z M4 16V3h12",
+};
+function node(tag, cls = "", ...children) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  el.append(...children);
+  return el;
+}
+function svg(tag, attrs, parent) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (parent) parent.append(el);
+  return el;
+}
+function icon(name) {
+  const el = svg("svg", {
+    viewBox: "0 0 24 24",
+    width: 17,
+    height: 17,
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": 1.8,
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": "true",
+  });
+  svg("path", { d: paths[name] }, el);
+  return el;
+}
+function button(text, fn, cls = "btn", glyph) {
+  const b = node("button", cls, text);
+  if (glyph) b.prepend(icon(glyph));
+  b.onclick = fn;
+  return b;
+}
+function heading(text, glyph) {
+  return node("h2", "", icon(glyph), text);
+}
+function dialog(title, ...items) {
+  $("dialog-title").textContent = title;
+  $("content").replaceChildren(...items);
+  document.querySelector("dialog").showModal();
+  $("content").scrollTop = 0;
+}
+function pretty(value) {
+  return node("pre", "", JSON.stringify(value, null, 2));
+}
+function pair(key, value) {
+  return node("div", "pair", node("span", "", key), node("strong", "", String(value ?? "—")));
+}
+function stamp(e) {
+  return BigInt(e.sample.log_ns);
+}
+function scaled(ns, digits = 6, min = 0) {
+  const n = BigInt(ns);
+  const s = (n < 0n ? -n : n).toString().padStart(digits + 1, "0");
+  const fraction = s.slice(-digits).replace(/0+$/, "").padEnd(min, "0");
+  return (n < 0n ? "−" : "") + s.slice(0, -digits) + (fraction ? "." + fraction : "");
+}
+function ms(ns) {
+  return scaled(ns) + " ms";
+}
+function relative(e) {
+  return (stamp(e) >= start ? "+" : "") + ms(stamp(e) - start);
+}
+function fmt(n) {
+  return n == null ? "—" : Number(n.toPrecision(5)).toString();
+}
+function summary(e) {
+  if (e.sample.transforms) {
+    const transforms = e.sample.transforms;
+    return (
+      transforms.length +
+      " 条变换 · " +
+      transforms
+        .slice(0, 3)
+        .map((t) => t.child + " → " + t.parent)
+        .join("、") +
+      (transforms.length > 3 ? " …" : "")
+    );
+  }
+  if (e.sample.tf_log_match != null)
+    return e.sample.tf_log_match ? "匹配指定日志源与坐标系的 TF 错误" : "未命中指定 TF 错误格式";
+  const drive = e.sample.drive;
+  if (drive)
+    return "车速 " + fmt(drive.speed_m_s) + " m/s · 转角 " + fmt(drive.steering_angle_rad) + " rad";
+  const { velocity: v, monitor: m, scan: s, goals: g } = e.sample;
+  if (v)
+    return (
+      "Vx " +
+      fmt(v.linear_x_m_s) +
+      " · Vy " +
+      fmt(v.linear_y_m_s) +
+      " m/s · ωz " +
+      fmt(v.angular_z_rad_s) +
+      " rad/s"
+    );
+  if (m) return "动作 " + m.action_type + " · " + (m.polygon_name || "无区域");
+  if (s) return "有效 " + s.valid_count + "/" + s.ray_count + " · 最近 " + fmt(s.nearest_m) + " m";
+  if (g) return g.length ? "目标状态码 " + g.map((x) => x.status).join(", ") : "目标列表为空";
+  return e.sample.quality_flags.join(" · ") || "无解码值";
+}
+function recordLink(e) {
+  return button(
+    roles[e.role][0] + " #" + e.sample.ordinal,
+    () => selectRecord(e, true),
+    "ref",
+    "focus",
+  );
+}
+function view(name) {
+  all("nav button").forEach((b) => {
+    const active = b.dataset.view === name;
+    $(b.dataset.view).hidden = !active;
+    b.setAttribute("aria-pressed", String(active));
+  });
+  if (name === "library") drawTable();
+  if (name === "overview") drawSignals();
+}
+
+// Convert only deltas to screen coordinates. All record identity and range logic stays in ns.
+const axisStart = () => ($("history").checked ? pre : start);
+const unit = () =>
+  state.field === "steering_angle_rad"
+    ? "rad"
+    : state.field === "angular_z_rad_s"
+      ? "rad/s"
+      : "m/s";
+function signalValue(e, field) {
+  const drive = e.sample.drive;
+  if (drive) return field === "linear_x_m_s" ? drive.speed_m_s : drive[field];
+  return e.sample.velocity?.[field];
+}
+function resetRange() {
+  state.from = axisStart();
+  state.to = end;
+}
+function zoom(inward) {
+  const span = state.to - state.from;
+  const full = end - axisStart();
+  const width = inward ? (span + 1n) / 2n : span * 2n > full ? full : span * 2n;
+  const left = stamp(state.selected) - width / 2n;
+  state.from = left < axisStart() ? axisStart() : left + width > end ? end - width : left;
+  state.to = state.from + width;
+  drawSignals();
+}
+function nearest(rows, t) {
+  let best, dist;
+  for (const e of rows) {
+    const delta = stamp(e) - t;
+    const d = delta < 0n ? -delta : delta;
+    if (!best || d < dist) {
+      best = e;
+      dist = d;
+    }
+  }
+  return best;
+}
+function moveRecord(step, vertical = false) {
+  const row = state.selected;
+  if (!row) return;
+  if (vertical && comparable) {
+    for (let i = channels.indexOf(row.role) + step; channels[i]; i += step) {
+      const next = nearest(
+        samples[channels[i]].filter((e) => stamp(e) >= axisStart()),
+        stamp(row),
+      );
+      if (next) return selectRecord(next);
+    }
+  } else {
+    const rows = samples[row.role];
+    const next = rows[rows.indexOf(row) + step];
+    if (next) selectRecord(next);
+  }
+}
+function blockedChart() {
+  const table = node(
+    "div",
+    "blocked",
+    node("h3", "", "无法建立公共时间轴"),
+    node("p", "", "按通道检查时钟声明和独立记录。跨通道先后关系未验证。"),
+  );
+  for (const b of snap.bindings) {
+    const rows = samples[b.role];
+    const line = button(
+      "",
+      () => selectRecord(rows.find((e) => e.phase === "event") ?? rows[0]),
+      "source",
+    );
+    line.disabled = !rows.length;
+    line.setAttribute("aria-pressed", String(b.role === state.selected?.role));
+    line.append(
+      node("b", "", roles[b.role][0]),
+      node("span", "mono", b.clock.domain + " / " + b.clock.source),
+      node("span", "", rows.length + " 条"),
+      icon("right"),
+    );
+    table.append(line);
+  }
+  $("chart").replaceChildren(table);
+  $("hint").textContent = snap.clock.blockers.join(" · ");
+}
+function drawSignals() {
+  const box = $("chart");
+  if ($("overview").hidden) return;
+  $("controls").hidden = !comparable;
+  if (!comparable) return blockedChart();
+  const { from, to, field, selected } = state;
+  const span = to - from;
+  $("minus").disabled = span >= end - axisStart();
+  $("plus").disabled = span <= 1n;
+  $("reset").disabled = $("minus").disabled;
+  for (const b of all("[data-field]"))
+    b.setAttribute("aria-pressed", String(b.dataset.field === field));
+  const w = Math.max(260, box.clientWidth);
+  const small = w < 550;
+  const left = small ? 102 : 148,
+    right = w - (small ? 16 : 29),
+    width = right - left;
+  const top = 37,
+    pitch = 60,
+    strip = 35,
+    count = motionRoles.length,
+    bottom = top + pitch * count + strip * (channels.length - count);
+  const x = (t) => left + (Number(t - from) / Number(span)) * width;
+  const rowTop = (i) => top + Math.min(i, count) * pitch + Math.max(0, i - count) * strip;
+  const paper = svg("svg", {
+    width: "100%",
+    height: bottom + 34,
+    viewBox: "0 0 " + w + " " + (bottom + 34),
+    role: "img",
+    "aria-label": "相对事件窗口起点，速度分量 " + field + " 和消息采样点",
+  });
+  box.replaceChildren(paper);
+  const defs = svg("defs", {}, paper);
+  const ink = "#182c46",
+    muted = "#61748b",
+    grid = "#e0e7ef";
+  function text(x, y, value, fill = muted, anchor = "start", size = 11, bold = 500, root = paper) {
+    const item = svg(
+      "text",
+      { x, y, fill, "text-anchor": anchor, "font-size": size, "font-weight": bold },
+      root,
+    );
+    item.textContent = value;
+  }
+  function line(x1, y1, x2, y2, stroke, extra = {}) {
+    svg("line", { x1, y1, x2, y2, stroke, ...extra }, paper);
+  }
+  if (from < start) {
+    const edge = start > to ? right : x(start);
+    svg(
+      "rect",
+      { x: left, y: top, width: edge - left, height: bottom - top, fill: "#f3f6fa" },
+      paper,
+    );
+    line(edge, top, edge, bottom, "#899db5", { "stroke-dasharray": "5 4" });
+  }
+  const approx = Number(span) / Math.max(2, Math.floor(width / (small ? 68 : 87)));
+  const factor = 10 ** Math.floor(Math.log10(approx));
+  const step = BigInt(
+    Math.max(1, Math.round(factor * ([1, 2, 5, 10].find((a) => a * factor >= approx) ?? 10))),
+  );
+  const first = from - start;
+  const offset = ((-first % step) + step) % step;
+  for (let t = from + offset; t <= to; t += step) {
+    const pos = x(t);
+    line(pos, top, pos, bottom, grid, { "stroke-dasharray": "3 4" });
+    const label = scaled(t - start);
+    if (label.length < 13)
+      text(pos, bottom + 21, label, muted, pos > right - 22 ? "end" : "middle");
+  }
+  text(small ? 12 : 20, bottom + 21, "Δt (ms)");
+  text(
+    small ? 12 : 20,
+    23,
+    (field === "steering_angle_rad" ? "转角 · " : "速度 · ") + unit(),
+    muted,
+    "start",
+    12,
+  );
+  const values = records.map((e) => signalValue(e, field)).filter((n) => n != null);
+  const lo = Math.min(0, ...values),
+    hi = Math.max(0, ...values) || (lo < 0 ? 0 : 1);
+  const inRange = (e) => stamp(e) >= from && stamp(e) < to;
+  const hit = [];
+  channels.forEach((role, i) => {
+    const [label, color] = roles[role],
+      y = rowTop(i),
+      h = i < count ? pitch : strip;
+    const track = samples[role].filter(inRange);
+    const base = (v) => y + h - 11 - ((v - lo) / (hi - lo)) * (h - 22);
+    const center = y + h / 2;
+    if (role === selected.role)
+      svg("rect", { x: 0, y, width: w, height: h, fill: "#edf5ff", opacity: 0.68 }, paper);
+    line(0, y, w, y, "#e9eef4");
+    svg(
+      "rect",
+      { x: small ? 8 : 19, y: center - 7, width: 3, height: 14, rx: 1.5, fill: color },
+      paper,
+    );
+    text(small ? 16 : 30, center + 4, label, ink, "start", small ? 12 : 13, 600);
+    if (i < count) {
+      text(left - 10, y + 15, fmt(hi), muted, "end", 10);
+      text(left - 10, y + h - 7, fmt(lo), muted, "end", 10);
+      line(left, base(0), right, base(0), grid);
+      const grad = svg("linearGradient", { id: role, x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
+      for (const [offset, opacity] of [
+        [0, 0.19],
+        [1, 0.025],
+      ]) {
+        svg("stop", { offset, "stop-color": color, "stop-opacity": opacity }, grad);
+      }
+      let path = "",
+        fill = "",
+        prev = null;
+      for (const e of track) {
+        const value = signalValue(e, field);
+        if (value == null) {
+          prev = null;
+          continue;
+        }
+        const px = x(stamp(e)),
+          py = base(value);
+        if (prev && stamp(e) - stamp(prev) <= BigInt(rules.max_gap_ns)) {
+          const last = x(stamp(prev));
+          const level = base(signalValue(prev, field));
+          path += "H" + px + "V" + py;
+          fill += "M" + last + " " + base(0) + "V" + level + "H" + px + "V" + base(0) + "Z";
+        } else path += "M" + px + " " + py;
+        prev = e;
+      }
+      svg("path", { d: fill, fill: "url(#" + role + ")" }, paper);
+      svg(
+        "path",
+        { d: path, stroke: color, "stroke-width": 2.2, fill: "none", "stroke-linejoin": "round" },
+        paper,
+      );
+    } else line(left, center, right, center, grid);
+    if (!track.length) text(left + 8, center + 4, "当前范围无采样");
+    const available = track.filter(
+      (e) =>
+        i >= count ||
+        signalValue(e, field) != null ||
+        (field !== "steering_angle_rad" && !e.sample.drive),
+    );
+    if (i < count && track.length && !available.length)
+      text(left + 8, center + 4, "此信号无该分量");
+    const points = available.map((e) => {
+      const val = signalValue(e, field);
+      const px = x(stamp(e)),
+        py = i < count && val != null ? base(val) : center;
+      const bad = i < count && val == null;
+      if (i < count)
+        svg(
+          "circle",
+          {
+            cx: px,
+            cy: py,
+            r: track.length > 100 ? 1.7 : 3.4,
+            fill: bad ? "white" : color,
+            stroke: bad ? "#c94336" : "white",
+            "stroke-width": 1,
+          },
+          paper,
+        );
+      else if (role === "observation")
+        svg("rect", { x: px - 2, y: py - 7, width: 4, height: 14, rx: 2, fill: color }, paper);
+      else svg("path", { d: "M" + px + " " + (py - 6) + "l6 6-6 6-6-6Z", fill: color }, paper);
+      return { e, px, py, color };
+    });
+    hit.push({ y, h, points });
+  });
+  line(0, bottom, w, bottom, grid);
+  const point = hit.flatMap((r) => r.points).find((p) => p.e === selected);
+  if (point) {
+    const { px, py, color } = point;
+    const caption = relative(selected);
+    const len = caption.length * 7.3 + 16,
+      bx = Math.max(2, Math.min(px - len / 2, w - len - 2));
+    line(px, 28, px, bottom, "#1c55c7", { "stroke-dasharray": "4 3", "stroke-width": 1.3 });
+    svg("rect", { x: bx, y: 6, width: len, height: 22, rx: 5, fill: "#2356bd" }, paper);
+    text(bx + len / 2, 21, caption, "white", "middle", 12, 600);
+    svg("circle", { cx: px, cy: py, r: 9, fill: color, opacity: 0.16 }, paper);
+    svg("circle", { cx: px, cy: py, r: 5, fill: color, stroke: "white", "stroke-width": 2 }, paper);
+  }
+  const tip = svg("g", { "pointer-events": "none" }, paper);
+  function pick(event) {
+    const rect = paper.getBoundingClientRect();
+    const pos = ((event.clientX - rect.left) * w) / rect.width;
+    const target = event.clientY - rect.top;
+    const row = hit.find((r) => target >= r.y && target < r.y + r.h);
+    if (!row || pos < left - 10) return;
+    return row.points.reduce(
+      (a, b) => (!a || Math.abs(b.px - pos) < Math.abs(a.px - pos) ? b : a),
+      null,
+    );
+  }
+  paper.onpointermove = (event) => {
+    tip.replaceChildren();
+    const p = pick(event);
+    if (!p) return;
+    const { e, px, py, color } = p;
+    const val = signalValue(e, field);
+    const caption =
+      relative(e) + "  ·  " + (val != null ? fmt(val) + " " + unit() : "#" + e.sample.ordinal);
+    const len = Math.min(w - 8, caption.length * 7.4 + 16);
+    const bx = Math.max(4, Math.min(px - len / 2, w - len - 4));
+    svg("circle", { cx: px, cy: py, r: 6, stroke: color, fill: "white", "stroke-width": 2 }, tip);
+    svg("rect", { x: bx, y: py - 35, width: len, height: 25, rx: 5, fill: ink }, tip);
+    text(bx + len / 2, py - 18, caption, "white", "middle", 12, 500, tip);
+  };
+  paper.onpointerleave = () => tip.replaceChildren();
+  paper.onclick = (event) => {
+    const p = pick(event);
+    if (p) {
+      box.focus({ preventScroll: true });
+      selectRecord(p.e);
+    }
+  };
+  $("hint").replaceChildren(
+    icon("focus"),
+    node("span", "", "相对窗口起点 · 点击采样定位 · 方向键切换"),
+    node("span", "mono", ms(span)),
+  );
+}
+
+// The browser displays the verified audit. It does not evaluate ROS parameters.
+const review = diag?.configuration;
+const scanThreshold = review
+  ? ["consistent", "limited"].includes(review.status)
+    ? review.timeout_ns
+    : null
+  : snap.deployment?.source_timeout_ns;
+
+function showConfiguration() {
+  if (!review || !snap.parameters) return;
+  const panel = $("configuration");
+  panel.hidden = false;
+  const { settings, binding, sha256 } = snap.parameters;
+  const state = {
+    consistent: "配置一致",
+    conflict: "配置冲突",
+    missing: "缺少配置",
+    limited: "无法唯一归因",
+  };
+  const issues = {
+    snapshot_missing: "未提供参数快照",
+    event_unavailable: "缺少可对齐的监测事件，只能核对静态配置",
+    node_missing: "快照内没有指定节点",
+    parameter_missing: "缺少必要参数",
+    topic_mismatch: "实际话题与参数不符，请检查重映射",
+    source_unmapped: "没有扫描源匹配录制话题",
+    source_disabled: "匹配的扫描源未启用",
+    source_ambiguous: "同一话题绑定了多个已启用的扫描源",
+    frame_mismatch: "目标坐标系不一致",
+    timeout_mismatch: "声明的超时与参数快照不一致（ns）",
+    zones_mismatch: "声明的停车区域与快照不一致",
+    zone_unknown: "监测事件引用了快照中没有的区域",
+    zone_disabled: "监测事件引用的区域已禁用",
+    zone_not_stop: "区域动作与停车事件不一致",
+    no_timeout_source: "没有启用且超时非零的观测源可解释此事件",
+    multiple_sources: "多个观测源都可能触发停车，需要分别核查",
+    source_not_responsible: "映射的扫描源关闭了超时检查，需核查其他源",
+  };
+  const head = node(
+    "div",
+    "heading",
+    heading("部署配置核查", "file"),
+    node("strong", "audit-state " + review.status, state[review.status]),
+  );
+  panel.append(head);
+  const meta = node(
+    "div",
+    "audit-meta",
+    pair("节点 · Nav2 Jazzy", binding.node),
+    pair("匹配的扫描源", review.selected_source),
+    pair("启用的停车区域", settings ? review.stop_zones.join("、") || "无" : null),
+    pair("变换容差", settings ? ms(settings.transform_tolerance_ns) : null),
+  );
+  panel.append(meta);
+  for (const i of review.issues) {
+    const row = node(
+      "div",
+      "audit-issue",
+      node("b", "", issues[i.code] ?? i.code),
+      node("code", "", i.setting),
+    );
+    if (i.expected != null) row.append(node("span", "", "清单或事件要求 · " + i.expected));
+    if (i.actual != null) row.append(node("span", "", "快照 · " + (i.actual || "无")));
+    panel.append(row);
+  }
+  if (settings) {
+    const origins = { source: "源级覆盖", node: "继承节点", jazzy_default: "版本默认" };
+    const list = node("div", "audit-sources");
+    for (const s of settings.sources) {
+      const selected = s.name === review.selected_source;
+      const line = node(
+        "div",
+        "audit-source" + (selected ? " selected" : ""),
+        node("b", "", s.name + " · " + s.kind),
+        node("code", "", s.topic),
+        node("span", "", s.enabled ? "已启用" : "已禁用"),
+        node("strong", "", s.timeout_ns === "0" ? "超时关闭" : ms(s.timeout_ns)),
+        node("span", "", origins[s.timeout_origin]),
+      );
+      list.append(line);
+    }
+    panel.append(list);
+    panel.append(
+      node(
+        "p",
+        "audit-note",
+        "节点超时 " +
+          ms(settings.node_timeout_ns) +
+          " · 基准坐标系 " +
+          settings.base_frame +
+          "。核查依据为提供的快照，未验证运行时变更和障碍物几何。",
+      ),
+    );
+  }
+  const links = node("div", "links");
+  const event = diag.observation.evidence_ids
+    .map((id) => byId.get(id))
+    .find((e) => e.role === "monitor");
+  if (event) links.append(recordLink(event));
+  if (sha256)
+    links.append(
+      button(
+        "快照与参数来源",
+        () =>
+          dialog(
+            "参数快照 · " + binding.node,
+            pair("SHA-256", sha256),
+            node("p", "", "defaults 列出使用 Jazzy 默认值的字段。未提取的参数不在此显示。"),
+            pretty(snap.parameters),
+          ),
+        "link",
+        "code",
+      ),
+    );
+  if (links.childNodes.length) panel.append(links);
+}
+
+// Times are integer nanoseconds. Only the final dimensionless pixel ratio uses Number.
+function showTransforms() {
+  const result = doc.transform_review;
+  if (!result) return;
+  const panel = $("transforms");
+  panel.hidden = false;
+  const labels = {
+    available: "录制侧可计算",
+    static: "静态",
+    exact: "精确命中",
+    interpolated: "插值",
+    past_extrapolation: "向过去外推",
+    future_extrapolation: "向未来外推",
+    sampling_gap: "采样间隙过大",
+    disconnected: "坐标系未连通",
+    conflicting_tree: "变换定义冲突",
+    cycle: "坐标系成环",
+    depth_limit: "路径超出深度上限",
+    no_common_time: "无公共时刻",
+    invalid_data: "变换数据无效",
+    missing_context: "缺少查询依据",
+    unverified_clock: "时间基准未确认",
+    invalid_query: "查询时间不符合配置",
+    missing_tf: "事件前无变换记录",
+  };
+  const actions = {
+    available: "核实节点缓存和实际接收顺序。录制侧可计算不能证明节点查询成功。",
+    past_extrapolation: "补录更早的动态变换，核对缓存保留时长和扫描时钟。",
+    future_extrapolation: "核对变换发布时间及链路延迟。监测事件之后才录到的样本不参与计算。",
+    sampling_gap: "相邻采样超过本次调查的插值上限。tf2 仍可能插值，请核对丢帧和采样频率。",
+    disconnected: "核对断点两侧的父坐标系及启动阶段的 /tf_static 录制。",
+    unverified_clock: "确认动态变换消息头与录制时钟同源。",
+    missing_context: "补充实际查询时间、扫描帧及对应的部署快照。",
+    invalid_query: "检查底盘运动补偿模式与目标时刻。",
+    missing_tf: "核对话题映射、消息类型、录制起点与静态变换留存。",
+  };
+  const ok = result.status === "available";
+  const param = snap.deployment.transform_query;
+  panel.append(
+    node(
+      "div",
+      "heading",
+      heading("时序变换链", "branch"),
+      node("strong", "audit-state " + (ok ? "consistent" : "limited"), labels[result.status]),
+    ),
+  );
+  const time = (t) => (t == null ? "—" : ms(t));
+  const mode = {
+    fixed_frame: "固定坐标系 · 双时刻",
+    latest_common: "最新公共时刻",
+    unknown: "待确认",
+  };
+  panel.append(
+    node(
+      "div",
+      "audit-meta",
+      pair("查询方式", mode[result.mode]),
+      pair("录制截止（不含）", time(result.cutoff_ns)),
+      pair("插值间隙上限", time(param.max_interpolation_gap_ns)),
+      pair("节点等待容差", time(result.tolerance_ns)),
+    ),
+  );
+  if (result.nearby_log_id) {
+    const log = byId.get(result.nearby_log_id);
+    panel.append(
+      node(
+        "div",
+        "audit-issue",
+        node("b", "", "日志线索 · 事件前 " + ms(BigInt(result.cutoff_ns) - stamp(log))),
+        node(
+          "span",
+          "",
+          ok
+            ? "录制可计算，但存在匹配的 TF 错误。需核实调用者和现场缓存。"
+            : "存在匹配的 TF 错误，不能单独证明调用者或停车原因。",
+        ),
+        recordLink(log),
+      ),
+    );
+  }
+  const refButton = (ref) => {
+    const row = byId.get(ref.evidence_id);
+    const t = row.sample.transforms[ref.index];
+    const link = recordLink(row);
+    link.append(" [" + ref.index + "]");
+    link.title = t.child + " → " + t.parent + " · " + t.stamp_ns + " ns";
+    return link;
+  };
+  const marks = result.legs
+    .flatMap((l) => [l.time_ns, ...l.steps.flatMap((s) => [s.earliest_ns, s.latest_ns])])
+    .filter((t) => t != null)
+    .map(BigInt);
+  const min = marks.reduce((a, b) => (a < b ? a : b), marks[0]),
+    max = marks.reduce((a, b) => (a > b ? a : b), marks[0]);
+  const x = (t) =>
+    max === min ? 120 : 8 + Number(((BigInt(t) - min) * 22400n) / (max - min)) / 100;
+  for (const leg of result.legs) {
+    const card = node("div", "tf-leg");
+    const label = leg.time_ns == null ? "静态路径或时间未定" : "查询 " + time(leg.time_ns);
+    card.append(
+      node(
+        "div",
+        "tf-head",
+        node("b", "", leg.source + " → " + leg.target),
+        node("span", "mono", label),
+        node("span", "", labels[leg.status]),
+      ),
+    );
+    if (leg.frontier.length)
+      card.append(node("p", "audit-issue", "涉及坐标系 · " + leg.frontier.join(" / ")));
+    if (leg.conflicts.length) card.append(node("div", "tf-links", ...leg.conflicts.map(refButton)));
+    for (const step of leg.steps) {
+      const name = step.inverse
+        ? step.parent + " → " + step.child
+        : step.child + " → " + step.parent;
+      const valid = ["static", "exact", "interpolated"].includes(step.status);
+      const edge = node(
+        "div",
+        "tf-edge",
+        node(
+          "div",
+          "",
+          node("b", "", name),
+          node("small", "", labels[step.status] + (step.inverse ? " · 逆变换" : "")),
+        ),
+      );
+      const range = node("div", "tf-range");
+      if (step.status === "static") range.append(node("small", "", "静态变换 · 无需插值"));
+      else {
+        const paper = svg(
+          "svg",
+          {
+            viewBox: "0 0 240 18",
+            role: "img",
+            "aria-label": "青色表示采样范围，竖线标记查询时刻",
+          },
+          range,
+        );
+        const line = (a, b, color, width) =>
+          svg(
+            "line",
+            {
+              x1: a,
+              x2: b,
+              y1: 9,
+              y2: 9,
+              stroke: color,
+              "stroke-width": width,
+              "stroke-linecap": "round",
+            },
+            paper,
+          );
+        line(8, 232, "#e4ebf4", 4);
+        line(x(step.earliest_ns), x(step.latest_ns), "#138a86", 5);
+        const at = x(leg.time_ns);
+        svg(
+          "line",
+          {
+            x1: at,
+            x2: at,
+            y1: 1,
+            y2: 17,
+            stroke: valid ? "#2157ce" : "#be451c",
+            "stroke-width": 3,
+          },
+          paper,
+        );
+        range.append(
+          node(
+            "small",
+            "mono",
+            time(step.earliest_ns) +
+              " – " +
+              time(step.latest_ns) +
+              (step.gap_ns ? " · 间隙 " + time(step.gap_ns) : ""),
+          ),
+        );
+      }
+      edge.append(range, node("div", "tf-links", ...step.refs.map(refButton)));
+      card.append(edge);
+    }
+    panel.append(card);
+  }
+  if (result.pose)
+    panel.append(
+      node(
+        "div",
+        "tf-pose",
+        pair("平移 XYZ · m", result.pose.translation.map(fmt).join("  /  ")),
+        pair("旋转四元数 XYZW", result.pose.rotation_xyzw.map(fmt).join("  /  ")),
+      ),
+    );
+  panel.append(
+    node(
+      "p",
+      "audit-note",
+      actions[result.status] ?? "核对变换发布者、父子关系和时间戳。保留未决状态。",
+    ),
+    node(
+      "div",
+      "links",
+      button("查看变换证据", () => dialog("变换链 · 纳秒原值", pretty(result)), "link", "code"),
+      ...result.evidence_ids.slice(0, 2).map((id) => recordLink(byId.get(id))),
+    ),
+  );
+}
+
+// Render only the advice actually sent at this step. Later evidence stays out of its state.
+function showPlanning() {
+  const requests = trace.events.filter(
+    (e) => e.kind === "request" && e.attempt === 1 && e.guidance,
+  );
+  if (!requests.length || !decision) return;
+  const panel = $("planning");
+  panel.hidden = false;
+  const list = node("div", "plan-steps"),
+    detail = node("div", "plan-detail");
+  const names = {
+    scan_timeout: "扫描过期",
+    scan_delivery: "到达或时间戳异常",
+    tf_lookup: "坐标变换失败",
+  };
+  const statuses = {
+    unresolved: "待核实",
+    lead: "有线索",
+    supported: "有证据支持",
+    counterevidence: "存在反证",
+  };
+  const signals = {
+    not_checked: "尚未检查",
+    fresh: "扫描新鲜",
+    stale: "扫描已过期",
+    missing: "事件前无扫描",
+    disabled: "超时检查已关闭",
+    uncertain: "时序不确定",
+    log_unavailable: "日志不可用",
+    frame_unverified: "坐标系未核实",
+    tf_covered: "录制侧可计算",
+    tf_unresolved: "变换尚未核实",
+    tf_error_nearby: "邻近变换错误",
+    no_matching_log: "未命中日志",
+    repeated_stamp: "时间戳重复",
+    advancing_stamp: "时间戳递增",
+    first_after_event: "首帧晚到",
+    history_unclear: "历史记录不足",
+  };
+  const why = {
+    map_channels: "识别已录制的通道",
+    verify_clock: "确认不同通道能否对齐",
+    locate_stop: "定位指令变化的边界",
+    verify_goal: "核实目标是否已结束",
+    separate_monitor_stop: "核对保护停车与无效源",
+    check_delivery: "区分首帧晚到与时间戳停滞",
+    check_log: "检查附近有无匹配的错误",
+    resolve_transform: "核实查询时刻各条边的覆盖",
+  };
+  const receipts = trace.receipts.filter((r) => !r.cached_from);
+  const describeStep = (e) => {
+    const g = e.guidance;
+    for (const b of list.children)
+      b.setAttribute("aria-pressed", String(b.dataset.step === String(e.step)));
+    const intent = trace.events.find((x) => x.step === e.step && x.kind === "intent");
+    const actual = intent
+      ? toolNames[intent.tool]
+      : trace.events.some((x) => x.step === e.step && x.kind === "rejected")
+        ? "退回修正"
+        : trace.accepted?.kind === "collect"
+          ? "申请补采"
+          : "提交判断";
+    detail.replaceChildren(
+      node(
+        "div",
+        "plan-meta",
+        pair("决策前 · 第 " + e.step + " 步", "可用 " + g.steps_left + " 步（含本步）"),
+        pair("剩余工具次数", g.tools_left + " / " + trace.limits.tools),
+        pair("本步实际选择", actual),
+      ),
+    );
+    const grid = node("div", "plan-columns");
+    const states = node("div", "", node("h3", "", "候选原因 · 本步执行前"));
+    for (const c of g.candidates) {
+      const row = node(
+        "div",
+        "plan-row",
+        node("b", "", names[c.name]),
+        node("span", c.status, statuses[c.status] + " · " + signals[c.signal]),
+      );
+      for (const number of c.references) {
+        const r = receipts[number - 1];
+        row.append(
+          button("回执 " + number, () => dialog(toolNames[r.tool], pretty(r)), "link", "file"),
+        );
+      }
+      states.append(row);
+    }
+    if (!g.candidates.length) states.append(node("p", "audit-note", "当前证据不适用无效源追查。"));
+    const choices = node("div", "", node("h3", "", "建议检查 · 按优先级排列"));
+    g.options.forEach((o, i) =>
+      choices.append(
+        node(
+          "div",
+          "plan-row",
+          node("b", "", i + 1 + "　" + toolNames[o.tool]),
+          node("span", "", why[o.reason]),
+          node("small", "", o.executions + " 次 · 上限 " + o.timeout_ms + " ms"),
+        ),
+      ),
+    );
+    if (!g.options.length)
+      choices.append(
+        node(
+          "p",
+          "audit-note",
+          g.tools_left === 0 ? "工具额度已用完。核对已取得的证据。" : "当前没有可推荐的新检查。",
+        ),
+      );
+    grid.append(states, choices);
+    detail.append(grid);
+  };
+  for (const e of requests) {
+    const b = button(String(e.step), () => describeStep(e), "plan-step");
+    b.dataset.step = e.step;
+    b.setAttribute("aria-label", "查看第 " + e.step + " 步决策");
+    list.append(b);
+  }
+  panel.append(node("div", "heading", heading("调查决策回放", "path"), list), detail);
+  describeStep(requests.findLast((e) => e.guidance.options.length > 1) ?? requests.at(-1));
+}
+function showCapture() {
+  const plan = doc.capture_plan;
+  if (!plan) return;
+  const panel = $("capture");
+  panel.hidden = false;
+  const origin = {
+    manifest: "录制清单",
+    parameters: "部署参数",
+    suggested: "建议名称 · 需确认",
+    unmapped: "需补充映射",
+  };
+  const rows = node("div", "capture-streams");
+  for (const s of plan.streams) {
+    rows.append(
+      node(
+        "div",
+        "plan-row",
+        node("b", "", s.role === "source" ? "其他观测源" : roles[s.role][0]),
+        node("code", "", s.topic ?? "待确认"),
+        node("small", "", origin[s.origin]),
+      ),
+    );
+  }
+  panel.append(
+    node(
+      "div",
+      "heading",
+      heading("现场补采单", "file"),
+      button(
+        "导出补采单",
+        () => downloadJson(JSON.stringify(plan, null, 2), "capture"),
+        "btn",
+        "download",
+      ),
+    ),
+    node(
+      "div",
+      "capture-grid",
+      node(
+        "div",
+        "capture-summary",
+        node("strong", "", plan.instruction),
+        pair("参考录制窗口 · 左闭右开", ms(plan.window.start_ns) + " — " + ms(plan.window.end_ns)),
+        pair("监测事件", plan.anchor_ns ? ms(plan.anchor_ns) : "未确认"),
+        node(
+          "small",
+          "",
+          (plan.include_startup ? "另保留启动阶段的记录。" : "") +
+            "仅供人工复核，不会启动设备采集。导出包含现场话题名。",
+        ),
+      ),
+      rows,
+    ),
+  );
+}
+
+const titles = {
+  configuration_missing: "缺少部署配置，暂缓停车归因",
+  configuration_conflict: "监测事件与部署配置不一致",
+  navigation_unavailable: "导航检查不可用，暂缓停车归因",
+  observation_unavailable: "保护与观测检查不可用，暂缓停车归因",
+  unverified_odometry: "里程计缺少可核实的运动反馈",
+  incompatible_motion_command: "运动指令与底盘能力不符",
+  invalid_source_with_stale_scan: "扫描观测过期，监测器报告无效源",
+  configured_polygon_stop: "已配置的保护区域触发停车",
+  time_not_comparable: "时钟不可比，暂缓停车归因",
+  continuous_odometry_motion: "里程计持续报告运动",
+  unconfirmed_motion_transition: "无法确认从运动到静止的变化",
+  incomplete_velocity_chain: "速度链证据不完整",
+  unresolved_goal: "导航目标状态未确认",
+  conflicting_monitor_events: "监测器事件存在冲突",
+  conflicting_stop_signals: "导航目标与停车信号不一致",
+  inconsistent_response_time: "指令与运动的响应时间不一致",
+  goal_succeeded: "导航成功后停车",
+  goal_canceled: "导航取消后停车",
+  no_unique_boundary: "无法唯一定位速度变化边界",
+  monitor_chain_conflict: "监测器信号与速度变化位置冲突",
+  invalid_source_unresolved: "监测器报告无效源，原因待核查",
+  polygon_and_scan_conflict: "保护区域与扫描观测冲突",
+  unverified_polygon_stop: "保护区域停车信号待核查",
+  adjacent_motion_divergence: "相邻速度信号出现分歧",
+  command_stream_gap: "录制中速度指令中断，随后下游停车",
+};
+const words = {
+  monitor_configuration_unverified: "当前配置无法支持对该监测事件的归因。",
+  capture_monitor_parameters: "补采事发版本的监测器参数快照，核对节点全名和命名空间。",
+  reconcile_monitor_parameters: "核对运行时参数、启动重映射与录制时段，确认配置来自同一部署。",
+  source_attribution_unverified: "当前扫描不足以确定是哪一个观测源触发停车。",
+  capture_enabled_sources: "补录每个启用源的接收时间、状态和变换查询结果。",
+  check_navigation_capability_and_recording:
+    "请确认导航能力声明，并检查目标状态话题是否映射、录制且可解码。",
+  check_monitor_and_scan_capabilities: "请核对障碍检测和激光扫描能力，补充监测状态及扫描记录。",
+  collect_independent_odometry: "请提供基于传感器的里程计，确认反馈来源后再判断停车。",
+  check_command_mapping_and_kinematics: "请核对底盘配置、速度分量、转角单位和控制器接口。",
+  recording_loss_not_excluded: "此处只定位录制中的断流，仍可能存在录制丢包。",
+  check_publisher_and_recording: "对照发布端日志、订阅 QoS 与录制丢包统计，核实断流位置。",
+  mechanism_supported: "有机制证据",
+  expected_stop: "符合预期停车",
+  boundary_localized: "已定位边界",
+  no_stop_observed: "未观测到停车",
+  inconclusive: "证据不足",
+  failed: "调查失败",
+  cancelled: "调查已取消",
+  simulation: "仿真时钟",
+  system: "系统时钟",
+  unknown: "未知时钟",
+  upstream_to_smoothed: "上游指令 → 平滑指令",
+  upstream_to_output: "上游指令 → 输出指令",
+  upstream_to_arbiter: "上游指令 → 仲裁输出",
+  smoothed_to_arbiter: "平滑指令 → 仲裁输出",
+  arbiter_to_smoothed: "仲裁输出 → 平滑指令",
+  arbiter_to_output: "仲裁输出 → 输出指令",
+  smoothed_to_output: "平滑指令 → 输出指令",
+  output_to_odometry: "输出指令 → 里程计",
+  tf_failure_or_other_source_not_excluded: "尚未排除 TF 变换失败或其他观测源异常。",
+  record_time_is_not_monitor_execution_time: "录制时间不能代表监测器的实际执行时间。",
+  check_tf_and_enabled_sources: "核查 TF 变换及监测器启用的观测源。",
+  verify_sensor_clock_and_transport: "核对传感器时钟和消息传输延迟。",
+  physical_obstacle_not_independently_verified: "未独立验证现场是否存在实体障碍物。",
+  verify_recording_clocks_and_sequence: "核对各通道的时钟域、记录来源与写入顺序。",
+  capture_continuous_odometry_before_and_after_stop: "补采覆盖停车前后的连续里程计数据。",
+  odometry_only: "只依据里程计反馈判断运动状态。",
+  check_goal_uuid_and_action_transitions: "核查目标 UUID 和动作状态转换。",
+  check_monitor_transition_order: "核查监测器状态切换顺序。",
+  correlate_goal_monitor_and_motion: "对齐目标、监测器和运动信号。",
+  verify_command_to_odometry_delay: "核查指令到里程计反馈的延迟。",
+  temporal_association_only: "仅确认时间关联。",
+  check_stage_timestamps_and_controller_events: "核查各级时间戳与控制器事件。",
+  verify_monitor_routing_and_timing: "核查监测器路由和执行时序。",
+  invalid_source_is_not_a_sensor_diagnosis: "无效源提示无法单独证明传感器故障。",
+  verify_source_timeout_and_scan_history: "核对观测源超时设置和扫描历史。",
+  verify_polygon_source_and_timestamps: "核对保护区域的观测源和时间戳。",
+  confirm_polygon_configuration_and_scan: "确认保护区域配置与扫描数据。",
+  no_causal_attribution: "信号分歧只表明变化位置，原因尚未确认。",
+  collect_module_state_at_boundary: "补采边界两侧模块的运行状态。",
+};
+function describe(code) {
+  if (code.startsWith("capture_continuous:"))
+    return "补采连续数据 · " + roles[code.split(":")[1]][0];
+  return words[code] ?? code;
+}
+// Group the exact references emitted by the domain rules, including pre-window samples.
+const groups = new Map();
+if (diag && comparable) {
+  for (const motion of diag.velocity_chain)
+    groups.set(motion.role, {
+      label: roles[motion.role][0],
+      result: motion,
+      ids: new Set(motion.evidence_ids),
+    });
+  for (const [key, label] of [
+    ["navigation", "导航目标"],
+    ["observation", "监测与扫描"],
+  ]) {
+    groups.set(key, { label, result: diag[key], ids: new Set(diag[key].evidence_ids) });
+  }
+}
+function showProof() {
+  const body = node(
+    "div",
+    "",
+    node("b", "", $("title").textContent),
+    node("p", "mono", decision.reason),
+  );
+  if (comparable) {
+    const { scan_age_ns: age, evidence_ids: refs } = diag.observation;
+    const timeout = scanThreshold;
+    if (age != null) {
+      const linked = refs.map((id) => byId.get(id));
+      const scan = linked.find((e) => e.role === "observation");
+      const anchor =
+        linked.find((e) => e.role === "monitor") ??
+        diag.velocity_chain
+          .slice(-2)
+          .map((m) => samples[m.role].find((e) => e.sample.log_ns === m.onset_ns))
+          .find(Boolean);
+      const calc = node(
+        "div",
+        "formula",
+        node("b", "", "判定时的扫描年龄　" + ms(age)),
+        node("p", "", "基准记录时间 − 扫描消息头时间"),
+        node(
+          "p",
+          "mono",
+          anchor.sample.log_ns + " − " + scan.sample.header_ns + " = " + age + " ns",
+        ),
+        node(
+          "p",
+          "",
+          "超时阈值 " +
+            (timeout == null ? "未核实" : ms(timeout)) +
+            " · 对齐容差 " +
+            ms(rules.alignment_ns),
+        ),
+      );
+      for (const row of [anchor, scan])
+        calc.append(
+          button(
+            roles[row.role][0] + " #" + row.sample.ordinal,
+            () => {
+              document.querySelector("dialog").close();
+              selectRecord(row, true);
+            },
+            "ref",
+            "focus",
+          ),
+        );
+      body.append(calc);
+    }
+    body.append(
+      node("h3", "", "速度与观测依据"),
+      node(
+        "p",
+        "",
+        "平面速度 ≤ " +
+          rules.zero_linear_m_s +
+          " m/s，角速度绝对值 ≤ " +
+          rules.zero_angular_rad_s +
+          " rad/s。静止至少持续 " +
+          ms(rules.min_stop_ns) +
+          "，采样间隔上限 " +
+          ms(rules.max_gap_ns) +
+          "。",
+      ),
+    );
+    if (hasSteering)
+      body.append(node("p", "", "车速按绝对值判断静止。转角 δ 单独显示，停车时可以保持非零转角。"));
+    for (const [key, { label, result, ids }] of groups) {
+      const open = button(
+        ids.size + " 条记录",
+        () => {
+          document.querySelector("dialog").close();
+          resetFilters();
+          $("finding").value = key;
+          view("library");
+          $("library").scrollIntoView({ block: "start" });
+        },
+        "ref",
+        "database",
+      );
+      open.disabled = !ids.size;
+      const detail = [
+        result.state,
+        result.issue,
+        result.onset_ns ? "起点 " + ms(BigInt(result.onset_ns) - start) : null,
+        result.sustained_ns ? "持续 " + ms(result.sustained_ns) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      body.append(
+        node(
+          "div",
+          "proof-row",
+          node("div", "", node("b", "", label), node("p", "", detail)),
+          open,
+        ),
+      );
+    }
+  } else {
+    body.append(
+      node("h3", "", "时钟未通过检查"),
+      node("p", "", snap.clock.blockers.join(" · ")),
+      pretty(snap.clock),
+    );
+  }
+  dialog("判断依据 · " + rules.version, body);
+}
+function drawRoute() {
+  if (!diag) return;
+  const route = $("route");
+  route.hidden = false;
+  const states = {
+    moving: "持续运动",
+    stopped: "已停",
+    missing: "缺少记录",
+    blocked: "无法比较",
+    ambiguous: "变化不明",
+    incomplete: "覆盖不足",
+  };
+  for (const [index, stage] of diag.velocity_chain.entries()) {
+    if (index) {
+      const edge = motionRoles[index - 1] + "_to_" + stage.role;
+      route.append(node("span", edge === decision.boundary ? "edge active" : "edge", "→"));
+    }
+    const track = samples[stage.role].filter((e) => e.phase === "event");
+    const focus = track.find((e) => e.sample.log_ns === stage.onset_ns) ?? track.at(-1);
+    const part = node(
+      "button",
+      "stage " + stage.state,
+      node("b", "", roles[stage.role][0]),
+      node("span", "", states[stage.state]),
+    );
+    part.title = focus ? "定位至对应采样" : "查看通道映射";
+    part.onclick = () => (focus ? selectRecord(focus, true) : info());
+    route.append(part);
+  }
+}
+function showHypotheses() {
+  if (!doc.hypotheses?.length) return;
+  const container = $("hypotheses");
+  container.hidden = false;
+  const spec = snap.deployment.investigation;
+  const names = {
+    scan_timeout: "扫描过期",
+    scan_delivery: "扫描到达或时间戳异常",
+    tf_lookup: "坐标变换失败",
+  };
+  const status = {
+    supported: "有证据支持",
+    counterevidence: "存在反证",
+    lead: "有线索",
+    unresolved: "待核实",
+  };
+  const facts = {
+    tf_covered: "录制中的变换链可计算。仍需核实节点缓存、实际查询时刻及其他观测源。",
+    tf_unresolved: "录制侧未能可靠重建变换。请查看变换链中的具体限制。",
+    stale: "最近扫描的观测年龄超出配置阈值。其他观测源仍可能触发停车。",
+    fresh: "按录制时间计算，最近扫描仍在有效期内。节点实际收到的帧可能不同。",
+    missing: "本次录制范围内，监测事件前没有扫描可供计算。",
+    uncertain: "现有时序或配置不足以判断扫描是否过期。",
+    disabled: "给定配置关闭了超时检查。",
+    not_checked: "本轮未执行这项检查。",
+    log_unavailable: "没有可供核查的节点日志。",
+    first_after_event: "本段录制的第一帧扫描晚于监测事件。仍需排查录制遗漏。",
+    repeated_stamp: "事发前连续三条扫描的录制时间不同，消息时间戳相同。",
+    advancing_stamp: "事发前三条扫描的时间戳依次递增。节点接收状态未知。",
+    history_unclear: "缺少三条时序明确、坐标系匹配的连续记录，或时间戳变化不明确。",
+    tf_error_nearby: "事件前出现匹配的 TF 错误。无法凭日志确认调用者或停车原因。",
+    no_matching_log: "关联窗口内未发现符合条件的错误。仍可能存在变换失败。",
+    frame_unverified: "无法将事发前的扫描与指定源坐标系可靠关联。",
+  };
+  const next = {
+    verify_source_settings: "核对当时启用的观测源与各自的超时阈值。",
+    capture_scan_delivery: "补采启动至事发期间的扫描、发布端时间戳与节点接收记录。",
+    replay_tf: "用 /tf 和 /tf_static 复核查询时刻的变换链与容差。",
+    capture_tf: "补采节点日志、/tf、/tf_static 和实际查询时间。",
+  };
+  container.append(
+    node(
+      "div",
+      "heading",
+      heading("候选原因与证据", "branch"),
+      node(
+        "span",
+        "",
+        spec.source_frame +
+          " → " +
+          spec.target_frame +
+          " · 日志窗口为事件前 " +
+          ms(rules.alignment_ns),
+      ),
+    ),
+  );
+  for (const h of doc.hypotheses) {
+    const rows = h.evidence_ids.map((id) => byId.get(id));
+    const event = rows.find((e) => e.role === "monitor");
+    const log = rows.find((e) => e.role === "rosout");
+    const scan = rows.find((e) => e.role === "observation");
+    let detail = facts[h.signal];
+    if (h.signal === "tf_error_nearby")
+      detail = spec.logger + " · 提前 " + ms(stamp(event) - stamp(log)) + "。" + detail;
+    if (h.signal === "first_after_event")
+      detail = "晚到 " + ms(stamp(scan) - stamp(event)) + "。" + detail;
+    if (["stale", "fresh"].includes(h.signal))
+      detail = ms(diag.observation.scan_age_ns) + " / 阈值 " + ms(scanThreshold) + "。" + detail;
+    const label = node(
+      "div",
+      "",
+      node("strong", "", names[h.name]),
+      node("span", h.status, status[h.status]),
+    );
+    const body = node("div", "", node("p", "", detail), node("p", "", next[h.next_check]));
+    if (rows.length) body.append(node("div", "anchors", ...rows.map(recordLink)));
+    container.append(node("div", "hypothesis", label, body));
+  }
+}
+function overview() {
+  showPlanning();
+  showCapture();
+  showTransforms();
+  showConfiguration();
+  showHypotheses();
+  drawRoute();
+  $("count").textContent = records.length;
+  $("run").textContent = "RUN  " + trace.run_id;
+  $("title").textContent = decision
+    ? (titles[decision.reason] ?? decision.reason)
+    : "调查未发布诊断结论";
+  const status = decision?.verdict ?? trace.status;
+  $("verdict").textContent = words[status];
+  $("verdict").className = "badge " + status;
+  if (doc.rule_fallback) {
+    $("intro").after(
+      node(
+        "section",
+        "card blocker",
+        node("b", "", "云端调查失败 · 以下仅为本地规则结果"),
+        node("p", "", titles[doc.rule_fallback.reason] ?? doc.rule_fallback.reason),
+        node("p", "", doc.rule_fallback.limitations.map(describe).join(" ")),
+      ),
+    );
+  }
+  const domain = comparable ? words[records[0].clock.domain] : "时钟未对齐";
+  $("meta").append(
+    node("b", "mono", snap.incident_id),
+    node("span", "", domain),
+    node("span", "", "事件窗口 " + ms(end - start)),
+    node("span", "", records.length + " 条记录"),
+    node("span", "mono", rules.version),
+  );
+  if (doc.cloud) $("meta").append(node("span", "mono", doc.cloud.disclosure.profile.model));
+  if (doc.plan)
+    $("meta").append(
+      node("span", "mono", doc.plan.device_id + " · " + doc.plan.enabled_tools.length + " 项检查"),
+    );
+  if (profile) {
+    const kinds = {
+      differential: "差速",
+      skid_steer: "滑移转向",
+      omnidirectional: "全向",
+      ackermann: "阿克曼",
+    };
+    const source = { measured: "测量反馈", open_loop: "开环推算", unknown: "反馈待核实" };
+    $("meta").append(
+      node("span", "", kinds[profile.kinematics] + " · " + source[profile.odometry_source]),
+    );
+  }
+  for (const [name, key, ico] of [
+    ["判断限制", "limitations", "alert"],
+    ["下一步", "next_steps", "arrow"],
+  ]) {
+    const col = node("div", "", heading(name, ico));
+    const items = decision?.[key] ?? [];
+    if (items.length) {
+      for (const item of items) col.append(node("p", "", describe(item)));
+    } else col.append(node("p", "", decision ? "本次判断未列出额外事项。" : trace.reason));
+    $("notes").append(col);
+  }
+  $("boundary").append(
+    node("span", "", "变化边界"),
+    node("strong", "", words[decision?.boundary] ?? "未定位"),
+  );
+}
+function events() {
+  const out = [];
+  function add(e, title, detail) {
+    if (e) out.push({ e, title, detail });
+  }
+  if (diag && comparable) {
+    const nav = diag.navigation;
+    const navName = {
+      executing: "导航目标执行中",
+      succeeded: "导航目标成功",
+      canceled: "导航目标取消",
+      aborted: "导航目标中止",
+    };
+    if (nav.evidence_ids.length && nav.state !== "blocked")
+      add(
+        byId.get(nav.evidence_ids.at(-1)),
+        navName[nav.state] ?? "导航目标待核查",
+        "目标状态 · " + nav.state,
+      );
+    const obs = diag.observation;
+    const refs = obs.evidence_ids.map((id) => byId.get(id));
+    const scan = refs.find((e) => e.role === "observation");
+    const monitor = refs.find((e) => e.role === "monitor");
+    for (const h of doc.hypotheses ?? []) {
+      const rows = h.evidence_ids.map((id) => byId.get(id));
+      if (h.signal === "tf_error_nearby")
+        add(
+          rows.find((e) => e.role === "rosout"),
+          "变换查询错误",
+          "时间关联 · 根因待核实",
+        );
+      if (h.signal === "first_after_event")
+        add(
+          rows.find((e) => e.role === "observation"),
+          "录制中首次出现扫描",
+          "晚于监测器请求",
+        );
+    }
+    if (obs.state !== "blocked") {
+      const timeout = scanThreshold;
+      const age = obs.scan_age_ns;
+      const label = {
+        stale: "扫描观测过期",
+        fresh: "扫描观测有效期内",
+        disabled: "观测超时检查已关闭",
+      };
+      add(
+        scan,
+        label[obs.state] ?? "扫描时间待核查",
+        age == null
+          ? (obs.issue ?? "时间未确认")
+          : "观测年龄 " + ms(age) + (timeout ? " / 阈值 " + ms(timeout) : ""),
+      );
+      add(
+        monitor,
+        obs.monitor?.action_type === 1 ? "监测器请求停车" : "监测器状态",
+        obs.monitor?.polygon_name || obs.issue || "动作 " + obs.monitor?.action_type,
+      );
+    }
+    for (const motion of diag.velocity_chain) {
+      const role = motion.role;
+      const rows = motion.evidence_ids.map((id) => byId.get(id));
+      if (motion.onset_ns != null) {
+        const target = rows.find((e) => e.sample.log_ns === motion.onset_ns);
+        add(
+          target,
+          role === "odometry" ? "里程计报告静止" : roles[role][0] + "进入零速区间",
+          "持续 " + ms(motion.sustained_ns) + " · " + target.topic,
+        );
+      } else if (motion.state !== "moving" || role === "odometry") {
+        add(
+          rows.at(-1),
+          roles[role][0] + (motion.state === "moving" ? "持续运动" : "证据不足"),
+          motion.state,
+        );
+      }
+    }
+    out.sort((a, b) => Number(stamp(a.e) - stamp(b.e)));
+  }
+  if (!comparable) {
+    document.querySelector(".chain h2").replaceChildren(icon("alert"), "时钟检查");
+    $("order").textContent = "禁止跨通道比较";
+    const blockers = {
+      mixed_domains: "存在多个时钟域",
+      multiple_sources: "存在多个记录来源",
+      insufficient_event_roles: "窗口内有效通道不足",
+      unknown_domain: "时钟域未声明",
+      nonmonotonic_record_order: "记录时间倒退",
+    };
+    for (const code of snap.clock.blockers) {
+      $("events").append(
+        node(
+          "div",
+          "blocker",
+          node("b", "", blockers[code] ?? "通道时间异常"),
+          node("p", "mono", code),
+        ),
+      );
+    }
+    $("boundary").hidden = true;
+    return records.find((e) => e.phase === "event") ?? records[0];
+  }
+  if (!out.length)
+    for (const b of snap.bindings) {
+      add(
+        samples[b.role].find((e) => e.phase === "event"),
+        roles[b.role][0],
+        b.clock.domain + " / " + b.clock.source,
+      );
+    }
+  $("order").textContent = comparable ? "相对时间" : "按通道";
+  for (const { e, title, detail } of out) {
+    const item = button(
+      "",
+      () => {
+        selectRecord(e);
+        if (matchMedia("(max-width:960px)").matches)
+          $("selection").scrollIntoView({ block: "center" });
+      },
+      "event " + e.role,
+    );
+    item.dataset.ref = e.evidence_id;
+    item.title = detail;
+    item.append(
+      node("i", "dot"),
+      node("div", "", node("b", "", title), node("small", "", detail)),
+      node("span", "mono", comparable ? relative(e) : "#" + e.sample.ordinal),
+    );
+    $("events").append(item);
+  }
+  if (!out.length)
+    $("events").append(node("p", "empty", "没有可定位的记录，请核对清单与录制窗口。"));
+  return out.find((o) => o.e.role === "output")?.e ?? out[0]?.e ?? records[0];
+}
+function rawRecord(e) {
+  const command =
+    "nav2-triage locate <manifest.json> " + e.evidence_id + " --run-id " + snap.run_id + " --json";
+  const copy = button(
+    "复制命令",
+    async () => {
+      try {
+        await navigator.clipboard.writeText(command);
+        copy.textContent = "已复制";
+      } catch {
+        copy.textContent = "请手动复制下方命令";
+      }
+    },
+    "btn",
+    "copy",
+  );
+  dialog(
+    "记录详情 · " + roles[e.role][0] + " #" + e.sample.ordinal,
+    node("div", "tools", node("b", "", "MCAP 回查"), copy),
+    node("p", "", "将 <manifest.json> 替换为本地清单路径后执行。"),
+    node("pre", "", command),
+    node("h3", "", "规范化证据 · JSON"),
+    pretty(e),
+  );
+}
+function drawSelection(e) {
+  const rows = samples[e.role],
+    n = rows.indexOf(e);
+  const prevButton = button("上一条", () => moveRecord(-1), "btn", "left");
+  const nextButton = button("下一条", () => moveRecord(1));
+  nextButton.append(icon("right"));
+  prevButton.disabled = n === 0;
+  nextButton.disabled = n === rows.length - 1;
+  const src = e.sample;
+  const pos = comparable ? relative(e) : e.clock.source;
+  const title = heading("选中记录", "focus");
+  title.append(node("span", "tag", roles[e.role][0]), node("span", "mono", pos));
+  const calls = trace.receipts.filter((r) => r.result.evidence_ids.includes(e.evidence_id));
+  const buttons = node(
+    "div",
+    "tools",
+    prevButton,
+    nextButton,
+    button("记录详情", () => rawRecord(e), "btn primary", "code"),
+  );
+  const data = node(
+    "div",
+    "record",
+    pair("话题", e.topic),
+    pair("通道 / 序号", src.channel_id + " / #" + src.ordinal),
+    pair("记录时间 (ns)", src.log_ns),
+    pair("消息头时间 (ns)", src.header_ns),
+    pair("采样摘要", summary(e)),
+  );
+  const links = node("div", "links", node("span", "", "回执引用"));
+  if (!calls.length) links.append("未被工具直接引用");
+  for (const r of calls)
+    links.append(
+      button(
+        toolNames[r.tool] ?? r.tool,
+        () => {
+          view("agent");
+          const detail = $(r.call_id);
+          detail.open = true;
+          detail.scrollIntoView({ block: "center" });
+        },
+        "ref",
+        "branch",
+      ),
+    );
+  if (src.quality_flags.length) links.append(node("span", "", src.quality_flags.join(" · ")));
+  $("selection").replaceChildren(node("div", "heading", title, buttons), data, links);
+}
+function selectRecord(e, jump = false) {
+  if (!e) {
+    $("selection").replaceChildren(node("p", "empty", "本次调查没有可解码的已映射记录。"));
+    return;
+  }
+  state.selected = e;
+  if (e.phase === "history") $("history").checked = true;
+  if (stamp(e) < state.from || stamp(e) >= state.to) resetRange();
+  all(".event").forEach((b) =>
+    b.setAttribute("aria-pressed", String(e.evidence_id === b.dataset.ref)),
+  );
+  drawSelection(e);
+  if (jump) {
+    view("overview");
+    $("chart").focus({ preventScroll: true });
+    $("overview").scrollIntoView({ block: "start" });
+  } else drawSignals();
+}
+
+const toolNames = {
+  inspect_recording: "录制与通道覆盖",
+  inspect_clock: "时钟可比性",
+  trace_velocity_chain: "速度链定位",
+  inspect_navigation: "导航目标状态",
+  inspect_observation: "传感器与监测器",
+  inspect_tf_log: "关联变换错误日志",
+  inspect_tf_chain: "重建时序变换链",
+  inspect_scan_history: "核查扫描到达与时间戳",
+};
+function deviceIssue(code) {
+  const [reason, detail] = code.split(":");
+  const names = new Map([
+    ["navigation", "导航目标"],
+    ["obstacle_detection", "障碍检测"],
+    ["lidar", "激光扫描"],
+    ["monitor", "监测器状态"],
+    ["observation", "扫描数据"],
+    ["rosout", "节点日志"],
+  ]);
+  const label = names.get(detail) ?? detail;
+  switch (reason) {
+    case "missing_capability":
+      return "未声明" + label + "能力";
+    case "missing_evidence":
+      return "没有可解码的" + label + "记录";
+    case "unknown_plugin":
+      return "未安装插件 " + detail;
+    case "unknown_adapter":
+      return "未安装适配器 " + detail;
+    default:
+      return code;
+  }
+}
+function info() {
+  const items = node(
+    "div",
+    "metadata",
+    pair("运行 ID", snap.run_id),
+    pair("录制 SHA-256", snap.recording_sha256),
+    pair("输入 SHA-256", snap.input_sha256),
+    pair("事件窗口 [开始, 结束) ns", snap.window.start_ns + " – " + snap.window.end_ns),
+    pair("历史起点 (ns)", snap.history_start_ns),
+    pair("预检状态", snap.status),
+    pair("判断代码", decision?.reason),
+    pair("时钟限制", snap.clock.blockers.join(", ") || "无"),
+    pair("预检提示", snap.warnings.join(", ") || "无"),
+  );
+  if (doc.plan) {
+    const plan = doc.plan;
+    items.append(
+      pair("设备", plan.device_id + " · " + plan.kind),
+      pair("可用检查", plan.enabled_tools.map((t) => toolNames[t] ?? t).join("、")),
+      pair(
+        "未启用检查",
+        plan.excluded_tools
+          .map((t) => (toolNames[t.name] ?? t.name) + " · " + t.reasons.map(deviceIssue).join("，"))
+          .join(" / ") || "无",
+      ),
+      pair("接入提示", plan.issues.map(deviceIssue).join("，") || "无"),
+    );
+  }
+  dialog(
+    "报告详情",
+    items,
+    node("h3", "", "规则与事发配置"),
+    pretty({ rules, deployment: snap.deployment }),
+    node("h3", "", "通道映射与时钟检查"),
+    pretty({ bindings: snap.bindings, clock: snap.clock }),
+  );
+}
+function drawTable() {
+  const query = $("query").value.trim().toLowerCase();
+  const role = $("role").value,
+    phase = $("phase").value;
+  const group = groups.get($("finding").value);
+  const items = records.filter(
+    (e) =>
+      (!role || e.role === role) &&
+      (!phase || e.phase === phase) &&
+      (!group || group.ids.has(e.evidence_id)) &&
+      (!$("cited").checked || cited.has(e.evidence_id)) &&
+      (!query ||
+        [
+          e.role,
+          roles[e.role][0],
+          e.topic,
+          e.evidence_id,
+          summary(e),
+          JSON.stringify(e.sample),
+        ].some((v) => v.toLowerCase().includes(query))),
+  );
+  const per = 12,
+    pages = Math.max(1, Math.ceil(items.length / per));
+  $("matches").textContent = "物理顺序 · " + items.length + " / " + records.length + " 条";
+  $("rows").replaceChildren();
+  for (const e of items.slice(state.page * per, (state.page + 1) * per)) {
+    const row = node(
+      "tr",
+      "",
+      node("td", "mono", e.sample.log_ns),
+      node("td", "", roles[e.role][0]),
+      node("td", "mono", e.topic),
+      node("td", "mono", "#" + e.sample.ordinal),
+      node("td", "", summary(e)),
+      node(
+        "td",
+        "",
+        button("定位", () => selectRecord(e, true), "link", "focus"),
+      ),
+    );
+    if (e === state.selected) row.className = "selected";
+    $("rows").append(row);
+  }
+  if (!items.length) {
+    const td = node("td", "empty", "没有符合筛选条件的记录");
+    td.colSpan = 6;
+    $("rows").append(node("tr", "", td));
+  }
+  const prev = button("上一页", () => {
+    state.page--;
+    drawTable();
+  });
+  const next = button("下一页", () => {
+    state.page++;
+    drawTable();
+  });
+  prev.disabled = state.page === 0;
+  next.disabled = state.page >= pages - 1;
+  $("pages").replaceChildren(prev, node("span", "mono", state.page + 1 + " / " + pages), next);
+}
+function agentView() {
+  const { metrics: m, limits: l } = trace;
+  const header = node(
+    "section",
+    "card",
+    node(
+      "div",
+      "heading",
+      heading("执行概览", "pulse"),
+      button("预算与配置", () =>
+        dialog("运行预算与配置", pretty({ limits: l, metrics: m, tools: trace.tools })),
+      ),
+    ),
+    node(
+      "div",
+      "record",
+      pair("策略", trace.model_id),
+      pair("步骤", m.steps + " / " + l.steps),
+      pair("工具执行", m.executions + " / " + l.tools),
+      pair("总耗时", m.elapsed_ms + " ms"),
+      pair("终态", trace.status + " · " + trace.reason),
+    ),
+  );
+  if (doc.cloud) {
+    const profile = doc.cloud.disclosure.profile;
+    const used = m.usage;
+    header.append(
+      node(
+        "div",
+        "record",
+        pair("云端供应商", profile.provider),
+        pair("请求模型", profile.model),
+        pair("输入 / 输出 tokens", used.input_tokens + " / " + used.output_tokens),
+        pair("已知用量估价 (CNY)", ((used.cost_microcny ?? 0) / 1000000).toFixed(6)),
+        pair("用量核算", m.usage_known ? "按未命中高档价估算" : "不完整 · 请核对账单"),
+      ),
+    );
+    header.append(
+      node(
+        "div",
+        "links",
+        button("外发字段与计价", () => dialog("云端调用信息", pretty(doc.cloud)), "link", "file"),
+      ),
+    );
+  }
+  const steps = node(
+    "section",
+    "card",
+    node(
+      "div",
+      "heading",
+      heading("工具回执", "branch"),
+      node("span", "", trace.receipts.length + " 张回执"),
+    ),
+  );
+  for (const r of trace.receipts) {
+    const result = r.result;
+    const detail = node("details", "receipt");
+    detail.id = r.call_id;
+    detail.append(
+      node(
+        "summary",
+        "",
+        node("b", "", "步骤 " + r.call_id.split(":")[1] + "　" + (toolNames[r.tool] ?? r.tool)),
+        node("span", "mono", result.status + " · " + r.elapsed_ms + " ms"),
+      ),
+    );
+    const facts = node("div", "facts");
+    for (const f of result.facts) facts.append(pair(f.name, f.value));
+    if (result.quality_flags.length) facts.append(pair("提示", result.quality_flags.join(", ")));
+    const links = node("div", "links", node("span", "", "证据定位"));
+    for (const id of result.evidence_ids) links.append(recordLink(byId.get(id)));
+    links.append(button("查看回执", () => dialog(r.tool, pretty(r)), "link", "code"));
+    detail.append(facts, links);
+    steps.append(detail);
+  }
+  if (trace.receipts.length) steps.lastChild.open = true;
+  else steps.append(node("p", "empty", "本次运行没有工具回执"));
+  const outcome = node(
+    "div",
+    "outcome",
+    node("b", "", decision ? "本地校验通过" : "未发布判断"),
+    node("p", "mono", decision?.reason ?? trace.reason),
+  );
+  if (decision) outcome.append(button("查看判断依据", showProof, "link", "branch"));
+  steps.append(outcome);
+  const log = node(
+    "section",
+    "card journal",
+    node(
+      "div",
+      "heading",
+      heading("事件日志", "path"),
+      node("span", "", trace.events.length + " 条"),
+    ),
+  );
+  for (const e of trace.events) {
+    const item = button("", () => dialog("事件 #" + e.seq, pretty(e)), "log");
+    item.append(
+      node("span", "mono", String(e.seq).padStart(2, "0")),
+      node("b", "", e.kind),
+      node("span", "mono", e.code || e.tool || ""),
+      node("span", "mono", e.elapsed_ms + " ms"),
+    );
+    log.append(item);
+  }
+  $("agent").append(header);
+  showRuntime($("agent"));
+  $("agent").append(node("div", "split", steps, log));
+}
+function download() {
+  downloadJson($("report-data").textContent, "report");
+}
+function downloadJson(content, kind) {
+  const a = document.createElement("a");
+  const file = new Blob([content], { type: "application/json" });
+  a.href = URL.createObjectURL(file);
+  a.download = "nav2-" + snap.incident_id + "-" + snap.run_id + "." + kind + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+
+// Per-step measurement is read from the replay-checked ledger, never recomputed from wall clocks.
+function showRuntime(host) {
+  const ledger = doc.runtime;
+  if (!ledger) return;
+  const cloud = ledger.accounting === "provider_tokens";
+  const units = cloud ? "tokens" : "字节";
+  const outcomes = {
+    submitted: "提交判断",
+    collected: "申请补采",
+    failed: "执行失败",
+    refused: "模型拒答",
+    cancelled: "已取消",
+  };
+  const label = (v) => toolNames[v] ?? { submit: "提交判断", collect: "申请补采" }[v] ?? v ?? "—";
+  const time = (v) => (v == null ? "—" : (v / 1000).toFixed(3));
+  const max = Math.max(1, ...ledger.steps.map((r) => (r.model_us ?? 0) + (r.tool_us ?? 0)));
+  const box = node(
+    "section",
+    "card runtime",
+    node(
+      "div",
+      "heading",
+      heading("分步耗时与用量", "clock"),
+      button(
+        "导出运行明细",
+        () => downloadJson(JSON.stringify(ledger, null, 2), "runtime"),
+        "btn",
+        "download",
+      ),
+    ),
+    node(
+      "div",
+      "run-legend",
+      node("b", "", outcomes[ledger.outcome]),
+      node("span", "model-dot", cloud ? "模型响应" : "脚本响应"),
+      node("span", "tool-dot", "工具调用"),
+      node("span", "", "缓存命中 " + trace.metrics.cache_hits + " 次"),
+      node("span", "", cloud ? "估算费用 · CNY" : "本地离线 · 无模型费用"),
+    ),
+  );
+  for (const r of ledger.steps) {
+    const bar = node("div", "runtime-bar");
+    const fig = svg(
+      "svg",
+      { viewBox: "0 0 240 8", preserveAspectRatio: "none", "aria-hidden": "true" },
+      bar,
+    );
+    const w = (v) => (240 * (v ?? 0)) / max;
+    svg("rect", { x: 0, y: 0, width: w(r.model_us), height: 8, fill: "#3566d2" }, fig);
+    svg("rect", { x: w(r.model_us), y: 0, width: w(r.tool_us), height: 8, fill: "#07877e" }, fig);
+    const choice = node(
+      "div",
+      "runtime-choice",
+      node("strong", "", String(r.step).padStart(2, "0") + "　" + label(r.selected)),
+      node(
+        "small",
+        "",
+        r.outcome + (r.cache_hit ? " · 缓存" : "") + " · " + r.attempts + " 次请求",
+      ),
+    );
+    const detail = () =>
+      dialog(
+        "第 " + r.step + " 步 · 调度与用量",
+        node(
+          "div",
+          "metadata",
+          pair("候选顺序", r.ranked.map(label).join(" → ") || "—"),
+          pair("实际动作", label(r.selected)),
+          pair("工具执行次数", r.executions),
+          pair("输入 / 输出 · " + units, r.input_units + " / " + r.output_units),
+        ),
+        pretty(r),
+      );
+    const row = button("", detail, "runtime-row");
+    row.append(
+      choice,
+      bar,
+      pair("响应 / 工具 · ms", time(r.model_us) + " / " + time(r.tool_us)),
+      pair("输入 / 输出 · " + units, r.input_units + " / " + r.output_units),
+      pair(
+        cloud ? "估价 · CNY" : "步骤耗时",
+        cloud
+          ? r.cost_microcny == null
+            ? "待核账"
+            : (r.cost_microcny / 1e6).toFixed(6)
+          : r.elapsed_ms + " ms",
+      ),
+      icon("arrow"),
+    );
+    box.append(row);
+  }
+  box.append(
+    node(
+      "p",
+      "audit-note",
+      "点击步骤查看候选工具和实际选择。色条只计已测量的响应与工具调用。步骤耗时还包括调度、校验和持久化等开销。缺失计时以横线标记。",
+    ),
+  );
+  host.append(box);
+}
+
+for (const b of all("[data-icon]")) {
+  b.prepend(icon(b.dataset.icon));
+  if (b.ariaLabel) b.title = b.ariaLabel;
+}
+for (const b of all("[data-view]")) b.onclick = () => view(b.dataset.view);
+$("steering").hidden = !hasSteering;
+if (
+  profile?.kinematics === "omnidirectional" &&
+  records.some((e) => Math.abs(e.sample.velocity?.linear_y_m_s ?? 0) > rules.zero_linear_m_s) &&
+  !records.some((e) => Math.abs(e.sample.velocity?.linear_x_m_s ?? 0) > rules.zero_linear_m_s)
+)
+  state.field = "linear_y_m_s";
+for (const b of all("[data-field]"))
+  b.onclick = () => {
+    state.field = b.dataset.field;
+    drawSignals();
+  };
+$("plus").onclick = () => zoom(true);
+$("minus").onclick = () => zoom(false);
+$("reset").onclick = () => {
+  resetRange();
+  drawSignals();
+};
+$("history-label").hidden = pre >= start;
+$("history").onchange = () => {
+  resetRange();
+  if (!$("history").checked && state.selected.phase === "history") {
+    const first =
+      samples[state.selected.role].find((e) => e.phase === "event") ??
+      records.find((e) => e.phase === "event");
+    selectRecord(first);
+  } else drawSignals();
+};
+$("chart").onkeydown = (e) => {
+  if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+  e.preventDefault();
+  const vertical = e.key === "ArrowUp" || e.key === "ArrowDown";
+  if (vertical && !comparable) return;
+  moveRecord(e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1, vertical);
+};
+for (const role of channels) $("role").add(new Option(roles[role][0], role));
+function filter() {
+  state.page = 0;
+  drawTable();
+}
+for (const id of ["query", "role", "phase", "finding", "cited"]) $(id).oninput = filter;
+function resetFilters() {
+  $("query").value = $("role").value = $("phase").value = $("finding").value = "";
+  $("cited").checked = false;
+  state.page = 0;
+}
+$("clear").onclick = () => {
+  resetFilters();
+  drawTable();
+};
+$("proof").hidden = !decision;
+$("proof").onclick = showProof;
+for (const [key, group] of groups) $("finding").add(new Option(group.label + "依据", key));
+$("finding").hidden = !groups.size;
+$("download").onclick = download;
+$("details").onclick = info;
+$("close").onclick = () => document.querySelector("dialog").close();
+overview();
+agentView();
+selectRecord(events());
+view(location.hash === "#agent" ? "agent" : "overview");
+new ResizeObserver(() => drawSignals()).observe($("chart"));
+</script></body></html>

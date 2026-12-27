@@ -1,0 +1,87 @@
+{
+  "$defs": {
+    "CaseSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "device_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Device Id"
+        },
+        "workflow": {
+          "default": "investigate",
+          "enum": [
+            "investigate",
+            "review",
+            "collect",
+            "closed"
+          ],
+          "title": "Workflow",
+          "type": "string"
+        },
+        "case_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "title": "Title",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        },
+        "revisions": {
+          "title": "Revisions",
+          "type": "integer"
+        },
+        "updated_utc": {
+          "title": "Updated Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "title",
+        "version",
+        "revisions",
+        "updated_utc"
+      ],
+      "title": "CaseSummary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "cases/v1",
+      "default": "cases/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/CaseSummary"
+      },
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "cases"
+  ],
+  "title": "CaseList",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

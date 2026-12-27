@@ -1,0 +1,169 @@
+{
+  "$defs": {
+    "Capture": {
+      "additionalProperties": false,
+      "properties": {
+        "case": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Case",
+          "type": "string"
+        },
+        "arm": {
+          "anyOf": [
+            {
+              "enum": [
+                "original",
+                "candidate",
+                "normal",
+                "blackout"
+              ],
+              "type": "string"
+            },
+            {
+              "enum": [
+                "delayed",
+                "obstacle"
+              ],
+              "type": "string"
+            }
+          ],
+          "title": "Arm"
+        },
+        "recording": {
+          "pattern": "^[a-zA-Z0-9_-]{1,96}\\.mcap$",
+          "title": "Recording",
+          "type": "string"
+        },
+        "recording_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Recording Sha256",
+          "type": "string"
+        },
+        "shift_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,18})$",
+          "title": "Shift Ns",
+          "type": "string"
+        },
+        "timeout_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Timeout Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case",
+        "arm",
+        "recording",
+        "recording_sha256",
+        "shift_ns",
+        "timeout_ns"
+      ],
+      "title": "Capture",
+      "type": "object"
+    },
+    "Channels": {
+      "additionalProperties": false,
+      "properties": {
+        "observation": {
+          "maxLength": 512,
+          "pattern": "^/[^\\s/]+(/[^\\s/]+)*$",
+          "title": "Observation",
+          "type": "string"
+        },
+        "upstream": {
+          "maxLength": 512,
+          "pattern": "^/[^\\s/]+(/[^\\s/]+)*$",
+          "title": "Upstream",
+          "type": "string"
+        },
+        "output": {
+          "maxLength": 512,
+          "pattern": "^/[^\\s/]+(/[^\\s/]+)*$",
+          "title": "Output",
+          "type": "string"
+        },
+        "monitor": {
+          "maxLength": 512,
+          "pattern": "^/[^\\s/]+(/[^\\s/]+)*$",
+          "title": "Monitor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observation",
+        "upstream",
+        "output",
+        "monitor"
+      ],
+      "title": "Channels",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "scan-captures/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "plan_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Plan Sha256",
+      "type": "string"
+    },
+    "origin": {
+      "enum": [
+        "synthetic",
+        "external_simulation"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "clock": {
+      "const": "simulation",
+      "title": "Clock",
+      "type": "string"
+    },
+    "simulator": {
+      "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+      "title": "Simulator",
+      "type": "string"
+    },
+    "nav2": {
+      "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+      "title": "Nav2",
+      "type": "string"
+    },
+    "environment_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Environment Sha256",
+      "type": "string"
+    },
+    "topics": {
+      "$ref": "#/$defs/Channels"
+    },
+    "captures": {
+      "items": {
+        "$ref": "#/$defs/Capture"
+      },
+      "maxItems": 32,
+      "minItems": 8,
+      "title": "Captures",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "plan_sha256",
+    "origin",
+    "clock",
+    "simulator",
+    "nav2",
+    "environment_sha256",
+    "topics",
+    "captures"
+  ],
+  "title": "CaptureIndex",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

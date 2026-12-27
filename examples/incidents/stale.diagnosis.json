@@ -1,0 +1,270 @@
+{
+  "schema_version": "1",
+  "status": "completed",
+  "incident_id": "D01-stale",
+  "run_id": "33333333333333333333333333333333",
+  "input_sha256": "54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01",
+  "recording_sha256": "0b6ea69f9c3571af7230067721c917cee04ddbb4b2108e4ba549b4fcf51ecc65",
+  "window": {
+    "start_ns": "1600000000",
+    "end_ns": "2500000000"
+  },
+  "rules": {
+    "version": "d01/1.2",
+    "source": "synthetic_baseline",
+    "zero_linear_m_s": 0.01,
+    "zero_angular_rad_s": 0.02,
+    "min_stop_ns": "200000000",
+    "max_gap_ns": "150000000",
+    "alignment_ns": "50000000",
+    "max_response_ns": "250000000",
+    "max_goal_age_ns": "1000000000"
+  },
+  "deployment": {
+    "config_id": "synthetic-v1",
+    "goal_id": null,
+    "source_timeout_ns": "500000000",
+    "stop_polygons": [
+      "FrontStop"
+    ]
+  },
+  "bindings": [
+    {
+      "role": "upstream",
+      "topic": "/demo/cmd_vel_nav",
+      "status": "resolved",
+      "candidates": [
+        3
+      ],
+      "channel_id": 3,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "smoothed",
+      "topic": "/demo/cmd_vel_smoothed",
+      "status": "resolved",
+      "candidates": [
+        4
+      ],
+      "channel_id": 4,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "output",
+      "topic": "/demo/cmd_vel",
+      "status": "resolved",
+      "candidates": [
+        5
+      ],
+      "channel_id": 5,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "odometry",
+      "topic": "/demo/odom",
+      "status": "resolved",
+      "candidates": [
+        6
+      ],
+      "channel_id": 6,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "observation",
+      "topic": "/demo/scan",
+      "status": "resolved",
+      "candidates": [
+        1
+      ],
+      "channel_id": 1,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": true
+      },
+      "history_count": 6,
+      "event_count": 8
+    },
+    {
+      "role": "navigation",
+      "topic": "/demo/navigate_to_pose/_action/status",
+      "status": "resolved",
+      "candidates": [
+        2
+      ],
+      "channel_id": 2,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 1
+    },
+    {
+      "role": "monitor",
+      "topic": "/demo/collision_monitor_state",
+      "status": "resolved",
+      "candidates": [
+        7
+      ],
+      "channel_id": 7,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 1
+    }
+  ],
+  "clock_blockers": [],
+  "warnings": [
+    "empty_history:monitor",
+    "empty_history:navigation"
+  ],
+  "velocity_chain": [
+    {
+      "role": "upstream",
+      "state": "moving",
+      "onset_ns": null,
+      "sustained_ns": null,
+      "max_gap_ns": "100000000",
+      "evidence_ids": [
+        "554821fe94a70285813d4b63754084268cd8a857ed4c7d30ce6322ac3386488e",
+        "cb6c481e9305b6c3f0eef224cb0489325b244157deb6119bfe7527b687eaf609",
+        "7e7102412628e0e141d293ef82f767381328c8aec096d8ff4be45d944d344bb0",
+        "bb26caa7ad6e4c964a67ff5c7ad18ac87443f3583bb87a5e8128e772939f3b55",
+        "8c4b387e89891bce2a6d9b61881fd18c09aeeb11b0f15aef87cb1627d54c280a",
+        "843244f2484b68126aea62f250e2d251f0e706b391bf7221fc074d5a0552eb5a",
+        "e77de697012cb989f97708b5e86be7a669be06f0ce8dd2f887456faa98760939",
+        "a1f4cff3203c82984ea8dfde4b85ece8245005f14c3346bab8f0151f6c294a87",
+        "ccbe43a20058868c117937df5ca9ed1cf031fca802eaf6a15f65b3b3dffc2e3c"
+      ]
+    },
+    {
+      "role": "smoothed",
+      "state": "moving",
+      "onset_ns": null,
+      "sustained_ns": null,
+      "max_gap_ns": "100000000",
+      "evidence_ids": [
+        "ca7ee0d89d4b63461b1e8dd0489ac9c30dbdd43765cf7ab2e44fe3bfee10aa68",
+        "0bb3a9929b8a59154de9116685956a0b28e263e59f16258d886d7237c700e5c4",
+        "c13c176bf580f6b4a8ef6687a709b0ae540316e248de5325e323ef84c5886ce0",
+        "e157167eda42d363354e84a7486866d628ee9ca2409b38b2bab23074fe19ee03",
+        "efe0323f4086bccda45647610231073c791bf69c5ddc9d4ffbbf6b589e59cdeb",
+        "a9a759f5ed216a28d96e3d83685a47fd85452b62a11debb71ac041569dd96595",
+        "f0a8be660c79f86e7fc5f67db83b3e0334ec2e803ceb3ce853cf409512da0334",
+        "02a71841d139b3977f5643d080f04d153a6c1ab8e5520cdf62f12c1f647c6a3f",
+        "ab87431dd1fabe37d493ad28fbf09a10dbdc24d2b53e510ff7056c201edf07fe"
+      ]
+    },
+    {
+      "role": "output",
+      "state": "stopped",
+      "onset_ns": "2000000000",
+      "sustained_ns": "400000000",
+      "max_gap_ns": "100000000",
+      "evidence_ids": [
+        "45d84e803b2410ebaa4843dab537a260dae285da837dacd367db8ceaa866cf73",
+        "6e7a7f16e105f29d7183daff818fcdb9410ecee5d918d3a0b6e6215e43f69273",
+        "4e8d79156850d0ab9663e06ddcb6c6fe23e79999d64d42d18cf176a7c4365fcb",
+        "7a3fb0a150eb95d5f9b0d15221d5001988bf7aaf82428c25fbde76b901e94615",
+        "d8bb01956bd0f4fd52cb68a3429ee8eb1a9b6b6283774033d835b098f5c68669",
+        "4b496377cf33493c46c686934ff7c3d3ff5f18db0b6464f2975ada71c56ec0aa",
+        "4664bb8ddb2717bfb7ccb58b3c537702b1e1f943ee829f60c363b9b7a2d571fd",
+        "ca2fb72634b504d64fa3b89abe2ed00400beaf21badce4bb3b118feca3477b8c",
+        "05569288f7112f7f5f0c7d14b4ff9d9cf165b35d204fa2f1da45ec51b58518ba"
+      ]
+    },
+    {
+      "role": "odometry",
+      "state": "stopped",
+      "onset_ns": "2100000000",
+      "sustained_ns": "300000000",
+      "max_gap_ns": "100000000",
+      "evidence_ids": [
+        "520f4c27437e289586aac3bad2f0c5f690ac5abb2b3e363a4dd8fa62d690832f",
+        "20348c265528f16d7f3f7dbcbfd4a325abf4d56a554840e1f6235665e46f0c69",
+        "45dcba28b64455620a0cfb54b7ee07243ee5d3d26e4f43ce9c56a775c4b42ae3",
+        "e77402059ac6422fb30222b2203a136a5277c6881cebc9e95389fbaa40086fd5",
+        "a8f08ff63d00084dbddc033e139988c6fd501d4c30d22bd5529fe9d1f35ef9a8",
+        "adf41319e4979435cbe3bed375668dc217afd971f3647d2da3d6d7db1aca325b",
+        "bf53a39e44eeb295fe6575fb933daf86623553efb7ac61d8565eda506ade2ab7",
+        "734e22c38ff06051dd17316aceab3685c2c8c60a399ed2c008e52d1bcfffcf48",
+        "39798e14299ad3d897f404044f0bf358dbadddd5ef70a63d17f173f71856a7af"
+      ]
+    }
+  ],
+  "navigation": {
+    "state": "executing",
+    "goal_id": "11111111111111111111111111111111",
+    "evidence_ids": [
+      "d73e820133c20a6d972d1f175880168c33b4da3c820c6db9430912fba8c9cd5b"
+    ]
+  },
+  "observation": {
+    "state": "stale",
+    "monitor": {
+      "action_type": 1,
+      "polygon_name": "invalid source"
+    },
+    "scan_age_ns": "585000000",
+    "nearest_m": 2.0,
+    "issue": null,
+    "evidence_ids": [
+      "dec4dffbd2f9c9077bacb2e9678a9f968b0873427d169510d82d6db19f1c6d18",
+      "ab68b8ee4b26e8361db10ff8d1f2aeff0b30d3422b85f41022a8584e9fcc4bf6",
+      "26422fc19639a0501e256f6a3761422389bbb1c524b1ff88b76e6d92a38bd1d7",
+      "1aad430d87d7ce820780f3cab72561fdbd498a6ff2520a9dc77e3bfc41db3a72",
+      "57bd94fd284fba5f431143ec35ebcf44a5a2c01733a1b9b55e48f625bca32e04",
+      "c3108165493d2ad9fe8d6fee9180f1fac6d4120f2c491a4893079244d2bc8830",
+      "a6a8f171c81a9d33e050e9121bbecff12024debd532347dbce5852ed413cce67"
+    ]
+  },
+  "decision": {
+    "verdict": "mechanism_supported",
+    "reason": "invalid_source_with_stale_scan",
+    "boundary": "smoothed_to_output",
+    "limitations": [
+      "tf_failure_or_other_source_not_excluded",
+      "record_time_is_not_monitor_execution_time"
+    ],
+    "next_steps": [
+      "check_tf_and_enabled_sources",
+      "verify_sensor_clock_and_transport"
+    ]
+  }
+}

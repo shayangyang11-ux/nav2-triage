@@ -1,0 +1,58 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "device/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device_id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "kind": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Kind",
+      "type": "string"
+    },
+    "capabilities": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Capabilities",
+      "type": "array"
+    },
+    "adapters": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Adapters",
+      "type": "array"
+    },
+    "plugins": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Plugins",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "device_id",
+    "kind",
+    "capabilities",
+    "adapters",
+    "plugins"
+  ],
+  "title": "DeviceProfile",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

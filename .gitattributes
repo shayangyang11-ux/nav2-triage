@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.mcap binary
+*.zip binary
+*.png binary
+examples/regression/bridge/origin/adapter.diff -whitespace

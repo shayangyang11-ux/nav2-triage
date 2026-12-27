@@ -1,0 +1,162 @@
+{
+  "$defs": {
+    "Segment": {
+      "additionalProperties": false,
+      "properties": {
+        "phase": {
+          "title": "Phase",
+          "type": "string"
+        },
+        "start_ms": {
+          "title": "Start Ms",
+          "type": "integer"
+        },
+        "end_ms": {
+          "title": "End Ms",
+          "type": "integer"
+        },
+        "raw": {
+          "title": "Raw",
+          "type": "integer"
+        },
+        "delivered": {
+          "title": "Delivered",
+          "type": "integer"
+        },
+        "headers": {
+          "title": "Headers",
+          "type": "integer"
+        },
+        "requests": {
+          "title": "Requests",
+          "type": "integer"
+        },
+        "responses": {
+          "title": "Responses",
+          "type": "integer"
+        },
+        "travel_m": {
+          "title": "Travel M",
+          "type": "number"
+        },
+        "reaction_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reaction Ms"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "phase",
+        "start_ms",
+        "end_ms",
+        "raw",
+        "delivered",
+        "headers",
+        "requests",
+        "responses",
+        "travel_m",
+        "reaction_ms",
+        "issues"
+      ],
+      "title": "Segment",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "navigation-review/v1",
+      "default": "navigation-review/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "simulation_only",
+      "default": "simulation_only",
+      "title": "Scope",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "regression"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "plan_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Plan Sha256",
+      "type": "string"
+    },
+    "environment_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Environment Sha256",
+      "type": "string"
+    },
+    "params_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Params Sha256",
+      "type": "string"
+    },
+    "recording_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Recording Sha256",
+      "type": "string"
+    },
+    "segments": {
+      "items": {
+        "$ref": "#/$defs/Segment"
+      },
+      "title": "Segments",
+      "type": "array"
+    },
+    "paths": {
+      "title": "Paths",
+      "type": "integer"
+    },
+    "result": {
+      "title": "Result",
+      "type": "integer"
+    },
+    "goal_error_m": {
+      "title": "Goal Error M",
+      "type": "number"
+    },
+    "issues": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Issues",
+      "type": "array"
+    }
+  },
+  "required": [
+    "status",
+    "plan_sha256",
+    "environment_sha256",
+    "params_sha256",
+    "recording_sha256",
+    "segments",
+    "paths",
+    "result",
+    "goal_error_m",
+    "issues"
+  ],
+  "title": "MissionReceipt",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

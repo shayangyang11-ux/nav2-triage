@@ -1,0 +1,39 @@
+{
+  "schema_version": "1",
+  "algorithm": "mcap_observation/v1",
+  "evidence_id": "fbade28fdb95ec56793fea6a1f581b827a956aeafde3b38a9c27aada13dbb8a6",
+  "run_id": "11111111111111111111111111111111",
+  "incident_id": "DEMO-STOP-01",
+  "input_sha256": "1c8516ff293067664edfcb6362333ca1922cfb5c98e39a497399daccbeb5f4d4",
+  "recording_sha256": "2fd9784f72fe616b6ba2f92d93fac3a66a65e7b3b546955bc683912c4742cc2e",
+  "role": "output",
+  "topic": "/demo/cmd_vel",
+  "message_type": "geometry_msgs/msg/Twist",
+  "clock": {
+    "domain": "simulation",
+    "source": "recorder",
+    "publish_on_log_clock": false,
+    "header_on_log_clock": false
+  },
+  "phase": "event",
+  "sample": {
+    "channel_id": 2,
+    "ordinal": 4,
+    "sequence": 4,
+    "log_ns": "1400000000",
+    "publish_ns": "1400000000",
+    "header_ns": null,
+    "payload_sha256": "ad3a198d7a073a75ad5a5e3403cd390a60831af9b881894f1753e4b5e77b698b",
+    "velocity": {
+      "linear_x_m_s": 0.0,
+      "linear_y_m_s": 0.0,
+      "angular_z_rad_s": 0.0
+    },
+    "quality_flags": [],
+    "goals": null,
+    "monitor": null,
+    "scan": null
+  },
+  "log_minus_publish_ns": null,
+  "log_minus_header_ns": null
+}

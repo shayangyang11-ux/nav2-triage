@@ -1,0 +1,55 @@
+{
+  "schema_version": "host-inventory/v1",
+  "device_id": "amr-02",
+  "observed_unix_s": 1700030000,
+  "board": "Example industrial PC",
+  "architecture": "x86_64",
+  "os": "Ubuntu 24.04",
+  "memory_mib": 16000,
+  "root_device": "nvme0n1p2",
+  "root_medium": "unknown",
+  "usb": [],
+  "ros_installations": [
+    "jazzy"
+  ],
+  "ros_version": "2",
+  "ros_distro": "jazzy",
+  "graph_status": "observed",
+  "published": [
+    {
+      "topic": "/fleet/amr_02/nav",
+      "types": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "publishers": 1
+    },
+    {
+      "topic": "/fleet/amr_02/smooth",
+      "types": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "publishers": 1
+    },
+    {
+      "topic": "/fleet/amr_02/drive",
+      "types": [
+        "geometry_msgs/msg/TwistStamped"
+      ],
+      "publishers": 1
+    },
+    {
+      "topic": "/fleet/amr_02/odom",
+      "types": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "publishers": 1
+    },
+    {
+      "topic": "/fleet/amr_02/navigate_to_pose/_action/status",
+      "types": [
+        "action_msgs/msg/GoalStatusArray"
+      ],
+      "publishers": 1
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": "collector-request/v1",
+  "task_id": "amr-01-nav-review",
+  "device_id": "amr-01",
+  "duration_s": 45,
+  "max_bytes": 134217728,
+  "roles": ["upstream", "smoothed", "output", "odometry", "navigation", "monitor", "observation"]
+}

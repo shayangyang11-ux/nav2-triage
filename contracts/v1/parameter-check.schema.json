@@ -1,0 +1,553 @@
+{
+  "$defs": {
+    "ConfigIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "snapshot_missing",
+            "event_unavailable",
+            "node_missing",
+            "parameter_missing",
+            "topic_mismatch",
+            "source_unmapped",
+            "source_disabled",
+            "source_ambiguous",
+            "frame_mismatch",
+            "timeout_mismatch",
+            "zones_mismatch",
+            "zone_unknown",
+            "zone_disabled",
+            "zone_not_stop",
+            "no_timeout_source",
+            "multiple_sources",
+            "source_not_responsible"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "setting": {
+          "title": "Setting",
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected"
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actual"
+        }
+      },
+      "required": [
+        "code",
+        "setting"
+      ],
+      "title": "ConfigIssue",
+      "type": "object"
+    },
+    "ConfigurationReview": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "monitor-review/v1",
+          "default": "monitor-review/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "consistent",
+            "missing",
+            "conflict",
+            "limited"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "selected_source": {
+          "anyOf": [
+            {
+              "maxLength": 96,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected Source"
+        },
+        "timeout_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,18})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Timeout Ns"
+        },
+        "stop_zones": {
+          "items": {
+            "maxLength": 96,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Stop Zones",
+          "type": "array"
+        },
+        "active_sources": {
+          "items": {
+            "maxLength": 96,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Active Sources",
+          "type": "array"
+        },
+        "timeout_sources": {
+          "items": {
+            "maxLength": 96,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Timeout Sources",
+          "type": "array"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/ConfigIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "selected_source",
+        "timeout_ns",
+        "stop_zones",
+        "active_sources",
+        "timeout_sources",
+        "issues"
+      ],
+      "title": "ConfigurationReview",
+      "type": "object"
+    },
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "enum": [
+            "no_stop_observed",
+            "expected_stop",
+            "boundary_localized",
+            "mechanism_supported",
+            "inconclusive"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "boundary": {
+          "anyOf": [
+            {
+              "enum": [
+                "upstream_to_smoothed",
+                "upstream_to_arbiter",
+                "upstream_to_output",
+                "smoothed_to_arbiter",
+                "arbiter_to_smoothed",
+                "smoothed_to_output",
+                "arbiter_to_output",
+                "output_to_odometry"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Boundary"
+        },
+        "limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "next_steps": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Next Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "verdict",
+        "reason"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "MonitorSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "base_shift_correction": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Shift Correction"
+        },
+        "odom_frame": {
+          "anyOf": [
+            {
+              "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Odom Frame"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceSettings"
+          },
+          "maxItems": 32,
+          "title": "Sources",
+          "type": "array"
+        },
+        "zones": {
+          "items": {
+            "$ref": "#/$defs/ZoneSettings"
+          },
+          "maxItems": 64,
+          "title": "Zones",
+          "type": "array"
+        },
+        "base_frame": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Base Frame",
+          "type": "string"
+        },
+        "transform_tolerance_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,18})$",
+          "title": "Transform Tolerance Ns",
+          "type": "string"
+        },
+        "node_timeout_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,18})$",
+          "title": "Node Timeout Ns",
+          "type": "string"
+        },
+        "defaults": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Defaults",
+          "type": "array"
+        },
+        "state_topic": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "pattern": "^(/[A-Za-z_][A-Za-z0-9_]*)+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "State Topic"
+        },
+        "input_topic": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "pattern": "^(/[A-Za-z_][A-Za-z0-9_]*)+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Input Topic"
+        },
+        "output_topic": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "pattern": "^(/[A-Za-z_][A-Za-z0-9_]*)+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Output Topic"
+        }
+      },
+      "required": [
+        "sources",
+        "zones",
+        "base_frame",
+        "transform_tolerance_ns",
+        "node_timeout_ns",
+        "defaults",
+        "state_topic",
+        "input_topic",
+        "output_topic"
+      ],
+      "title": "MonitorSettings",
+      "type": "object"
+    },
+    "ParameterBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "nav2-jazzy/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "node": {
+          "maxLength": 256,
+          "pattern": "^(/[A-Za-z_][A-Za-z0-9_]*)+$",
+          "title": "Node",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "node"
+      ],
+      "title": "ParameterBinding",
+      "type": "object"
+    },
+    "ParameterSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/ParameterBinding"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sha256"
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MonitorSettings"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missing": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing",
+          "type": "array"
+        }
+      },
+      "required": [
+        "binding",
+        "sha256",
+        "settings"
+      ],
+      "title": "ParameterSnapshot",
+      "type": "object"
+    },
+    "SourceSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "scan",
+            "pointcloud",
+            "range",
+            "polygon"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "topic": {
+          "maxLength": 256,
+          "pattern": "^(/[A-Za-z_][A-Za-z0-9_]*)+$",
+          "title": "Topic",
+          "type": "string"
+        },
+        "timeout_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,18})$",
+          "title": "Timeout Ns",
+          "type": "string"
+        },
+        "timeout_origin": {
+          "enum": [
+            "source",
+            "node",
+            "jazzy_default"
+          ],
+          "title": "Timeout Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "enabled",
+        "topic",
+        "timeout_ns",
+        "timeout_origin"
+      ],
+      "title": "SourceSettings",
+      "type": "object"
+    },
+    "ZoneSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 96,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "polygon",
+            "circle",
+            "velocity_polygon"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "enabled": {
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "action": {
+          "enum": [
+            "stop",
+            "slowdown",
+            "approach",
+            "limit",
+            "none"
+          ],
+          "title": "Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "enabled",
+        "action"
+      ],
+      "title": "ZoneSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "input_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "recording_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Recording Sha256",
+      "type": "string"
+    },
+    "parameters": {
+      "$ref": "#/$defs/ParameterSnapshot"
+    },
+    "review": {
+      "$ref": "#/$defs/ConfigurationReview"
+    },
+    "decision": {
+      "$ref": "#/$defs/Decision"
+    },
+    "evidence_ids": {
+      "items": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "title": "Evidence Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "input_sha256",
+    "recording_sha256",
+    "parameters",
+    "review",
+    "decision",
+    "evidence_ids"
+  ],
+  "title": "ParameterCheck",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

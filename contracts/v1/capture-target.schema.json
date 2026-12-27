@@ -1,0 +1,372 @@
+{
+  "$defs": {
+    "CommandAdapter": {
+      "additionalProperties": false,
+      "properties": {
+        "message_type": {
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_]*/msg/[A-Z][A-Za-z0-9]*$",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "speed": {
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+          "title": "Speed",
+          "type": "string"
+        },
+        "lateral": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lateral"
+        },
+        "yaw_rate": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Yaw Rate"
+        },
+        "steering_angle": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Steering Angle"
+        },
+        "linear_unit": {
+          "default": "m/s",
+          "enum": [
+            "m/s",
+            "mm/s",
+            "km/h"
+          ],
+          "title": "Linear Unit",
+          "type": "string"
+        },
+        "angular_unit": {
+          "default": "rad",
+          "enum": [
+            "rad",
+            "deg"
+          ],
+          "title": "Angular Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message_type",
+        "speed"
+      ],
+      "title": "CommandAdapter",
+      "type": "object"
+    },
+    "ControlNodes": {
+      "additionalProperties": false,
+      "description": "Each intermediate node consumes the preceding topic and publishes its own.",
+      "properties": {
+        "publishers": {
+          "additionalProperties": {
+            "maxLength": 512,
+            "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+            "type": "string"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Role"
+          },
+          "title": "Publishers",
+          "type": "object"
+        },
+        "command_receiver": {
+          "maxLength": 512,
+          "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+          "title": "Command Receiver",
+          "type": "string"
+        },
+        "domain_id": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Domain Id"
+        }
+      },
+      "required": [
+        "publishers",
+        "command_receiver"
+      ],
+      "title": "ControlNodes",
+      "type": "object"
+    },
+    "DeviceProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "device/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "device_id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "capabilities": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "adapters": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Adapters",
+          "type": "array"
+        },
+        "plugins": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Plugins",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "device_id",
+        "kind",
+        "capabilities",
+        "adapters",
+        "plugins"
+      ],
+      "title": "DeviceProfile",
+      "type": "object"
+    },
+    "MotionProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "motion/v1",
+          "default": "motion/v1",
+          "title": "Version",
+          "type": "string"
+        },
+        "kinematics": {
+          "enum": [
+            "differential",
+            "skid_steer",
+            "omnidirectional",
+            "ackermann"
+          ],
+          "title": "Kinematics",
+          "type": "string"
+        },
+        "odometry_source": {
+          "default": "unknown",
+          "enum": [
+            "measured",
+            "open_loop",
+            "unknown"
+          ],
+          "title": "Odometry Source",
+          "type": "string"
+        },
+        "adapters": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CommandAdapter"
+          },
+          "maxItems": 8,
+          "title": "Adapters",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kinematics"
+      ],
+      "title": "MotionProfile",
+      "type": "object"
+    },
+    "Role": {
+      "enum": [
+        "rosout",
+        "tf",
+        "tf_static",
+        "upstream",
+        "smoothed",
+        "arbiter",
+        "output",
+        "odometry",
+        "observation",
+        "navigation",
+        "monitor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "UsbLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "port": {
+          "maxLength": 64,
+          "pattern": "^[0-9]+-[0-9]+(\\.[0-9]+)*$",
+          "title": "Port",
+          "type": "string"
+        },
+        "usb_id": {
+          "pattern": "^[0-9a-f]{4}:[0-9a-f]{4}$",
+          "title": "Usb Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "port",
+        "usb_id"
+      ],
+      "title": "UsbLocation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "D01 topology supplied by an operator, never guessed from Linux or topic suffixes.",
+  "properties": {
+    "schema_version": {
+      "const": "capture-target/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device": {
+      "$ref": "#/$defs/DeviceProfile"
+    },
+    "motion": {
+      "$ref": "#/$defs/MotionProfile"
+    },
+    "control_chain": {
+      "enum": [
+        [
+          "upstream",
+          "output",
+          "odometry"
+        ],
+        [
+          "upstream",
+          "smoothed",
+          "output",
+          "odometry"
+        ],
+        [
+          "upstream",
+          "arbiter",
+          "output",
+          "odometry"
+        ],
+        [
+          "upstream",
+          "smoothed",
+          "arbiter",
+          "output",
+          "odometry"
+        ],
+        [
+          "upstream",
+          "arbiter",
+          "smoothed",
+          "output",
+          "odometry"
+        ]
+      ],
+      "items": {
+        "$ref": "#/$defs/Role"
+      },
+      "maxItems": 5,
+      "minItems": 3,
+      "title": "Control Chain",
+      "type": "array"
+    },
+    "control_nodes": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ControlNodes"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "topics": {
+      "additionalProperties": {
+        "maxLength": 512,
+        "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+        "type": "string"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Role"
+      },
+      "title": "Topics",
+      "type": "object"
+    },
+    "serial_ports": {
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,63}$": {
+          "$ref": "#/$defs/UsbLocation"
+        }
+      },
+      "title": "Serial Ports",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "device",
+    "motion",
+    "control_chain",
+    "topics"
+  ],
+  "title": "CaptureTarget",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

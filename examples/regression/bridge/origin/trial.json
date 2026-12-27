@@ -1,0 +1,16 @@
+{
+  "schema_version": "patch-trial/v1",
+  "profile": "laser_scan_first_frame_v1",
+  "mode": "fixture_only",
+  "approval": null,
+  "before_sha256": "5281dc174a98ce8da25b883139647578ea27c4b8c04a336869aca032c296e37a",
+  "after_sha256": "f6d8e3fa22825500824e62271470caa2f808bd240114a59fe554706e57137863",
+  "timeout_ns": 500000000,
+  "age_ns": 585000000,
+  "arrivals_ns": [
+    -515000000,
+    -215000000,
+    -115000000,
+    -15000000
+  ]
+}

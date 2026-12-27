@@ -1,0 +1,269 @@
+{
+  "$defs": {
+    "Endpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "publisher",
+            "subscriber"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "node": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Node"
+        },
+        "message_type": {
+          "maxLength": 256,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*/msg/[A-Za-z][A-Za-z0-9_]*$",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "reliability": {
+          "pattern": "^[A-Z_]{1,48}$",
+          "title": "Reliability",
+          "type": "string"
+        },
+        "durability": {
+          "pattern": "^[A-Z_]{1,48}$",
+          "title": "Durability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "node",
+        "message_type",
+        "reliability",
+        "durability"
+      ],
+      "title": "Endpoint",
+      "type": "object"
+    },
+    "GraphLink": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "topic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Topic"
+        },
+        "expected_publisher": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected Publisher"
+        },
+        "expected_subscriber": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expected Subscriber"
+        },
+        "accepted_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Accepted Types",
+          "type": "array"
+        },
+        "observed": {
+          "items": {
+            "$ref": "#/$defs/Endpoint"
+          },
+          "title": "Observed",
+          "type": "array"
+        },
+        "blockers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Blockers",
+          "type": "array"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "blocked",
+            "review",
+            "matched"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "topic",
+        "expected_publisher",
+        "expected_subscriber",
+        "accepted_types",
+        "observed",
+        "blockers",
+        "notes",
+        "status"
+      ],
+      "title": "GraphLink",
+      "type": "object"
+    },
+    "Role": {
+      "enum": [
+        "rosout",
+        "tf",
+        "tf_static",
+        "upstream",
+        "smoothed",
+        "arbiter",
+        "output",
+        "odometry",
+        "observation",
+        "navigation",
+        "monitor"
+      ],
+      "title": "Role",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "chain-check/v1",
+      "default": "chain-check/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device_id": {
+      "title": "Device Id",
+      "type": "string"
+    },
+    "observed_unix_s": {
+      "title": "Observed Unix S",
+      "type": "integer"
+    },
+    "ros_distro": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ros Distro"
+    },
+    "domain_id": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Domain Id"
+    },
+    "graph_status": {
+      "title": "Graph Status",
+      "type": "string"
+    },
+    "control": {
+      "items": {
+        "$ref": "#/$defs/GraphLink"
+      },
+      "title": "Control",
+      "type": "array"
+    },
+    "context": {
+      "items": {
+        "$ref": "#/$defs/GraphLink"
+      },
+      "title": "Context",
+      "type": "array"
+    },
+    "first_blocked_role": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Role"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "blockers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Blockers",
+      "type": "array"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "blocked",
+        "review",
+        "matched"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "device_id",
+    "observed_unix_s",
+    "ros_distro",
+    "domain_id",
+    "graph_status",
+    "control",
+    "context",
+    "first_blocked_role",
+    "blockers",
+    "notes",
+    "status"
+  ],
+  "title": "ChainCheck",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

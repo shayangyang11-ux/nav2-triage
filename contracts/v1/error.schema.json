@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "const": "error",
+      "default": "error",
+      "title": "Status",
+      "type": "string"
+    },
+    "code": {
+      "title": "Code",
+      "type": "string"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "exit_code": {
+      "enum": [
+        2,
+        3
+      ],
+      "title": "Exit Code",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "code",
+    "message",
+    "exit_code"
+  ],
+  "title": "Failure",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

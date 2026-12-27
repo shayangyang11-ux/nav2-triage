@@ -1,0 +1,504 @@
+{
+  "$defs": {
+    "Engine": {
+      "additionalProperties": false,
+      "properties": {
+        "sandbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sandbox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "const": "local_timing/v1",
+          "default": "local_timing/v1",
+          "title": "Name",
+          "type": "string"
+        },
+        "worker_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Worker Sha256",
+          "type": "string"
+        },
+        "python": {
+          "maxLength": 64,
+          "title": "Python",
+          "type": "string"
+        },
+        "wall_ms": {
+          "const": 5000,
+          "default": 5000,
+          "title": "Wall Ms",
+          "type": "integer"
+        },
+        "max_ticks": {
+          "const": 30000,
+          "default": 30000,
+          "title": "Max Ticks",
+          "type": "integer"
+        },
+        "max_scans": {
+          "const": 4096,
+          "default": 4096,
+          "title": "Max Scans",
+          "type": "integer"
+        },
+        "max_output_bytes": {
+          "const": 512,
+          "default": 512,
+          "title": "Max Output Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "worker_sha256",
+        "python"
+      ],
+      "title": "Engine",
+      "type": "object"
+    },
+    "Measurement": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "candidate_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Candidate Sha256",
+          "type": "string"
+        },
+        "original": {
+          "$ref": "#/$defs/TimingResult"
+        },
+        "candidate": {
+          "$ref": "#/$defs/TimingResult"
+        },
+        "normal": {
+          "$ref": "#/$defs/TimingResult"
+        },
+        "blackout": {
+          "$ref": "#/$defs/TimingResult"
+        },
+        "before": {
+          "additionalProperties": {
+            "maximum": 4096,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "repeated_header",
+              "late_on_arrival",
+              "arrival_gap",
+              "clock_regression",
+              "unresolved"
+            ]
+          },
+          "title": "Before",
+          "type": "object"
+        },
+        "after": {
+          "additionalProperties": {
+            "maximum": 4096,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "repeated_header",
+              "late_on_arrival",
+              "arrival_gap",
+              "clock_regression",
+              "unresolved"
+            ]
+          },
+          "title": "After",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "candidate_sha256",
+        "original",
+        "candidate",
+        "normal",
+        "blackout",
+        "before",
+        "after"
+      ],
+      "title": "Measurement",
+      "type": "object"
+    },
+    "Outcome": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "goal": {
+          "enum": [
+            "recover",
+            "fresh",
+            "gap",
+            "late",
+            "mixed"
+          ],
+          "title": "Goal",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "regression",
+            "infra_error",
+            "not_reproduced"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Reason",
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measurement"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measurement"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changed": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Changed",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "goal",
+        "status",
+        "reason",
+        "expected",
+        "observed"
+      ],
+      "title": "Outcome",
+      "type": "object"
+    },
+    "Reproduction": {
+      "additionalProperties": false,
+      "properties": {
+        "prior_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Prior Sha256",
+          "type": "string"
+        },
+        "prior_version": {
+          "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+          "title": "Prior Version",
+          "type": "string"
+        },
+        "prior_engine": {
+          "$ref": "#/$defs/Engine"
+        },
+        "same_environment": {
+          "title": "Same Environment",
+          "type": "boolean"
+        },
+        "same_worker": {
+          "title": "Same Worker",
+          "type": "boolean"
+        },
+        "execution_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Execution Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "prior_sha256",
+        "prior_version",
+        "prior_engine",
+        "same_environment",
+        "same_worker",
+        "execution_id"
+      ],
+      "title": "Reproduction",
+      "type": "object"
+    },
+    "Sandbox": {
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "const": "trusted_timing/v1",
+          "default": "trusted_timing/v1",
+          "title": "Policy",
+          "type": "string"
+        },
+        "backend": {
+          "enum": [
+            "windows_job",
+            "linux_rlimit"
+          ],
+          "title": "Backend",
+          "type": "string"
+        },
+        "architecture": {
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+          "title": "Architecture",
+          "type": "string"
+        },
+        "interpreter_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Interpreter Sha256",
+          "type": "string"
+        },
+        "supervisor_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Supervisor Sha256",
+          "type": "string"
+        },
+        "memory_mib": {
+          "const": 128,
+          "default": 128,
+          "title": "Memory Mib",
+          "type": "integer"
+        },
+        "cpu_seconds": {
+          "const": 2,
+          "default": 2,
+          "title": "Cpu Seconds",
+          "type": "integer"
+        },
+        "max_input_bytes": {
+          "const": 262144,
+          "default": 262144,
+          "title": "Max Input Bytes",
+          "type": "integer"
+        },
+        "parent_exit_cleanup": {
+          "const": true,
+          "default": true,
+          "title": "Parent Exit Cleanup",
+          "type": "boolean"
+        },
+        "network_isolated": {
+          "const": false,
+          "default": false,
+          "title": "Network Isolated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "backend",
+        "architecture",
+        "interpreter_sha256",
+        "supervisor_sha256"
+      ],
+      "title": "Sandbox",
+      "type": "object"
+    },
+    "TimingResult": {
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "const": "timing_model_only",
+          "title": "Scope",
+          "type": "string"
+        },
+        "ticks": {
+          "maximum": 30000,
+          "minimum": 1,
+          "title": "Ticks",
+          "type": "integer"
+        },
+        "stale_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Stale Ticks",
+          "type": "integer"
+        },
+        "arrival_gap_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Arrival Gap Ticks",
+          "type": "integer"
+        },
+        "recent_arrival_stale_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Recent Arrival Stale Ticks",
+          "type": "integer"
+        },
+        "first_stale_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Stale Ns"
+        },
+        "max_age_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Age Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "ticks",
+        "stale_ticks",
+        "arrival_gap_ticks",
+        "recent_arrival_stale_ticks",
+        "first_stale_ns",
+        "max_age_ns"
+      ],
+      "title": "TimingResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "reproduction": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Reproduction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "const": "timing-regression/v1",
+      "default": "timing-regression/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "timing_model_only",
+      "default": "timing_model_only",
+      "title": "Scope",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+      "title": "Version",
+      "type": "string"
+    },
+    "engine": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Engine"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "suite_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Suite Sha256",
+      "type": "string"
+    },
+    "reference_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reference Sha256"
+    },
+    "reference_version": {
+      "anyOf": [
+        {
+          "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reference Version"
+    },
+    "reference_worker_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reference Worker Sha256"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "regression",
+        "infra_error",
+        "not_reproduced"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/Outcome"
+      },
+      "maxItems": 12,
+      "minItems": 6,
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "version",
+    "engine",
+    "suite_sha256",
+    "reference_sha256",
+    "reference_version",
+    "reference_worker_sha256",
+    "status",
+    "cases"
+  ],
+  "title": "RegressionReport",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

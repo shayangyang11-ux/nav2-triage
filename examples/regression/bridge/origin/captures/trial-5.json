@@ -1,0 +1,68 @@
+{
+  "adapter": {
+    "revision": "after",
+    "source_sha256": "f6d8e3fa22825500824e62271470caa2f808bd240114a59fe554706e57137863",
+    "stimulus_sha256": "70d7beee914734ada131e3f9fbd165e0f12ffe8b246b86c427eb6f0ce395b8c8"
+  },
+  "topics": {
+    "observation": "/bench/laser",
+    "upstream": "/bench/request",
+    "output": "/bench/command",
+    "monitor": "/bench/state"
+  },
+  "params": {
+    "use_sim_time": true,
+    "base_frame_id": "base_link",
+    "base_shift_correction": false,
+    "enable_stamped_cmd_vel": false,
+    "cmd_vel_in_topic": "/bench/request",
+    "cmd_vel_out_topic": "/bench/command",
+    "state_topic": "/bench/state",
+    "source_timeout": 0.5,
+    "stop_pub_timeout": 2.0,
+    "observation_sources": [
+      "scan"
+    ],
+    "scan.type": "scan",
+    "scan.topic": "/bench/laser",
+    "polygons": [
+      "Guard"
+    ],
+    "Guard.type": "circle",
+    "Guard.radius": 0.15,
+    "Guard.action_type": "stop",
+    "Guard.min_points": 1,
+    "Guard.visualize": false
+  },
+  "states": [
+    [
+      10000000,
+      1,
+      "invalid source"
+    ],
+    [
+      1065000000,
+      0,
+      ""
+    ],
+    [
+      1585000000,
+      1,
+      "Guard"
+    ]
+  ],
+  "x_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "velocity_m_s": [
+    0.0,
+    0.0
+  ],
+  "probe_ns": [
+    1585000000,
+    1595000000
+  ],
+  "finish_ns": 1605000000
+}

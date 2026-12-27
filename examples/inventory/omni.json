@@ -1,0 +1,39 @@
+{
+  "schema_version": "capture-target/v1",
+  "device": {
+    "schema_version": "device/v1",
+    "device_id": "lab-01",
+    "kind": "mobile_base",
+    "capabilities": [
+      "motion_control",
+      "odometry"
+    ],
+    "adapters": [
+      "ros2_mcap"
+    ],
+    "plugins": [
+      "nav2_d01"
+    ]
+  },
+  "motion": {
+    "version": "motion/v1",
+    "kinematics": "omnidirectional",
+    "odometry_source": "unknown"
+  },
+  "control_chain": [
+    "upstream",
+    "output",
+    "odometry"
+  ],
+  "topics": {
+    "upstream": "/cart/intent",
+    "output": "/cart/drive",
+    "odometry": "/cart/wheel_feedback"
+  },
+  "serial_ports": {
+    "base": {
+      "port": "1-2.1",
+      "usb_id": "aaaa:1111"
+    }
+  }
+}

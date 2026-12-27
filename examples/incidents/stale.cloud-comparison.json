@@ -1,0 +1,45 @@
+{
+  "schema_version": "1",
+  "input_sha256": "54922fbb845fd85ffa1296de3100e7f68a8a62ff61e56a0b4f67080c03277c01",
+  "same_decision": null,
+  "runs": [
+    {
+      "provider": "deepseek",
+      "requested_model": "deepseek-flash",
+      "returned_models": [
+        "deepseek-flash"
+      ],
+      "run_id": "c15558c635e646bdadab45f7bb0dc0e6",
+      "status": "completed",
+      "reason": "submit",
+      "verdict": "mechanism_supported",
+      "attempts": 6,
+      "executions": 5,
+      "rejected": 0,
+      "elapsed_ms": 4088,
+      "input_tokens": 4575,
+      "output_tokens": 321,
+      "usage_known": true,
+      "known_estimate_microcny": 11718
+    },
+    {
+      "provider": "qwen",
+      "requested_model": "qwen3.7-plus",
+      "returned_models": [
+        "qwen3.7-plus"
+      ],
+      "run_id": "857f03ae8fab455a9d52d4532aa3e594",
+      "status": "failed",
+      "reason": "correction_limit",
+      "verdict": null,
+      "attempts": 5,
+      "executions": 3,
+      "rejected": 2,
+      "elapsed_ms": 9698,
+      "input_tokens": 3565,
+      "output_tokens": 162,
+      "usage_known": true,
+      "known_estimate_microcny": 8426
+    }
+  ]
+}

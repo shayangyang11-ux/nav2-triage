@@ -1,0 +1,35 @@
+{
+  "schema_version": "driver-profile/v1",
+  "device_id": "amr-02",
+  "domain_id": 16,
+  "distributions": [
+    "jazzy"
+  ],
+  "require_mcap": true,
+  "components": {
+    "chassis": {
+      "required": true,
+      "packages": [
+        "diff_drive_controller"
+      ],
+      "interfaces": [
+        {
+          "topic": "/fleet/amr_02/drive",
+          "direction": "subscriber",
+          "types": [
+            "geometry_msgs/msg/TwistStamped"
+          ],
+          "node": "/fleet/amr_02/controller"
+        },
+        {
+          "topic": "/fleet/amr_02/odom",
+          "direction": "publisher",
+          "types": [
+            "nav_msgs/msg/Odometry"
+          ],
+          "node": "/fleet/amr_02/controller"
+        }
+      ]
+    }
+  }
+}

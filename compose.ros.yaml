@@ -1,0 +1,29 @@
+# Optional ROS graph checks, isolated from the host's ROS domain and hardware.
+x-graph-check: &graph-check
+  network_mode: none
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  user: "1000:1000"
+  environment:
+    HOME: /tmp
+    ROS_LOCALHOST_ONLY: "1"
+    ROS_DOMAIN_ID: "25"
+    PYTHONDONTWRITEBYTECODE: "1"
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,mode=1777
+  volumes:
+    - ./edge/ros2_probe.py:/check/ros2_probe.py:ro
+    - ./scripts/ros2_graph_smoke.py:/check/ros2_graph_smoke.py:ro
+    - ./scripts/ros2_chain_smoke.py:/check/ros2_chain_smoke.py:ro
+    - ./examples/graph/target.json:/check/target.json:ro
+  command: ["python3", "/check/ros2_graph_smoke.py"]
+
+services:
+  humble:
+    <<: *graph-check
+    image: ros:humble-ros-base-jammy
+  jazzy:
+    <<: *graph-check
+    image: ros:jazzy-ros-base-noble

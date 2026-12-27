@@ -1,0 +1,273 @@
+{
+  "$defs": {
+    "Monitor": {
+      "additionalProperties": false,
+      "properties": {
+        "action_type": {
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Action Type",
+          "type": "integer"
+        },
+        "polygon_name": {
+          "maxLength": 128,
+          "title": "Polygon Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_type",
+        "polygon_name"
+      ],
+      "title": "Monitor",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "case": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Case",
+          "type": "string"
+        },
+        "arm": {
+          "anyOf": [
+            {
+              "enum": [
+                "original",
+                "candidate",
+                "normal",
+                "blackout"
+              ],
+              "type": "string"
+            },
+            {
+              "enum": [
+                "delayed",
+                "obstacle"
+              ],
+              "type": "string"
+            }
+          ],
+          "title": "Arm"
+        },
+        "expected": {
+          "enum": [
+            "invalid_source_stop",
+            "forward",
+            "obstacle_stop"
+          ],
+          "title": "Expected",
+          "type": "string"
+        },
+        "recording_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Recording Sha256",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "regression",
+            "infra_error",
+            "not_reproduced"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Reason",
+          "type": "string"
+        },
+        "command": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Velocity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "probes": {
+          "items": {
+            "$ref": "#/$defs/Probe"
+          },
+          "maxItems": 2,
+          "title": "Probes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case",
+        "arm",
+        "expected",
+        "recording_sha256",
+        "status",
+        "reason",
+        "command",
+        "probes"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "Probe": {
+      "additionalProperties": false,
+      "properties": {
+        "tick_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Tick Ns",
+          "type": "string"
+        },
+        "scan_ordinal": {
+          "minimum": 0,
+          "title": "Scan Ordinal",
+          "type": "integer"
+        },
+        "age_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Age Ns",
+          "type": "string"
+        },
+        "request_ordinal": {
+          "minimum": 0,
+          "title": "Request Ordinal",
+          "type": "integer"
+        },
+        "output_ordinal": {
+          "minimum": 0,
+          "title": "Output Ordinal",
+          "type": "integer"
+        },
+        "output": {
+          "$ref": "#/$defs/Velocity"
+        },
+        "monitor_ordinal": {
+          "minimum": 0,
+          "title": "Monitor Ordinal",
+          "type": "integer"
+        },
+        "monitor": {
+          "$ref": "#/$defs/Monitor"
+        }
+      },
+      "required": [
+        "tick_ns",
+        "scan_ordinal",
+        "age_ns",
+        "request_ordinal",
+        "output_ordinal",
+        "output",
+        "monitor_ordinal",
+        "monitor"
+      ],
+      "title": "Probe",
+      "type": "object"
+    },
+    "Velocity": {
+      "additionalProperties": false,
+      "properties": {
+        "linear_x_m_s": {
+          "title": "Linear X M S",
+          "type": "number"
+        },
+        "linear_y_m_s": {
+          "title": "Linear Y M S",
+          "type": "number"
+        },
+        "angular_z_rad_s": {
+          "title": "Angular Z Rad S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "linear_x_m_s",
+        "linear_y_m_s",
+        "angular_z_rad_s"
+      ],
+      "title": "Velocity",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "scan-review/v1",
+      "default": "scan-review/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "recording_only",
+      "default": "recording_only",
+      "title": "Scope",
+      "type": "string"
+    },
+    "origin": {
+      "enum": [
+        "synthetic",
+        "external_simulation"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "plan_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Plan Sha256",
+      "type": "string"
+    },
+    "index_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Index Sha256",
+      "type": "string"
+    },
+    "simulator": {
+      "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+      "title": "Simulator",
+      "type": "string"
+    },
+    "nav2": {
+      "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+      "title": "Nav2",
+      "type": "string"
+    },
+    "environment_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Environment Sha256",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "regression",
+        "infra_error",
+        "not_reproduced"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/Observation"
+      },
+      "maxItems": 32,
+      "minItems": 8,
+      "title": "Observations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "origin",
+    "plan_sha256",
+    "index_sha256",
+    "simulator",
+    "nav2",
+    "environment_sha256",
+    "status",
+    "observations"
+  ],
+  "title": "SimulationReview",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

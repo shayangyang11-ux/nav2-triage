@@ -1,0 +1,19 @@
+{
+  "schema_version": "field-context/v1",
+  "archive_sha256": "222f4aed5cfebc39df95b8b16c0227a8d17c6b9b2176bcb55288eaed7dfb641c",
+  "window": {
+    "start_ns": "1600000000",
+    "end_ns": "2400000001"
+  },
+  "history_ns": "600000000",
+  "software_version": "synthetic-v1",
+  "goal_id": null,
+  "source_timeout_ns": "500000000",
+  "observation_header_on_log_clock": true,
+  "investigation": null,
+  "reference": {
+    "source": "synthetic",
+    "reference_id": "A03",
+    "motion": "stopped"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": "host-inventory/v1",
+  "device_id": "lab-01",
+  "observed_unix_s": 1700000000,
+  "board": "Example ARM board",
+  "architecture": "aarch64",
+  "os": "Ubuntu 18.04",
+  "memory_mib": 3900,
+  "root_device": "mmcblk1p3",
+  "root_medium": "SD",
+  "usb": [
+    {
+      "port": "1-2.1",
+      "usb_id": "aaaa:1111",
+      "ttys": [
+        "ttyACM0"
+      ]
+    },
+    {
+      "port": "1-2.2",
+      "usb_id": "aaaa:1111",
+      "ttys": [
+        "ttyACM1"
+      ]
+    }
+  ],
+  "ros_installations": [
+    "melodic"
+  ],
+  "ros_version": "1",
+  "ros_distro": "melodic",
+  "graph_status": "not_requested",
+  "published": []
+}

@@ -1,0 +1,403 @@
+{
+  "$defs": {
+    "HypothesisReview": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "hypothesis-review/v1",
+          "default": "hypothesis-review/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "const": "timing_model_only",
+          "default": "timing_model_only",
+          "title": "Scope",
+          "type": "string"
+        },
+        "hypothesis": {
+          "const": "repeat_explains_event_timeout",
+          "default": "repeat_explains_event_timeout",
+          "title": "Hypothesis",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "investigation_lead",
+            "experiment_probe"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "experiment_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Experiment Id",
+          "type": "string"
+        },
+        "run_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "plan_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Plan Sha256",
+          "type": "string"
+        },
+        "comparison_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Comparison Sha256",
+          "type": "string"
+        },
+        "patterns_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Patterns Sha256",
+          "type": "string"
+        },
+        "anchor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimingAnchor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offset_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Offset Ns"
+        },
+        "adjusted_age_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adjusted Age Ns"
+        },
+        "timeout_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Timeout Ns",
+          "type": "string"
+        },
+        "assessment": {
+          "enum": [
+            "supported",
+            "partial",
+            "conflict",
+            "insufficient"
+          ],
+          "title": "Assessment",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "no_anchor",
+            "uncertain_observation",
+            "missing_history",
+            "clock_regression",
+            "event_fresh",
+            "header_advanced",
+            "unverified_control",
+            "grid_missed_event",
+            "residual_timeout",
+            "near_threshold",
+            "mixed_window",
+            "repeat_cleared"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "next_check": {
+          "enum": [
+            "collect_monitor_scan",
+            "check_clock",
+            "check_other_sources",
+            "check_transport",
+            "extend_window",
+            "check_sampling",
+            "review_original"
+          ],
+          "title": "Next Check",
+          "type": "string"
+        },
+        "stop": {
+          "const": "await_operator",
+          "default": "await_operator",
+          "title": "Stop",
+          "type": "string"
+        },
+        "root_cause_verified": {
+          "const": false,
+          "default": false,
+          "title": "Root Cause Verified",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "origin",
+        "experiment_id",
+        "run_id",
+        "plan_sha256",
+        "comparison_sha256",
+        "patterns_sha256",
+        "anchor",
+        "offset_ns",
+        "adjusted_age_ns",
+        "timeout_ns",
+        "assessment",
+        "reason",
+        "next_check"
+      ],
+      "title": "HypothesisReview",
+      "type": "object"
+    },
+    "PlannerSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "enum": [
+            "offline",
+            "deepseek",
+            "qwen"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "endpoint": {
+          "title": "Endpoint",
+          "type": "string"
+        },
+        "policy_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Policy Sha256",
+          "type": "string"
+        },
+        "calls": {
+          "const": 3,
+          "default": 3,
+          "title": "Calls",
+          "type": "integer"
+        },
+        "input_limit": {
+          "const": 4096,
+          "default": 4096,
+          "title": "Input Limit",
+          "type": "integer"
+        },
+        "output_limit": {
+          "const": 256,
+          "default": 256,
+          "title": "Output Limit",
+          "type": "integer"
+        },
+        "max_microcny": {
+          "enum": [
+            0,
+            30720
+          ],
+          "title": "Max Microcny",
+          "type": "integer"
+        },
+        "timeout_ms": {
+          "const": 12000,
+          "default": 12000,
+          "title": "Timeout Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "provider",
+        "model",
+        "endpoint",
+        "policy_sha256",
+        "max_microcny"
+      ],
+      "title": "PlannerSpec",
+      "type": "object"
+    },
+    "Timeout": {
+      "enum": [
+        400,
+        500,
+        700,
+        800
+      ],
+      "type": "integer"
+    },
+    "TimingAnchor": {
+      "additionalProperties": false,
+      "description": "Small, evidence-linked projection from the independently replayed investigation.",
+      "properties": {
+        "event_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Event Ns",
+          "type": "string"
+        },
+        "monitor_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Monitor Id",
+          "type": "string"
+        },
+        "scan_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Scan Id",
+          "type": "string"
+        },
+        "previous_scan_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Previous Scan Id"
+        },
+        "observed_age_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Observed Age Ns",
+          "type": "string"
+        },
+        "scan_state": {
+          "enum": [
+            "stale",
+            "fresh",
+            "uncertain"
+          ],
+          "title": "Scan State",
+          "type": "string"
+        },
+        "history": {
+          "enum": [
+            "repeated_stamp",
+            "advancing_stamp",
+            "history_unclear",
+            "not_checked"
+          ],
+          "title": "History",
+          "type": "string"
+        },
+        "alignment_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Alignment Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_ns",
+        "monitor_id",
+        "scan_id",
+        "previous_scan_id",
+        "observed_age_ns",
+        "scan_state",
+        "history",
+        "alignment_ns"
+      ],
+      "title": "TimingAnchor",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "navigation-pair/v1",
+      "default": "navigation-pair/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "advisor": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PlannerSpec"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "case_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "basis": {
+      "$ref": "#/$defs/HypothesisReview"
+    },
+    "profile": {
+      "const": "corridor_diff_drive",
+      "default": "corridor_diff_drive",
+      "title": "Profile",
+      "type": "string"
+    },
+    "template": {
+      "enum": [
+        "increase_timeout",
+        "decrease_timeout"
+      ],
+      "title": "Template",
+      "type": "string"
+    },
+    "thresholds_ms": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/Timeout"
+        },
+        {
+          "$ref": "#/$defs/Timeout"
+        }
+      ],
+      "title": "Thresholds Ms",
+      "type": "array"
+    },
+    "runner_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Runner Sha256",
+      "type": "string"
+    },
+    "max_attempts_per_round": {
+      "const": 2,
+      "default": 2,
+      "title": "Max Attempts Per Round",
+      "type": "integer"
+    },
+    "wall_seconds_per_attempt": {
+      "const": 160,
+      "default": 160,
+      "title": "Wall Seconds Per Attempt",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "case_id",
+    "basis",
+    "template",
+    "thresholds_ms",
+    "runner_sha256"
+  ],
+  "title": "PairPlan",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,268 @@
+{
+  "schema_version": "1",
+  "status": "completed",
+  "incident_id": "D01-uncertain",
+  "run_id": "44444444444444444444444444444444",
+  "input_sha256": "1c121a3fee032b2db5c671e40099311ff0311a583aa5103866e5a8ab4618c255",
+  "recording_sha256": "87c059782e65d1101089ce3e47f06965b7bf8dae70722eef62bbc32dc28ceb81",
+  "window": {
+    "start_ns": "1600000000",
+    "end_ns": "2500000000"
+  },
+  "rules": {
+    "version": "d01/1.2",
+    "source": "synthetic_baseline",
+    "zero_linear_m_s": 0.01,
+    "zero_angular_rad_s": 0.02,
+    "min_stop_ns": "200000000",
+    "max_gap_ns": "150000000",
+    "alignment_ns": "50000000",
+    "max_response_ns": "250000000",
+    "max_goal_age_ns": "1000000000"
+  },
+  "deployment": {
+    "config_id": "synthetic-v1",
+    "goal_id": null,
+    "source_timeout_ns": "500000000",
+    "stop_polygons": [
+      "FrontStop"
+    ]
+  },
+  "bindings": [
+    {
+      "role": "upstream",
+      "topic": "/demo/cmd_vel_nav",
+      "status": "resolved",
+      "candidates": [
+        3
+      ],
+      "channel_id": 3,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "smoothed",
+      "topic": "/demo/cmd_vel_smoothed",
+      "status": "resolved",
+      "candidates": [
+        4
+      ],
+      "channel_id": 4,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "output",
+      "topic": "/demo/cmd_vel",
+      "status": "resolved",
+      "candidates": [
+        5
+      ],
+      "channel_id": 5,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "odometry",
+      "topic": "/demo/odom",
+      "status": "resolved",
+      "candidates": [
+        6
+      ],
+      "channel_id": 6,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "observation",
+      "topic": "/demo/scan",
+      "status": "resolved",
+      "candidates": [
+        1
+      ],
+      "channel_id": 1,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": true
+      },
+      "history_count": 6,
+      "event_count": 8
+    },
+    {
+      "role": "navigation",
+      "topic": "/demo/navigate_to_pose/_action/status",
+      "status": "resolved",
+      "candidates": [
+        2
+      ],
+      "channel_id": 2,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 1
+    },
+    {
+      "role": "monitor",
+      "topic": "/demo/collision_monitor_state",
+      "status": "resolved",
+      "candidates": [
+        7
+      ],
+      "channel_id": 7,
+      "clock": {
+        "domain": "system",
+        "source": "other_host",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 1
+    }
+  ],
+  "clock_blockers": [
+    "mixed_domains",
+    "multiple_sources"
+  ],
+  "warnings": [
+    "empty_history:monitor",
+    "empty_history:navigation"
+  ],
+  "velocity_chain": [
+    {
+      "role": "upstream",
+      "state": "blocked",
+      "onset_ns": null,
+      "sustained_ns": null,
+      "max_gap_ns": null,
+      "evidence_ids": [
+        "86423c5526b46b3762469c16df77c3c44338d1a5f8776ca1ccdf014642f169ac",
+        "5a0340928a8884e0b2dad5c0d9187bcebbfe49ae91bd2a80c1a7d822268341ab",
+        "78d7b6c7bab6450b8f1960863215054e3f553464fd892ac52d5b1d691a9d36c3",
+        "f5d9026901ba44dd11d612a95b6ddde9644e7fcee881afc672e5982688095408",
+        "b88c726465a5d4832b30802ccc725cf218cb2b43e3616a1e2a3b9ec3b89ee7a4",
+        "859160e95512db3114f4c26792add224bed9070620759bb7e909599da820ae7e",
+        "c86a4f12df7469d4d9b15cd728a53de172f32c8d3c2d9eac6b8275c55b30579b",
+        "11dde571d152a9c8d195f6c295cc89bf4822200c68628344644f13c2ce371275",
+        "cc00d9d694b8da006b38603895deb26ea4d8c0c6ab174775949f4c3c581a4e3f"
+      ]
+    },
+    {
+      "role": "smoothed",
+      "state": "blocked",
+      "onset_ns": null,
+      "sustained_ns": null,
+      "max_gap_ns": null,
+      "evidence_ids": [
+        "fc4d94c06a6d4e3284a63b689121b3e82f9ad1196752cc0d4bd58d7a629cfd6e",
+        "91aa86a529d2d96748807dc5cb23d41948a824c5626caf5702c7e0defe4f70bb",
+        "ff67657dd1ab0b24575c4da1e7b4c3874bd7632c20b72291c664ff9882422350",
+        "1f97c0d2418030c59d4e6630b175e12513cd5bf2a84309858ae79f4d4dac2fa3",
+        "10bb864b5aa3953f44cc3b33c0dfb084bbc17c1fff25b509debd59bfa2b0c8e8",
+        "4eead0f061e626100c4f7551eef5bdd9a9079e69291128ab14529a1e06e98a69",
+        "c31aa919ce63ba51278c36b6d99dcf678fd1711418d9f40c157dc7482a8693d0",
+        "e6441f832b8e673435caea87fc977f93e8d5bf0aa4e820ca72d1d5bdfac34269",
+        "8b2c91c79c67c301cf2fe264c19307b802a873ad21f3d718d77e7f53b7a15ce8"
+      ]
+    },
+    {
+      "role": "output",
+      "state": "blocked",
+      "onset_ns": null,
+      "sustained_ns": null,
+      "max_gap_ns": null,
+      "evidence_ids": [
+        "073204b5707ab68a3c562e8b2940651eeeeed7d53e0ec00a1b3cbee5f9e1d947",
+        "3c0a44f05e329fa946a85a87f70c69c85f3acfcf60c21980e51fcd8c2be15825",
+        "bfa8310009ac782b82cb52eef01a3923aa972ccd66c92cb80fc07446659232c5",
+        "8d6df17332b035ab1caa3038f392c3591ea7ac537ce4316867f198fc97837ef7",
+        "6e567f37e4e263a78fc7395de92ef077fdb81723456641fa899f562ef5eeb029",
+        "c223edc920e07984e65390c7e51d14d870e3d9383623517716fbb44292e9b2e1",
+        "495630dcc9b112f59096597771b94e8ca188bc9cde3b60c6d230a35a767d7e36",
+        "5d33c56bd94fc5086929408cf4195a57f7f352fc4e98efedbea985cc2718fe3d",
+        "4ef5f22f5b9c9b7bcb3110af8d7f9e18edc65029174e11aa262475c394508588"
+      ]
+    },
+    {
+      "role": "odometry",
+      "state": "blocked",
+      "onset_ns": null,
+      "sustained_ns": null,
+      "max_gap_ns": null,
+      "evidence_ids": [
+        "192c18318fbfd4f674b1a9bd4383fdbc9b0297dbdbdd83f4cd8ec0375be86d1a",
+        "8e056e4d0553c9609e10c21ba4c1a6aeb7dd5f4348ae59c1582374832a47bdd4",
+        "972420c9ea7b293a286350603a8792af4daa069df5bf4df4ae4225059f681a4c",
+        "c2146e9b5b1860644c926b092258c0ad53104b58c13172c37622037afa88fc25",
+        "8623d21b335d049d8092f9cf46f2ddd5999ac8b1d92b3ced99587b1098220a86",
+        "b42b59ed28effb7e48d7258d543252e5e97a80628eb4fdb95c74b98949760065",
+        "359cc5938094585c06a4db5a75e01190841161bb90f939bd8603196107ac67a3",
+        "584344ee18664737cade799d07ca951e67636287e5cb9962965ef7e6c5d9d88d",
+        "7c3e350d3a65e5e8ef85b2ac9d5a968819363a2fe0801a3d6076906aac119c09"
+      ]
+    }
+  ],
+  "navigation": {
+    "state": "blocked",
+    "goal_id": null,
+    "evidence_ids": [
+      "233197dbbcb948b927e27861042ccc9537fe4c2a6133c643a3f29c1d0149cbe4"
+    ]
+  },
+  "observation": {
+    "state": "blocked",
+    "monitor": null,
+    "scan_age_ns": null,
+    "nearest_m": null,
+    "issue": null,
+    "evidence_ids": [
+      "bdefa882a2cefadd9de037335ff41d106ca643bbdfab273e6cfe71ef1ff2ed3a",
+      "92f0cd40a06e1d1a5c35d9ac16025ec1d14e9bedcee2fc0736c6345ced6d50ee",
+      "b9b539630a1370d9783c2c502edbf075bb4e180cfe9eaffa5d54473d91616927",
+      "8340aec779ffc68260be26231fe82aadac9c13a3fb03ec151b089367f73a8303",
+      "d1b01090afdf19f7dcc9c255c5293e26c92f3fdd4284978a0f4df98abd741667",
+      "6d9982c930c8807ecb776cf02df5a4851ae1e3dc6e619db6f205302f9fe11b0a",
+      "62fcbe8799eef4ec0241aedcdcde9c9fb05c3517a43b70facaf8f00a727aa746",
+      "e8864e339cec771096cc856c950eb9918ad0053b00fadff250313eb3acec63c5",
+      "301625dd8c3f770ccf96dc17c9367a9ebcc4fdde4764c99537007713dc76be29"
+    ]
+  },
+  "decision": {
+    "verdict": "inconclusive",
+    "reason": "time_not_comparable",
+    "boundary": null,
+    "limitations": [],
+    "next_steps": [
+      "verify_recording_clocks_and_sequence"
+    ]
+  }
+}

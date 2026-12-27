@@ -1,0 +1,47 @@
+{
+  "schema_version": "1",
+  "incident_id": "motion-vendor",
+  "recording": "vendor.mcap",
+  "window": {
+    "start_ns": "1600000000",
+    "end_ns": "2500000000"
+  },
+  "history_ns": "600000000",
+  "clock_domain": "simulation",
+  "role_clocks": {
+    "observation": {
+      "domain": "simulation",
+      "source": "recorder",
+      "header_on_log_clock": true
+    }
+  },
+  "deployment": {
+    "config_id": "synthetic-v1",
+    "source_timeout_ns": "500000000",
+    "stop_polygons": [
+      "FrontStop"
+    ],
+    "motion": {
+      "kinematics": "ackermann",
+      "odometry_source": "measured",
+      "adapters": [
+        {
+          "message_type": "demo_robot_msgs/msg/ChassisRequest",
+          "speed": "speed_mm_s",
+          "steering_angle": "angle_deg",
+          "linear_unit": "mm/s",
+          "angular_unit": "deg"
+        }
+      ]
+    }
+  },
+  "topics": {
+    "upstream": "/demo/cmd_vel_nav",
+    "smoothed": "/demo/cmd_vel_smoothed",
+    "output": "/demo/cmd_vel",
+    "odometry": "/demo/odom",
+    "navigation": "/demo/navigate_to_pose/_action/status",
+    "observation": "/demo/scan",
+    "monitor": "/demo/collision_monitor_state"
+  }
+}

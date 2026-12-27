@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "experiment-request/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "template": {
+      "const": "scan_freshness/v1",
+      "title": "Template",
+      "type": "string"
+    },
+    "case_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "run_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "tick_ms": {
+      "default": 10,
+      "enum": [
+        10,
+        20,
+        50
+      ],
+      "title": "Tick Ms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version",
+    "template",
+    "case_id",
+    "version",
+    "run_id"
+  ],
+  "title": "ExperimentRequest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,228 @@
+{
+  "$defs": {
+    "Approval": {
+      "additionalProperties": false,
+      "properties": {
+        "review_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Review Id",
+          "type": "string"
+        },
+        "decision_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Decision Sha256",
+          "type": "string"
+        },
+        "commit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "monitor_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Monitor Id",
+          "type": "string"
+        },
+        "scan_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Scan Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "review_id",
+        "decision_sha256",
+        "commit",
+        "monitor_id",
+        "scan_id"
+      ],
+      "title": "Approval",
+      "type": "object"
+    },
+    "BenchReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "jazzy-bench/v1",
+          "default": "jazzy-bench/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "const": "scan_injection_rigid_body",
+          "default": "scan_injection_rigid_body",
+          "title": "Scope",
+          "type": "string"
+        },
+        "review_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Review Sha256",
+          "type": "string"
+        },
+        "motion_sha256": {
+          "items": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Motion Sha256",
+          "type": "array"
+        },
+        "displacement_mm": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Displacement Mm",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "regression",
+            "infra_error",
+            "not_reproduced"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "review_sha256",
+        "motion_sha256",
+        "displacement_mm",
+        "status"
+      ],
+      "title": "BenchReceipt",
+      "type": "object"
+    },
+    "Commit": {
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+      "type": "string"
+    },
+    "PatchTrial": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "patch-trial/v1",
+          "default": "patch-trial/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "profile": {
+          "const": "laser_scan_first_frame_v1",
+          "default": "laser_scan_first_frame_v1",
+          "title": "Profile",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "fixture_only",
+            "approved_patch"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Approval"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "before_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Before Sha256",
+          "type": "string"
+        },
+        "after_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "After Sha256",
+          "type": "string"
+        },
+        "timeout_ns": {
+          "maximum": 4000000000,
+          "minimum": 100000000,
+          "title": "Timeout Ns",
+          "type": "integer"
+        },
+        "age_ns": {
+          "exclusiveMinimum": 0,
+          "maximum": 6000000000,
+          "title": "Age Ns",
+          "type": "integer"
+        },
+        "arrivals_ns": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 4,
+          "minItems": 3,
+          "title": "Arrivals Ns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mode",
+        "approval",
+        "before_sha256",
+        "after_sha256",
+        "timeout_ns",
+        "age_ns",
+        "arrivals_ns"
+      ],
+      "title": "PatchTrial",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "patch-regression/v1",
+      "default": "patch-regression/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "isolated_scan_bridge_only",
+      "default": "isolated_scan_bridge_only",
+      "title": "Scope",
+      "type": "string"
+    },
+    "trial": {
+      "$ref": "#/$defs/PatchTrial"
+    },
+    "plan_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Plan Sha256",
+      "type": "string"
+    },
+    "paired_stimuli": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        }
+      ],
+      "title": "Paired Stimuli",
+      "type": "array"
+    },
+    "receipt": {
+      "$ref": "#/$defs/BenchReceipt"
+    }
+  },
+  "required": [
+    "trial",
+    "plan_sha256",
+    "paired_stimuli",
+    "receipt"
+  ],
+  "title": "PatchRegression",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

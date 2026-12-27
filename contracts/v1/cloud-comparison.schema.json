@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "Summary": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "requested_model": {
+          "title": "Requested Model",
+          "type": "string"
+        },
+        "returned_models": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Returned Models",
+          "type": "array"
+        },
+        "run_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "verdict": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Verdict"
+        },
+        "attempts": {
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "executions": {
+          "title": "Executions",
+          "type": "integer"
+        },
+        "rejected": {
+          "title": "Rejected",
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "input_tokens": {
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "usage_known": {
+          "title": "Usage Known",
+          "type": "boolean"
+        },
+        "known_estimate_microcny": {
+          "title": "Known Estimate Microcny",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "provider",
+        "requested_model",
+        "returned_models",
+        "run_id",
+        "status",
+        "reason",
+        "verdict",
+        "attempts",
+        "executions",
+        "rejected",
+        "elapsed_ms",
+        "input_tokens",
+        "output_tokens",
+        "usage_known",
+        "known_estimate_microcny"
+      ],
+      "title": "Summary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "input_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "same_decision": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Same Decision"
+    },
+    "runs": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/Summary"
+        },
+        {
+          "$ref": "#/$defs/Summary"
+        }
+      ],
+      "title": "Runs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "input_sha256",
+    "same_decision",
+    "runs"
+  ],
+  "title": "Comparison",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

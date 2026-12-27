@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "AuditRow": {
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "title": "Tool",
+          "type": "string"
+        },
+        "alternative": {
+          "title": "Alternative",
+          "type": "boolean"
+        },
+        "duration_us": {
+          "title": "Duration Us",
+          "type": "integer"
+        },
+        "query_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Query Sha256",
+          "type": "string"
+        },
+        "result_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Result Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "alternative",
+        "duration_us",
+        "query_sha256",
+        "result_sha256"
+      ],
+      "title": "AuditRow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "tool-audit/v1",
+      "default": "tool-audit/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "input_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "workers": {
+      "enum": [
+        1,
+        2
+      ],
+      "title": "Workers",
+      "type": "integer"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "elapsed_us": {
+      "title": "Elapsed Us",
+      "type": "integer"
+    },
+    "pair_us": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Pair Us"
+    },
+    "executions": {
+      "title": "Executions",
+      "type": "integer"
+    },
+    "rows": {
+      "items": {
+        "$ref": "#/$defs/AuditRow"
+      },
+      "title": "Rows",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "input_sha256",
+    "workers",
+    "status",
+    "reason",
+    "elapsed_us",
+    "pair_us",
+    "executions",
+    "rows"
+  ],
+  "title": "ToolAudit",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

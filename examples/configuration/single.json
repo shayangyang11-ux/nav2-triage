@@ -1,0 +1,64 @@
+{
+  "schema_version": "1",
+  "incident_id": "D01-stale",
+  "recording": "stale.mcap",
+  "window": {
+    "start_ns": "1600000000",
+    "end_ns": "2500000000"
+  },
+  "history_ns": "600000000",
+  "clock_domain": "simulation",
+  "role_clocks": {
+    "observation": {
+      "domain": "simulation",
+      "source": "recorder",
+      "header_on_log_clock": true
+    }
+  },
+  "deployment": {
+    "config_id": "synthetic-jazzy-v1",
+    "parameter_binding": {
+      "schema_version": "nav2-jazzy/v1",
+      "node": "/demo/collision_monitor"
+    },
+    "device": {
+      "schema_version": "device/v1",
+      "device_id": "amr-01",
+      "kind": "mobile_robot",
+      "capabilities": [
+        "motion_control",
+        "odometry",
+        "navigation",
+        "obstacle_detection",
+        "lidar"
+      ],
+      "adapters": [
+        "ros2_mcap"
+      ],
+      "plugins": [
+        "nav2_d01"
+      ]
+    },
+    "motion": {
+      "version": "motion/v1",
+      "kinematics": "differential",
+      "odometry_source": "measured"
+    },
+    "investigation": {
+      "schema_version": "invalid_source/v1",
+      "logger": "collision_monitor",
+      "source_frame": "laser",
+      "target_frame": "base_link"
+    }
+  },
+  "topics": {
+    "upstream": "/demo/cmd_vel_nav",
+    "smoothed": "/demo/cmd_vel_smoothed",
+    "output": "/demo/cmd_vel",
+    "odometry": "/demo/odom",
+    "navigation": "/demo/navigate_to_pose/_action/status",
+    "observation": "/demo/scan",
+    "monitor": "/demo/collision_monitor_state"
+  },
+  "parameters": "monitor.yaml"
+}

@@ -1,0 +1,132 @@
+{
+  "$defs": {
+    "CommandAdapter": {
+      "additionalProperties": false,
+      "properties": {
+        "message_type": {
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_]*/msg/[A-Z][A-Za-z0-9]*$",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "speed": {
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+          "title": "Speed",
+          "type": "string"
+        },
+        "lateral": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lateral"
+        },
+        "yaw_rate": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Yaw Rate"
+        },
+        "steering_angle": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Steering Angle"
+        },
+        "linear_unit": {
+          "default": "m/s",
+          "enum": [
+            "m/s",
+            "mm/s",
+            "km/h"
+          ],
+          "title": "Linear Unit",
+          "type": "string"
+        },
+        "angular_unit": {
+          "default": "rad",
+          "enum": [
+            "rad",
+            "deg"
+          ],
+          "title": "Angular Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message_type",
+        "speed"
+      ],
+      "title": "CommandAdapter",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "motion/v1",
+      "default": "motion/v1",
+      "title": "Version",
+      "type": "string"
+    },
+    "kinematics": {
+      "enum": [
+        "differential",
+        "skid_steer",
+        "omnidirectional",
+        "ackermann"
+      ],
+      "title": "Kinematics",
+      "type": "string"
+    },
+    "odometry_source": {
+      "default": "unknown",
+      "enum": [
+        "measured",
+        "open_loop",
+        "unknown"
+      ],
+      "title": "Odometry Source",
+      "type": "string"
+    },
+    "adapters": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CommandAdapter"
+      },
+      "maxItems": 8,
+      "title": "Adapters",
+      "type": "array"
+    }
+  },
+  "required": [
+    "kinematics"
+  ],
+  "title": "MotionProfile",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

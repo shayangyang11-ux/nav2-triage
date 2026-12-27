@@ -1,0 +1,166 @@
+{
+  "$defs": {
+    "Limits": {
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "default": 8,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "tools": {
+          "default": 6,
+          "maximum": 6,
+          "minimum": 0,
+          "title": "Tools",
+          "type": "integer"
+        },
+        "wall_ms": {
+          "default": 120000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Wall Ms",
+          "type": "integer"
+        },
+        "model_ms": {
+          "default": 30000,
+          "maximum": 30000,
+          "minimum": 1,
+          "title": "Model Ms",
+          "type": "integer"
+        },
+        "tokens": {
+          "default": 60000,
+          "maximum": 60000,
+          "minimum": 1,
+          "title": "Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 4096,
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "context_bytes": {
+          "default": 16384,
+          "maximum": 16384,
+          "minimum": 1,
+          "title": "Context Bytes",
+          "type": "integer"
+        },
+        "cost_microusd": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cost Microusd",
+          "type": "integer"
+        },
+        "cost_microcny": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cost Microcny",
+          "type": "integer"
+        }
+      },
+      "title": "Limits",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "job/v1",
+      "default": "job/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "job_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Job Id",
+      "type": "string"
+    },
+    "case_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "revision_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "operation": {
+      "enum": [
+        "start",
+        "resume"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "preflight",
+        "running",
+        "interrupted",
+        "completed",
+        "failed",
+        "cancelled"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{32}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Run Id"
+    },
+    "limits": {
+      "$ref": "#/$defs/Limits"
+    },
+    "created_utc": {
+      "title": "Created Utc",
+      "type": "string"
+    },
+    "updated_utc": {
+      "title": "Updated Utc",
+      "type": "string"
+    },
+    "error_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Error Code"
+    }
+  },
+  "required": [
+    "job_id",
+    "case_id",
+    "revision_id",
+    "operation",
+    "status",
+    "run_id",
+    "limits",
+    "created_utc",
+    "updated_utc",
+    "error_code"
+  ],
+  "title": "Job",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

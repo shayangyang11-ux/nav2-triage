@@ -1,0 +1,14 @@
+{
+  "schema_version": "1",
+  "incident_id": "DEMO-STOP-01",
+  "recording": "stop.mcap",
+  "clock_domain": "simulation",
+  "window": {
+    "start_ns": "1200000000",
+    "end_ns": "1500000000"
+  },
+  "topics": {
+    "upstream": "/demo/cmd_vel_nav",
+    "output": "/demo/cmd_vel"
+  }
+}

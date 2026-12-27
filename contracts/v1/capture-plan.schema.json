@@ -1,0 +1,200 @@
+{
+  "$defs": {
+    "Role": {
+      "enum": [
+        "rosout",
+        "tf",
+        "tf_static",
+        "upstream",
+        "smoothed",
+        "arbiter",
+        "output",
+        "odometry",
+        "observation",
+        "navigation",
+        "monitor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "Stream": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "const": "source",
+              "type": "string"
+            }
+          ],
+          "title": "Role"
+        },
+        "topic": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "pattern": "^/[^\\s/]+(/[^\\s/]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Topic"
+        },
+        "origin": {
+          "enum": [
+            "manifest",
+            "parameters",
+            "suggested",
+            "unmapped"
+          ],
+          "title": "Origin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "topic",
+        "origin"
+      ],
+      "title": "Stream",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "capture-plan/v1",
+      "default": "capture-plan/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "incident_id": {
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "run_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "input_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "recording_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Recording Sha256",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "purpose": {
+      "enum": [
+        "clock_alignment",
+        "motion_coverage",
+        "goal_status",
+        "monitor_context",
+        "deployment_snapshot",
+        "source_attribution",
+        "scan_delivery",
+        "scan_timing",
+        "tf_query",
+        "tf_connectivity",
+        "tf_timing",
+        "tf_buffer",
+        "tf_context",
+        "tf_clock",
+        "tf_integrity"
+      ],
+      "title": "Purpose",
+      "type": "string"
+    },
+    "instruction": {
+      "title": "Instruction",
+      "type": "string"
+    },
+    "window": {
+      "$ref": "#/$defs/Window"
+    },
+    "anchor_ns": {
+      "anyOf": [
+        {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Anchor Ns"
+    },
+    "include_startup": {
+      "title": "Include Startup",
+      "type": "boolean"
+    },
+    "streams": {
+      "items": {
+        "$ref": "#/$defs/Stream"
+      },
+      "maxItems": 48,
+      "minItems": 1,
+      "title": "Streams",
+      "type": "array"
+    },
+    "evidence_ids": {
+      "items": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "maxItems": 96,
+      "title": "Evidence Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "incident_id",
+    "run_id",
+    "input_sha256",
+    "recording_sha256",
+    "reason",
+    "purpose",
+    "instruction",
+    "window",
+    "anchor_ns",
+    "include_startup",
+    "streams",
+    "evidence_ids"
+  ],
+  "title": "CapturePlan",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

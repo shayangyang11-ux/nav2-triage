@@ -1,0 +1,56 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "jazzy-bench/v1",
+      "default": "jazzy-bench/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "scan_injection_rigid_body",
+      "default": "scan_injection_rigid_body",
+      "title": "Scope",
+      "type": "string"
+    },
+    "review_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Review Sha256",
+      "type": "string"
+    },
+    "motion_sha256": {
+      "items": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "title": "Motion Sha256",
+      "type": "array"
+    },
+    "displacement_mm": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Displacement Mm",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "regression",
+        "infra_error",
+        "not_reproduced"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "review_sha256",
+    "motion_sha256",
+    "displacement_mm",
+    "status"
+  ],
+  "title": "BenchReceipt",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,628 @@
+{
+  "$defs": {
+    "ClockSpec": {
+      "additionalProperties": false,
+      "description": "Equal source IDs explicitly identify the same log-time axis.",
+      "properties": {
+        "domain": {
+          "enum": [
+            "system",
+            "simulation",
+            "unknown"
+          ],
+          "title": "Domain",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+          "title": "Source",
+          "type": "string"
+        },
+        "publish_on_log_clock": {
+          "default": false,
+          "title": "Publish On Log Clock",
+          "type": "boolean"
+        },
+        "header_on_log_clock": {
+          "default": false,
+          "title": "Header On Log Clock",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "domain",
+        "source"
+      ],
+      "title": "ClockSpec",
+      "type": "object"
+    },
+    "CommandAdapter": {
+      "additionalProperties": false,
+      "properties": {
+        "message_type": {
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_]*/msg/[A-Z][A-Za-z0-9]*$",
+          "title": "Message Type",
+          "type": "string"
+        },
+        "speed": {
+          "maxLength": 128,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+          "title": "Speed",
+          "type": "string"
+        },
+        "lateral": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lateral"
+        },
+        "yaw_rate": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Yaw Rate"
+        },
+        "steering_angle": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){0,5}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Steering Angle"
+        },
+        "linear_unit": {
+          "default": "m/s",
+          "enum": [
+            "m/s",
+            "mm/s",
+            "km/h"
+          ],
+          "title": "Linear Unit",
+          "type": "string"
+        },
+        "angular_unit": {
+          "default": "rad",
+          "enum": [
+            "rad",
+            "deg"
+          ],
+          "title": "Angular Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message_type",
+        "speed"
+      ],
+      "title": "CommandAdapter",
+      "type": "object"
+    },
+    "Deployment": {
+      "additionalProperties": false,
+      "description": "Operator-confirmed motion and observation settings.",
+      "properties": {
+        "motion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MotionProfile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "device": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeviceProfile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "investigation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InvestigationSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "transform_query": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TransformQuery"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "control_chain": {
+          "default": [
+            "upstream",
+            "smoothed",
+            "output",
+            "odometry"
+          ],
+          "enum": [
+            [
+              "upstream",
+              "output",
+              "odometry"
+            ],
+            [
+              "upstream",
+              "smoothed",
+              "output",
+              "odometry"
+            ],
+            [
+              "upstream",
+              "arbiter",
+              "output",
+              "odometry"
+            ],
+            [
+              "upstream",
+              "smoothed",
+              "arbiter",
+              "output",
+              "odometry"
+            ],
+            [
+              "upstream",
+              "arbiter",
+              "smoothed",
+              "output",
+              "odometry"
+            ]
+          ],
+          "items": {
+            "$ref": "#/$defs/Role"
+          },
+          "maxItems": 5,
+          "minItems": 3,
+          "title": "Control Chain",
+          "type": "array"
+        },
+        "software_version": {
+          "anyOf": [
+            {
+              "maxLength": 96,
+              "minLength": 1,
+              "pattern": "^[a-zA-Z0-9_.+/-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Software Version"
+        },
+        "config_id": {
+          "pattern": "^[A-Za-z0-9_.-]{1,96}$",
+          "title": "Config Id",
+          "type": "string"
+        },
+        "parameter_binding": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParameterBinding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "goal_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goal Id"
+        },
+        "source_timeout_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Timeout Ns"
+        },
+        "stop_polygons": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Stop Polygons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "config_id"
+      ],
+      "title": "Deployment",
+      "type": "object"
+    },
+    "DeviceProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "device/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "device_id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "capabilities": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Capabilities",
+          "type": "array"
+        },
+        "adapters": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Adapters",
+          "type": "array"
+        },
+        "plugins": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Plugins",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "device_id",
+        "kind",
+        "capabilities",
+        "adapters",
+        "plugins"
+      ],
+      "title": "DeviceProfile",
+      "type": "object"
+    },
+    "InvestigationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "invalid_source/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "logger": {
+          "pattern": "^[a-zA-Z0-9_.-]{1,128}$",
+          "title": "Logger",
+          "type": "string"
+        },
+        "source_frame": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Source Frame",
+          "type": "string"
+        },
+        "target_frame": {
+          "pattern": "^[a-zA-Z0-9_][a-zA-Z0-9_./-]{0,127}$",
+          "title": "Target Frame",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "logger",
+        "source_frame",
+        "target_frame"
+      ],
+      "title": "InvestigationSpec",
+      "type": "object"
+    },
+    "MotionProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "motion/v1",
+          "default": "motion/v1",
+          "title": "Version",
+          "type": "string"
+        },
+        "kinematics": {
+          "enum": [
+            "differential",
+            "skid_steer",
+            "omnidirectional",
+            "ackermann"
+          ],
+          "title": "Kinematics",
+          "type": "string"
+        },
+        "odometry_source": {
+          "default": "unknown",
+          "enum": [
+            "measured",
+            "open_loop",
+            "unknown"
+          ],
+          "title": "Odometry Source",
+          "type": "string"
+        },
+        "adapters": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CommandAdapter"
+          },
+          "maxItems": 8,
+          "title": "Adapters",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kinematics"
+      ],
+      "title": "MotionProfile",
+      "type": "object"
+    },
+    "ParameterBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "nav2-jazzy/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "node": {
+          "maxLength": 256,
+          "pattern": "^(/[A-Za-z_][A-Za-z0-9_]*)+$",
+          "title": "Node",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "node"
+      ],
+      "title": "ParameterBinding",
+      "type": "object"
+    },
+    "Role": {
+      "enum": [
+        "rosout",
+        "tf",
+        "tf_static",
+        "upstream",
+        "smoothed",
+        "arbiter",
+        "output",
+        "odometry",
+        "observation",
+        "navigation",
+        "monitor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "TransformQuery": {
+      "additionalProperties": false,
+      "properties": {
+        "include_static_history": {
+          "default": false,
+          "title": "Include Static History",
+          "type": "boolean"
+        },
+        "schema_version": {
+          "const": "nav2-tf/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "target_time_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Time Ns"
+        },
+        "max_interpolation_gap_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Interpolation Gap Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema_version",
+        "max_interpolation_gap_ns"
+      ],
+      "title": "TransformQuery",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "incident_id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$",
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "recording": {
+      "maxLength": 1024,
+      "minLength": 1,
+      "title": "Recording",
+      "type": "string"
+    },
+    "recording_adapter": {
+      "default": "ros2_mcap",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Recording Adapter",
+      "type": "string"
+    },
+    "window": {
+      "$ref": "#/$defs/Window"
+    },
+    "clock_domain": {
+      "enum": [
+        "system",
+        "simulation",
+        "unknown"
+      ],
+      "title": "Clock Domain",
+      "type": "string"
+    },
+    "topics": {
+      "additionalProperties": {
+        "maxLength": 512,
+        "pattern": "^/[^\\s/]+(/[^\\s/]+)*$",
+        "type": "string"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Role"
+      },
+      "title": "Topics",
+      "type": "object"
+    },
+    "parameters": {
+      "anyOf": [
+        {
+          "maxLength": 1024,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parameters"
+    },
+    "deployment": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Deployment"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "history_ns": {
+      "default": "0",
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "title": "History Ns",
+      "type": "string"
+    },
+    "role_clocks": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ClockSpec"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Role"
+      },
+      "title": "Role Clocks",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "incident_id",
+    "recording",
+    "window",
+    "clock_domain"
+  ],
+  "title": "Manifest",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

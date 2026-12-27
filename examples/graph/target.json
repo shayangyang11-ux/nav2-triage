@@ -1,0 +1,50 @@
+{
+  "schema_version": "capture-target/v1",
+  "device": {
+    "schema_version": "device/v1",
+    "device_id": "graph-demo",
+    "kind": "mobile_robot",
+    "capabilities": [
+      "motion_control",
+      "odometry",
+      "navigation"
+    ],
+    "adapters": [
+      "ros2_mcap"
+    ],
+    "plugins": [
+      "nav2_d01"
+    ]
+  },
+  "motion": {
+    "version": "motion/v1",
+    "kinematics": "omnidirectional",
+    "odometry_source": "measured"
+  },
+  "control_chain": [
+    "upstream",
+    "smoothed",
+    "arbiter",
+    "output",
+    "odometry"
+  ],
+  "control_nodes": {
+    "domain_id": 25,
+    "publishers": {
+      "upstream": "/lab/controller",
+      "smoothed": "/lab/smoother",
+      "arbiter": "/lab/mux",
+      "output": "/lab/monitor",
+      "odometry": "/lab/estimator"
+    },
+    "command_receiver": "/lab/base"
+  },
+  "topics": {
+    "upstream": "/lab/nav",
+    "smoothed": "/lab/smooth",
+    "arbiter": "/lab/selected",
+    "output": "/lab/drive",
+    "odometry": "/lab/odom",
+    "navigation": "/lab/navigate_to_pose/_action/status"
+  }
+}

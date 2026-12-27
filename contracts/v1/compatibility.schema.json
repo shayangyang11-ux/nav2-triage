@@ -1,0 +1,225 @@
+{
+  "$defs": {
+    "DevicePlan": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "device-plan/v1",
+          "default": "device-plan/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "device_id": {
+          "title": "Device Id",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "declaration",
+            "recording"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "limited",
+            "unsupported"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "enabled_tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Enabled Tools",
+          "type": "array"
+        },
+        "excluded_tools": {
+          "items": {
+            "$ref": "#/$defs/ExcludedTool"
+          },
+          "title": "Excluded Tools",
+          "type": "array"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "device_id",
+        "kind",
+        "basis",
+        "status",
+        "enabled_tools",
+        "excluded_tools",
+        "issues"
+      ],
+      "title": "DevicePlan",
+      "type": "object"
+    },
+    "ExcludedTool": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "reasons"
+      ],
+      "title": "ExcludedTool",
+      "type": "object"
+    },
+    "Role": {
+      "enum": [
+        "rosout",
+        "tf",
+        "tf_static",
+        "upstream",
+        "smoothed",
+        "arbiter",
+        "output",
+        "odometry",
+        "observation",
+        "navigation",
+        "monitor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "Stage": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "binding": {
+          "enum": [
+            "resolved",
+            "unmapped",
+            "absent",
+            "ambiguous",
+            "shared_topic",
+            "wrong_type"
+          ],
+          "title": "Binding",
+          "type": "string"
+        },
+        "message_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Message Types",
+          "type": "array"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "binding",
+        "message_types",
+        "state"
+      ],
+      "title": "Stage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "plan": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DevicePlan"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "review",
+        "blocked"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "input_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "kinematics": {
+      "title": "Kinematics",
+      "type": "string"
+    },
+    "odometry_source": {
+      "title": "Odometry Source",
+      "type": "string"
+    },
+    "accepted_commands": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Accepted Commands",
+      "type": "array"
+    },
+    "stages": {
+      "items": {
+        "$ref": "#/$defs/Stage"
+      },
+      "title": "Stages",
+      "type": "array"
+    },
+    "issues": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Issues",
+      "type": "array"
+    }
+  },
+  "required": [
+    "status",
+    "input_sha256",
+    "kinematics",
+    "odometry_source",
+    "accepted_commands",
+    "stages",
+    "issues"
+  ],
+  "title": "Compatibility",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

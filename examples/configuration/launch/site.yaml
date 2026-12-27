@@ -1,0 +1,6 @@
+/demo/collision_monitor:
+  ros__parameters:
+    source_timeout: 0.65
+/other/collision_monitor:
+  ros__parameters:
+    front.source_timeout: 0.95

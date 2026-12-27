@@ -1,0 +1,249 @@
+{
+  "$defs": {
+    "ChannelReport": {
+      "additionalProperties": false,
+      "properties": {
+        "channel_id": {
+          "title": "Channel Id",
+          "type": "integer"
+        },
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "message_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message Type"
+        },
+        "encoding": {
+          "title": "Encoding",
+          "type": "string"
+        },
+        "schema_encoding": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Schema Encoding"
+        },
+        "decode_status": {
+          "enum": [
+            "sample_ok",
+            "unsupported",
+            "no_sample",
+            "decode_error"
+          ],
+          "title": "Decode Status",
+          "type": "string"
+        },
+        "file": {
+          "$ref": "#/$defs/Span"
+        },
+        "window": {
+          "$ref": "#/$defs/Span"
+        }
+      },
+      "required": [
+        "channel_id",
+        "topic",
+        "message_type",
+        "encoding",
+        "schema_encoding",
+        "decode_status",
+        "file",
+        "window"
+      ],
+      "title": "ChannelReport",
+      "type": "object"
+    },
+    "Role": {
+      "enum": [
+        "rosout",
+        "tf",
+        "tf_static",
+        "upstream",
+        "smoothed",
+        "arbiter",
+        "output",
+        "odometry",
+        "observation",
+        "navigation",
+        "monitor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "Span": {
+      "additionalProperties": false,
+      "properties": {
+        "message_count": {
+          "minimum": 0,
+          "title": "Message Count",
+          "type": "integer"
+        },
+        "first_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Ns"
+        },
+        "last_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Ns"
+        }
+      },
+      "required": [
+        "message_count",
+        "first_ns",
+        "last_ns"
+      ],
+      "title": "Span",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "const": "ok",
+      "default": "ok",
+      "title": "Status",
+      "type": "string"
+    },
+    "incident_id": {
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "recording_sha256": {
+      "title": "Recording Sha256",
+      "type": "string"
+    },
+    "size_bytes": {
+      "minimum": 0,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "window": {
+      "$ref": "#/$defs/Window"
+    },
+    "clock_domain": {
+      "enum": [
+        "system",
+        "simulation",
+        "unknown"
+      ],
+      "title": "Clock Domain",
+      "type": "string"
+    },
+    "time_basis": {
+      "const": "log_time",
+      "default": "log_time",
+      "title": "Time Basis",
+      "type": "string"
+    },
+    "read_mode": {
+      "const": "full_scan",
+      "default": "full_scan",
+      "title": "Read Mode",
+      "type": "string"
+    },
+    "has_chunk_index": {
+      "title": "Has Chunk Index",
+      "type": "boolean"
+    },
+    "file_stats": {
+      "$ref": "#/$defs/Span"
+    },
+    "window_stats": {
+      "$ref": "#/$defs/Span"
+    },
+    "channels": {
+      "items": {
+        "$ref": "#/$defs/ChannelReport"
+      },
+      "title": "Channels",
+      "type": "array"
+    },
+    "missing_roles": {
+      "items": {
+        "$ref": "#/$defs/Role"
+      },
+      "title": "Missing Roles",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "incident_id",
+    "recording_sha256",
+    "size_bytes",
+    "window",
+    "clock_domain",
+    "has_chunk_index",
+    "file_stats",
+    "window_stats",
+    "channels",
+    "missing_roles",
+    "warnings"
+  ],
+  "title": "Inspection",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

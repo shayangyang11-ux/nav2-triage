@@ -1,0 +1,339 @@
+{
+  "$defs": {
+    "Approval": {
+      "additionalProperties": false,
+      "properties": {
+        "review_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Review Id",
+          "type": "string"
+        },
+        "decision_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Decision Sha256",
+          "type": "string"
+        },
+        "commit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "monitor_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Monitor Id",
+          "type": "string"
+        },
+        "scan_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Scan Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "review_id",
+        "decision_sha256",
+        "commit",
+        "monitor_id",
+        "scan_id"
+      ],
+      "title": "Approval",
+      "type": "object"
+    },
+    "Assertion": {
+      "additionalProperties": false,
+      "properties": {
+        "scenario": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Scenario",
+          "type": "string"
+        },
+        "arm": {
+          "anyOf": [
+            {
+              "enum": [
+                "original",
+                "candidate",
+                "normal",
+                "blackout"
+              ],
+              "type": "string"
+            },
+            {
+              "enum": [
+                "delayed",
+                "obstacle"
+              ],
+              "type": "string"
+            }
+          ],
+          "title": "Arm"
+        },
+        "revision": {
+          "enum": [
+            "before",
+            "after"
+          ],
+          "title": "Revision",
+          "type": "string"
+        },
+        "stimulus_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Stimulus Sha256",
+          "type": "string"
+        },
+        "probes_ns": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            }
+          ],
+          "title": "Probes Ns",
+          "type": "array"
+        },
+        "expected_age_ns": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            }
+          ],
+          "title": "Expected Age Ns",
+          "type": "array"
+        },
+        "response": {
+          "enum": [
+            "invalid_source_stop",
+            "forward",
+            "obstacle_stop"
+          ],
+          "title": "Response",
+          "type": "string"
+        },
+        "speed_mm_s": {
+          "enum": [
+            0,
+            200
+          ],
+          "title": "Speed Mm S",
+          "type": "integer"
+        },
+        "polygon": {
+          "enum": [
+            "invalid source",
+            "Guard",
+            ""
+          ],
+          "title": "Polygon",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scenario",
+        "arm",
+        "revision",
+        "stimulus_sha256",
+        "probes_ns",
+        "expected_age_ns",
+        "response",
+        "speed_mm_s",
+        "polygon"
+      ],
+      "title": "Assertion",
+      "type": "object"
+    },
+    "Commit": {
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+      "type": "string"
+    },
+    "PatchTrial": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "patch-trial/v1",
+          "default": "patch-trial/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "profile": {
+          "const": "laser_scan_first_frame_v1",
+          "default": "laser_scan_first_frame_v1",
+          "title": "Profile",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "fixture_only",
+            "approved_patch"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Approval"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "before_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Before Sha256",
+          "type": "string"
+        },
+        "after_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "After Sha256",
+          "type": "string"
+        },
+        "timeout_ns": {
+          "maximum": 4000000000,
+          "minimum": 100000000,
+          "title": "Timeout Ns",
+          "type": "integer"
+        },
+        "age_ns": {
+          "exclusiveMinimum": 0,
+          "maximum": 6000000000,
+          "title": "Age Ns",
+          "type": "integer"
+        },
+        "arrivals_ns": {
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 4,
+          "minItems": 3,
+          "title": "Arrivals Ns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mode",
+        "approval",
+        "before_sha256",
+        "after_sha256",
+        "timeout_ns",
+        "age_ns",
+        "arrivals_ns"
+      ],
+      "title": "PatchTrial",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "regression_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Regression Sha256",
+          "type": "string"
+        },
+        "report_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Report Sha256",
+          "type": "string"
+        },
+        "environment_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Environment Sha256",
+          "type": "string"
+        },
+        "nav2": {
+          "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+          "title": "Nav2",
+          "type": "string"
+        },
+        "gazebo": {
+          "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+          "title": "Gazebo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "regression_sha256",
+        "report_sha256",
+        "environment_sha256",
+        "nav2",
+        "gazebo"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Specification": {
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "const": "bridge_lockstep/v1",
+          "default": "bridge_lockstep/v1",
+          "title": "Policy",
+          "type": "string"
+        },
+        "trial": {
+          "$ref": "#/$defs/PatchTrial"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/Assertion"
+          },
+          "maxItems": 12,
+          "minItems": 12,
+          "title": "Checks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "trial",
+        "checks"
+      ],
+      "title": "Specification",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "regression-case/v1",
+      "default": "regression-case/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "stage": {
+      "const": "draft",
+      "default": "draft",
+      "title": "Stage",
+      "type": "string"
+    },
+    "case_id": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "spec": {
+      "$ref": "#/$defs/Specification"
+    },
+    "source": {
+      "$ref": "#/$defs/Provenance"
+    }
+  },
+  "required": [
+    "case_id",
+    "spec",
+    "source"
+  ],
+  "title": "RegressionCase",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

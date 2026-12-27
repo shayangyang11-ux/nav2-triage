@@ -1,0 +1,87 @@
+name: Quality
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked --python 3.12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+        working-directory: web
+      - run: uv run --locked python scripts/export_openapi.py
+      - run: npm run typegen
+        working-directory: web
+      - run: git diff --exit-code -- web/src/shared/api.d.ts
+      - run: npm run build
+        working-directory: web
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked ruff check .
+      - run: uv run --locked pyright
+      - run: uv run --locked lint-imports
+      - name: Compare scan timing against dev27
+        run: uv run --locked nav2-triage experiment regress examples/regression/scans.json --baseline examples/regression/dev27.json --prior examples/regression/dev28-report.json --output runs/timing-ci
+      - name: Check synthetic simulation recordings
+        run: uv run --locked nav2-triage experiment simulation-review examples/regression/scans.json examples/regression/simulation/captures.json --output runs/timing-ci/recordings
+      - name: Verify archived scan bridge evidence offline
+        run: uv run --locked python -m scripts.regression_case verify examples/regression/bridge --demo --output runs/timing-ci/bridge
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: timing-regression-${{ matrix.os }}
+          path: runs/timing-ci/
+      - run: uv run --locked pytest -q
+      - run: uv run --locked python scripts/export_contracts.py --check
+      - run: uv build --wheel
+      - run: uv run --locked python scripts/wheel_smoke.py
+      - run: uv run --locked python scripts/build_preview.py
+      - name: Verify the packaged drill results and render the offline record
+        shell: bash
+        run: uv run --locked python scripts/release_report.py dist/*-preview.zip
+      - run: uv run --locked python -m evals --shifted --output runs/ci
+      - run: npm ci --ignore-scripts
+        working-directory: tests/browser
+      - run: npm run format:check
+        working-directory: tests/browser
+      - run: uv run --locked node tests/browser/report.cjs runs/ci/index.html
+      - run: uv run --locked node tests/browser/workbench.cjs
+        env:
+          WORKBENCH_FIELD: examples/field/incident.zip
+
+  reproduce-windows-on-linux:
+    needs: offline
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked --python 3.12
+      - uses: actions/download-artifact@v4
+        with:
+          name: timing-regression-windows-latest
+          path: runs/windows
+      - run: uv run --locked nav2-triage experiment regress examples/regression/scans.json --baseline examples/regression/dev27.json --prior runs/windows/report.json --output runs/reproduced
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: timing-reproduction-linux
+          path: runs/reproduced/

@@ -1,0 +1,174 @@
+{
+  "$defs": {
+    "TimingInput": {
+      "additionalProperties": false,
+      "properties": {
+        "window": {
+          "$ref": "#/$defs/Window"
+        },
+        "tick_ms": {
+          "enum": [
+            10,
+            20,
+            50
+          ],
+          "title": "Tick Ms",
+          "type": "integer"
+        },
+        "timeout_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Timeout Ns",
+          "type": "string"
+        },
+        "scans": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,19})$",
+                "type": "string"
+              },
+              {
+                "pattern": "^(0|[1-9][0-9]{0,19})$",
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "title": "Scans",
+          "type": "array"
+        }
+      },
+      "required": [
+        "window",
+        "tick_ms",
+        "timeout_ns",
+        "scans"
+      ],
+      "title": "TimingInput",
+      "type": "object"
+    },
+    "Trial": {
+      "additionalProperties": false,
+      "properties": {
+        "case": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Case",
+          "type": "string"
+        },
+        "arm": {
+          "anyOf": [
+            {
+              "enum": [
+                "original",
+                "candidate",
+                "normal",
+                "blackout"
+              ],
+              "type": "string"
+            },
+            {
+              "enum": [
+                "delayed",
+                "obstacle"
+              ],
+              "type": "string"
+            }
+          ],
+          "title": "Arm"
+        },
+        "timing": {
+          "$ref": "#/$defs/TimingInput"
+        },
+        "probes_ns": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            }
+          ],
+          "title": "Probes Ns",
+          "type": "array"
+        },
+        "expected": {
+          "enum": [
+            "invalid_source_stop",
+            "forward",
+            "obstacle_stop"
+          ],
+          "title": "Expected",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case",
+        "arm",
+        "timing",
+        "probes_ns",
+        "expected"
+      ],
+      "title": "Trial",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "scan-bench/v1",
+      "default": "scan-bench/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "suite_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Suite Sha256",
+      "type": "string"
+    },
+    "trials": {
+      "items": {
+        "$ref": "#/$defs/Trial"
+      },
+      "maxItems": 32,
+      "minItems": 8,
+      "title": "Trials",
+      "type": "array"
+    }
+  },
+  "required": [
+    "suite_sha256",
+    "trials"
+  ],
+  "title": "SimulationPlan",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "collector-window/v1",
+  "pre_ms": 1000,
+  "post_ms": 1000,
+  "buffer_bytes": 8388608,
+  "max_messages": 10000,
+  "reserve_bytes": 268435456,
+  "repeat_role": "observation",
+  "repeat_ms": 400,
+  "silence_ms": 400
+}

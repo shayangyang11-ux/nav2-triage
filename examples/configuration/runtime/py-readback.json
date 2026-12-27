@@ -1,0 +1,39 @@
+{
+  "deployment_commit": "7e80e9c4e3f050f0a46b3495e3ca81874b28565e",
+  "device_id": "amr-01",
+  "domain_id": 78,
+  "end_unix_ns": "1798336266364092746",
+  "node": "/demo/collision_monitor",
+  "ros_distro": "jazzy",
+  "schema_version": "monitor-readback/v1",
+  "software_version": "lab-v1",
+  "start_unix_ns": "1798336266362033973",
+  "values": {
+    "FrontStop.action_type": "stop",
+    "FrontStop.enabled": true,
+    "FrontStop.type": "polygon",
+    "base_frame_id": "base_link",
+    "base_shift_correction": true,
+    "cmd_vel_in_topic": "cmd_vel_smoothed",
+    "cmd_vel_out_topic": "cmd_vel",
+    "front.enabled": true,
+    "front.source_timeout": "0.8",
+    "front.topic": "scan",
+    "front.type": "scan",
+    "observation_sources": [
+      "front",
+      "rear"
+    ],
+    "odom_frame_id": "odom",
+    "polygons": [
+      "FrontStop"
+    ],
+    "rear.enabled": false,
+    "rear.source_timeout": "0.65",
+    "rear.topic": "rear_points",
+    "rear.type": "pointcloud",
+    "source_timeout": "0.65",
+    "state_topic": "collision_monitor_state",
+    "transform_tolerance": "0.15"
+  }
+}

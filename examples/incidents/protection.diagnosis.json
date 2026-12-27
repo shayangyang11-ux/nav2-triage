@@ -1,0 +1,261 @@
+{
+  "schema_version": "1",
+  "status": "completed",
+  "incident_id": "D01-protection",
+  "run_id": "22222222222222222222222222222222",
+  "input_sha256": "9fac563e1e93c447d6ea379cb4156c6ce1e27b628b31bfb5e66d2cf1bd3af201",
+  "recording_sha256": "87c059782e65d1101089ce3e47f06965b7bf8dae70722eef62bbc32dc28ceb81",
+  "window": {
+    "start_ns": "1600000000",
+    "end_ns": "2500000000"
+  },
+  "rules": {
+    "version": "d01/1.2",
+    "source": "synthetic_baseline",
+    "zero_linear_m_s": 0.01,
+    "zero_angular_rad_s": 0.02,
+    "min_stop_ns": "200000000",
+    "max_gap_ns": "150000000",
+    "alignment_ns": "50000000",
+    "max_response_ns": "250000000",
+    "max_goal_age_ns": "1000000000"
+  },
+  "deployment": {
+    "config_id": "synthetic-v1",
+    "goal_id": null,
+    "source_timeout_ns": "500000000",
+    "stop_polygons": [
+      "FrontStop"
+    ]
+  },
+  "bindings": [
+    {
+      "role": "upstream",
+      "topic": "/demo/cmd_vel_nav",
+      "status": "resolved",
+      "candidates": [
+        3
+      ],
+      "channel_id": 3,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "smoothed",
+      "topic": "/demo/cmd_vel_smoothed",
+      "status": "resolved",
+      "candidates": [
+        4
+      ],
+      "channel_id": 4,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "output",
+      "topic": "/demo/cmd_vel",
+      "status": "resolved",
+      "candidates": [
+        5
+      ],
+      "channel_id": 5,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "odometry",
+      "topic": "/demo/odom",
+      "status": "resolved",
+      "candidates": [
+        6
+      ],
+      "channel_id": 6,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 6,
+      "event_count": 9
+    },
+    {
+      "role": "observation",
+      "topic": "/demo/scan",
+      "status": "resolved",
+      "candidates": [
+        1
+      ],
+      "channel_id": 1,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": true
+      },
+      "history_count": 6,
+      "event_count": 8
+    },
+    {
+      "role": "navigation",
+      "topic": "/demo/navigate_to_pose/_action/status",
+      "status": "resolved",
+      "candidates": [
+        2
+      ],
+      "channel_id": 2,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 1
+    },
+    {
+      "role": "monitor",
+      "topic": "/demo/collision_monitor_state",
+      "status": "resolved",
+      "candidates": [
+        7
+      ],
+      "channel_id": 7,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 1
+    }
+  ],
+  "clock_blockers": [],
+  "warnings": [
+    "empty_history:monitor",
+    "empty_history:navigation"
+  ],
+  "velocity_chain": [
+    {
+      "role": "upstream",
+      "state": "moving",
+      "onset_ns": null,
+      "sustained_ns": null,
+      "max_gap_ns": "100000000",
+      "evidence_ids": [
+        "3249831966a899f9e01410f6322549f1a3f080540ba7274ae44fffb2d2161833",
+        "f7aa044d1beaffb395ff9256b3e8e65174f946e485289e5b26c2b4bca3e24d5b",
+        "3601c73df0624a7b86d039a3eb5bce42f07245b7693dcef9ede390f2daae8605",
+        "0ed259f1efd10fdf439a65d188256787aa6d1d88594e19d2bf7ad427a56be70b",
+        "a7af620d5a62b6222a1d340165f16bd99ef12916adfb7ddf096217e58bb376ba",
+        "d2f968208ccb27819a4c8fd55a189c5d21453e23c1735dcdfa0291be3aa865bc",
+        "ee3792077be8acd8d21fa8a980e1f8d255bfff5113e7b5c026a663c680ea409f",
+        "7ceeefe5790337e5a3672e38563bef041a45718e4dbc75624c23b2c28b3e1db9",
+        "f7f879328a0f65009f1420884bc69b7ddf0697bb118ba4a186041b272c00bf04"
+      ]
+    },
+    {
+      "role": "smoothed",
+      "state": "moving",
+      "onset_ns": null,
+      "sustained_ns": null,
+      "max_gap_ns": "100000000",
+      "evidence_ids": [
+        "5ae2873e1eccb72ddcda93914f5b1bc6032078ce164c9e119d78b925b3b02183",
+        "339594c83e67d77a24690615b6dec54ccd8c7de559e0a10e948669ee01648709",
+        "a3d148a73470b35fc44c0b5dc11180fc0c12b2f4c5cae4bc214d998b1b506876",
+        "cf39fd2903a96f610e85aa0a375c899541fb7bf161184ab3993869533c1333ae",
+        "a5b95962998f7a40fac934fe7dd96db2c1ae6d8fd2afd6a71e6e9ff34dd978f2",
+        "d00a9df120dc4a63563e6cbdef890ff284fb42e18f3f38886e398781cb66c5c2",
+        "331a5b1f225cb6204eaeb5cf1b773a2ca942ce487004704863be07b357d3ba16",
+        "6a278baf1d4cbd25713c346c4fb1eef55508eeb9ca280a7f1ef5a12d96c48ccc",
+        "a52e288640c3c41de229f7829f3e61277652343535dbcebd166d70560064f11d"
+      ]
+    },
+    {
+      "role": "output",
+      "state": "stopped",
+      "onset_ns": "2000000000",
+      "sustained_ns": "400000000",
+      "max_gap_ns": "100000000",
+      "evidence_ids": [
+        "f4865c2f89d65c1e64c63e9f6f0c3cc33e2e40ac02e9a3367c27e9edfc7575f3",
+        "526d12e84b3d15e25f57181e002e8371d04d4fc8d4869dc65759477de3afa9df",
+        "fef60f9ebed87cb569f80e953e0d65f6fe7141b01a56ada0f7fb9c5a87335169",
+        "67aa6b2c6881b4aeae27881259657fdb7f5608da86087ad49d54c2888c48340f",
+        "c0a3b360a66aa72649d6b415bac61ecf1d75324e99a09f46af592f85eabb221d",
+        "58e7d452c44aaf469cc33307defd08d36dedd3bee7311cfb9bb443dbf73c221d",
+        "3aaf8319f6af61889588a35e221b4efeed613c2d4dfe168e3d20ffbef7db799e",
+        "2941b3fd65e9cd8f2202a33009d7320f1706c68ee6bee4db4afe56ae223fdbaa",
+        "2a0647dbe5b4e68b064020e8c9f6b801527f5b16a13faf76aa4f5a698e8451aa"
+      ]
+    },
+    {
+      "role": "odometry",
+      "state": "stopped",
+      "onset_ns": "2100000000",
+      "sustained_ns": "300000000",
+      "max_gap_ns": "100000000",
+      "evidence_ids": [
+        "e97904105a90d4024555b81a1de7ae5ee4fec0f752acae78bc74318befbabd89",
+        "af1034e0aef1a90dede21697fa93f190e386cfd93a716796f36973fe723a35fe",
+        "6754e1eda914ce400bd9a016f0ab662dfe8faf27bee2df08acda86acda9cb92a",
+        "ac448f4c23a2acb1ead3db956da360bbb4bd6d5d6d01eed6eb7fecee5e4fa3c9",
+        "5fc208572109b539efe962661ed31ff467a32a40e0c09a4651e49cdb321d1228",
+        "cf50760fbd90025e92e235b6b9344c7b24fed4353818ec48c8b049229ffac037",
+        "548c158065ac4697f556e636d303de3bf68e23bb3c7dd3b5e0c88a3368c897cf",
+        "6440e8e014d752ed3b93c24293c9c4bdcb5215fa4e4de51ef067c15797cc9ccc",
+        "f08ff1f0243ecff390be841d6c6379565216f8abfea90ad7097a853521503c37"
+      ]
+    }
+  ],
+  "navigation": {
+    "state": "executing",
+    "goal_id": "11111111111111111111111111111111",
+    "evidence_ids": [
+      "96348f62a3e5bb7c49bf31ccd6224238bc9fe4832fa063a6ffb7a03e2621fecd"
+    ]
+  },
+  "observation": {
+    "state": "fresh",
+    "monitor": {
+      "action_type": 1,
+      "polygon_name": "FrontStop"
+    },
+    "scan_age_ns": "35000000",
+    "nearest_m": 0.20000000298023224,
+    "issue": null,
+    "evidence_ids": [
+      "23b996a815f96bfc8597b1117b2990653bce4f8ffd4985826964ae3127956485",
+      "776c552386483e987eb01c19a6ad55ccd870c9a48d5db12a3042459d54ba8c48"
+    ]
+  },
+  "decision": {
+    "verdict": "expected_stop",
+    "reason": "configured_polygon_stop",
+    "boundary": "smoothed_to_output",
+    "limitations": [
+      "physical_obstacle_not_independently_verified"
+    ],
+    "next_steps": []
+  }
+}

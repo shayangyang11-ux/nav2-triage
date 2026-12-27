@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "Commit": {
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+      "type": "string"
+    },
+    "Scalar": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Version": {
+      "pattern": "^[a-zA-Z0-9_.+/-]{1,96}$",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "monitor-readback/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device_id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "node": {
+      "maxLength": 256,
+      "pattern": "^(/[A-Za-z_][A-Za-z0-9_]*)+$",
+      "title": "Node",
+      "type": "string"
+    },
+    "ros_distro": {
+      "const": "jazzy",
+      "title": "Ros Distro",
+      "type": "string"
+    },
+    "domain_id": {
+      "maximum": 232,
+      "minimum": 0,
+      "title": "Domain Id",
+      "type": "integer"
+    },
+    "start_unix_ns": {
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "title": "Start Unix Ns",
+      "type": "string"
+    },
+    "end_unix_ns": {
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "title": "End Unix Ns",
+      "type": "string"
+    },
+    "software_version": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Version"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deployment_commit": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Commit"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "values": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Scalar"
+          },
+          {
+            "items": {
+              "maxLength": 96,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        ]
+      },
+      "title": "Values",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "device_id",
+    "node",
+    "ros_distro",
+    "domain_id",
+    "start_unix_ns",
+    "end_unix_ns",
+    "software_version",
+    "deployment_commit",
+    "values"
+  ],
+  "title": "MonitorReadback",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

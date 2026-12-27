@@ -1,0 +1,41 @@
+{
+  "schema_version": "driver-snapshot/v1",
+  "device_id": "lab-01",
+  "observed_unix_s": 1700030120,
+  "ros_version": "2",
+  "ros_distro": "humble",
+  "domain_id": 0,
+  "packages": {},
+  "mcap_writer": true,
+  "graph_status": "observed",
+  "topics": {
+    "/cart/drive": [
+      {
+        "direction": "subscriber",
+        "node": "/cart/base",
+        "message_type": "geometry_msgs/msg/Twist",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      }
+    ],
+    "/cart/wheel_feedback": [
+      {
+        "direction": "publisher",
+        "node": "/cart/base",
+        "message_type": "nav_msgs/msg/Odometry",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      }
+    ],
+    "/cart/scan": [
+      {
+        "direction": "publisher",
+        "node": "/cart/lidar",
+        "message_type": "sensor_msgs/msg/LaserScan",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE"
+      }
+    ],
+    "/cart/depth": []
+  }
+}

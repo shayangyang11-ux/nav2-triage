@@ -1,0 +1,131 @@
+{
+  "$defs": {
+    "Scenario": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "goal": {
+          "enum": [
+            "recover",
+            "fresh",
+            "gap",
+            "late",
+            "mixed"
+          ],
+          "title": "Goal",
+          "type": "string"
+        },
+        "timing": {
+          "$ref": "#/$defs/TimingInput"
+        }
+      },
+      "required": [
+        "name",
+        "goal",
+        "timing"
+      ],
+      "title": "Scenario",
+      "type": "object"
+    },
+    "TimingInput": {
+      "additionalProperties": false,
+      "properties": {
+        "window": {
+          "$ref": "#/$defs/Window"
+        },
+        "tick_ms": {
+          "enum": [
+            10,
+            20,
+            50
+          ],
+          "title": "Tick Ms",
+          "type": "integer"
+        },
+        "timeout_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Timeout Ns",
+          "type": "string"
+        },
+        "scans": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "pattern": "^(0|[1-9][0-9]{0,19})$",
+                "type": "string"
+              },
+              {
+                "pattern": "^(0|[1-9][0-9]{0,19})$",
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "title": "Scans",
+          "type": "array"
+        }
+      },
+      "required": [
+        "window",
+        "tick_ms",
+        "timeout_ns",
+        "scans"
+      ],
+      "title": "TimingInput",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "timing-suite/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/Scenario"
+      },
+      "maxItems": 12,
+      "minItems": 6,
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "cases"
+  ],
+  "title": "TimingSuite",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

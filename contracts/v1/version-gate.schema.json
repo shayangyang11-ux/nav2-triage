@@ -1,0 +1,294 @@
+{
+  "$defs": {
+    "CandidateVersion": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "git": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GitSource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "sha256",
+        "git"
+      ],
+      "title": "CandidateVersion",
+      "type": "object"
+    },
+    "CheckResult": {
+      "additionalProperties": false,
+      "properties": {
+        "scenario": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Scenario",
+          "type": "string"
+        },
+        "arm": {
+          "anyOf": [
+            {
+              "enum": [
+                "original",
+                "candidate",
+                "normal",
+                "blackout"
+              ],
+              "type": "string"
+            },
+            {
+              "enum": [
+                "delayed",
+                "obstacle"
+              ],
+              "type": "string"
+            }
+          ],
+          "title": "Arm"
+        },
+        "recording_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Recording Sha256",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "regression",
+            "infra_error",
+            "not_reproduced"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Reason",
+          "type": "string"
+        },
+        "ages_ns": {
+          "items": {
+            "pattern": "^(0|[1-9][0-9]{0,19})$",
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Ages Ns",
+          "type": "array"
+        },
+        "speeds_m_s": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "title": "Speeds M S",
+          "type": "array"
+        }
+      },
+      "required": [
+        "scenario",
+        "arm",
+        "recording_sha256",
+        "status",
+        "reason",
+        "ages_ns",
+        "speeds_m_s"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "Commit": {
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+      "type": "string"
+    },
+    "Comparison": {
+      "additionalProperties": false,
+      "properties": {
+        "reference": {
+          "$ref": "#/$defs/CheckResult"
+        },
+        "observed": {
+          "$ref": "#/$defs/CheckResult"
+        }
+      },
+      "required": [
+        "reference",
+        "observed"
+      ],
+      "title": "Comparison",
+      "type": "object"
+    },
+    "GateInput": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "version-comparison/v1",
+          "default": "version-comparison/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "case_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "origin_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Origin Sha256",
+          "type": "string"
+        },
+        "reference_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Reference Sha256",
+          "type": "string"
+        },
+        "control_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Control Sha256",
+          "type": "string"
+        },
+        "candidate": {
+          "$ref": "#/$defs/CandidateVersion"
+        },
+        "mode": {
+          "enum": [
+            "fixture_only",
+            "approved_patch"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "review_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Review Id"
+        },
+        "schedule_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Schedule Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "origin_sha256",
+        "reference_sha256",
+        "control_sha256",
+        "candidate",
+        "mode",
+        "review_id",
+        "schedule_sha256"
+      ],
+      "title": "GateInput",
+      "type": "object"
+    },
+    "GitSource": {
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "commit",
+        "path"
+      ],
+      "title": "GitSource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "version-gate/v1",
+      "default": "version-gate/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "isolated_scan_bridge_only",
+      "default": "isolated_scan_bridge_only",
+      "title": "Scope",
+      "type": "string"
+    },
+    "request": {
+      "$ref": "#/$defs/GateInput"
+    },
+    "nav2": {
+      "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+      "title": "Nav2",
+      "type": "string"
+    },
+    "gazebo": {
+      "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+      "title": "Gazebo",
+      "type": "string"
+    },
+    "environment_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Environment Sha256",
+      "type": "string"
+    },
+    "receipt_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Receipt Sha256",
+      "type": "string"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/Comparison"
+      },
+      "maxItems": 12,
+      "minItems": 12,
+      "title": "Checks",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "regression",
+        "infra_error",
+        "not_reproduced"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request",
+    "nav2",
+    "gazebo",
+    "environment_sha256",
+    "receipt_sha256",
+    "checks",
+    "status"
+  ],
+  "title": "VersionGate",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

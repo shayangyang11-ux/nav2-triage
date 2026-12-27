@@ -1,0 +1,313 @@
+{
+  "schema_version": "1",
+  "status": "partial",
+  "incident_id": "DEMO-STOP-01",
+  "run_id": "11111111111111111111111111111111",
+  "input_sha256": "1c8516ff293067664edfcb6362333ca1922cfb5c98e39a497399daccbeb5f4d4",
+  "recording_sha256": "2fd9784f72fe616b6ba2f92d93fac3a66a65e7b3b546955bc683912c4742cc2e",
+  "window": {
+    "start_ns": "1200000000",
+    "end_ns": "1500000000"
+  },
+  "history_start_ns": "1200000000",
+  "bindings": [
+    {
+      "role": "upstream",
+      "topic": "/demo/cmd_vel_nav",
+      "status": "resolved",
+      "candidates": [
+        1
+      ],
+      "channel_id": 1,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 1
+    },
+    {
+      "role": "smoothed",
+      "topic": null,
+      "status": "unmapped",
+      "candidates": [],
+      "channel_id": null,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 0
+    },
+    {
+      "role": "output",
+      "topic": "/demo/cmd_vel",
+      "status": "resolved",
+      "candidates": [
+        2
+      ],
+      "channel_id": 2,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 3
+    },
+    {
+      "role": "odometry",
+      "topic": null,
+      "status": "unmapped",
+      "candidates": [],
+      "channel_id": null,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 0
+    },
+    {
+      "role": "observation",
+      "topic": null,
+      "status": "unmapped",
+      "candidates": [],
+      "channel_id": null,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 0
+    },
+    {
+      "role": "navigation",
+      "topic": null,
+      "status": "unmapped",
+      "candidates": [],
+      "channel_id": null,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 0
+    },
+    {
+      "role": "monitor",
+      "topic": null,
+      "status": "unmapped",
+      "candidates": [],
+      "channel_id": null,
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "history_count": 0,
+      "event_count": 0
+    }
+  ],
+  "clock": {
+    "basis": "log_time",
+    "comparable": true,
+    "blockers": [],
+    "roles": [
+      "upstream",
+      "output"
+    ],
+    "cadence": [
+      {
+        "role": "upstream",
+        "duplicate_log_count": 0,
+        "largest_event_gap_ns": null,
+        "last_to_window_end_ns": "300000000"
+      },
+      {
+        "role": "output",
+        "duplicate_log_count": 0,
+        "largest_event_gap_ns": "100000000",
+        "last_to_window_end_ns": "100000000"
+      }
+    ]
+  },
+  "warnings": [
+    "unmapped:monitor",
+    "unmapped:navigation",
+    "unmapped:observation",
+    "unmapped:odometry",
+    "unmapped:smoothed"
+  ],
+  "evidence": [
+    {
+      "schema_version": "1",
+      "algorithm": "mcap_observation/v1",
+      "evidence_id": "3519ed4772028731f873a78af03760f732ffa02222ab2d1214bca10c268eb04f",
+      "run_id": "11111111111111111111111111111111",
+      "incident_id": "DEMO-STOP-01",
+      "input_sha256": "1c8516ff293067664edfcb6362333ca1922cfb5c98e39a497399daccbeb5f4d4",
+      "recording_sha256": "2fd9784f72fe616b6ba2f92d93fac3a66a65e7b3b546955bc683912c4742cc2e",
+      "role": "upstream",
+      "topic": "/demo/cmd_vel_nav",
+      "message_type": "geometry_msgs/msg/Twist",
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "phase": "event",
+      "sample": {
+        "channel_id": 1,
+        "ordinal": 2,
+        "sequence": 2,
+        "log_ns": "1200000000",
+        "publish_ns": "1200000000",
+        "header_ns": null,
+        "payload_sha256": "3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d",
+        "velocity": {
+          "linear_x_m_s": 0.4,
+          "linear_y_m_s": 0.0,
+          "angular_z_rad_s": 0.0
+        },
+        "quality_flags": [],
+        "goals": null,
+        "monitor": null,
+        "scan": null
+      },
+      "log_minus_publish_ns": null,
+      "log_minus_header_ns": null
+    },
+    {
+      "schema_version": "1",
+      "algorithm": "mcap_observation/v1",
+      "evidence_id": "91dd76ae9e41ab74dff9a7cb3e51ef4f13eb9242c92846b46738572f2844079d",
+      "run_id": "11111111111111111111111111111111",
+      "incident_id": "DEMO-STOP-01",
+      "input_sha256": "1c8516ff293067664edfcb6362333ca1922cfb5c98e39a497399daccbeb5f4d4",
+      "recording_sha256": "2fd9784f72fe616b6ba2f92d93fac3a66a65e7b3b546955bc683912c4742cc2e",
+      "role": "output",
+      "topic": "/demo/cmd_vel",
+      "message_type": "geometry_msgs/msg/Twist",
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "phase": "event",
+      "sample": {
+        "channel_id": 2,
+        "ordinal": 2,
+        "sequence": 2,
+        "log_ns": "1200000000",
+        "publish_ns": "1200000000",
+        "header_ns": null,
+        "payload_sha256": "3ded5b4ae9cfbcdb5295feca30a0c86e0e6489be55f0101b56900986e7b32c8d",
+        "velocity": {
+          "linear_x_m_s": 0.4,
+          "linear_y_m_s": 0.0,
+          "angular_z_rad_s": 0.0
+        },
+        "quality_flags": [],
+        "goals": null,
+        "monitor": null,
+        "scan": null
+      },
+      "log_minus_publish_ns": null,
+      "log_minus_header_ns": null
+    },
+    {
+      "schema_version": "1",
+      "algorithm": "mcap_observation/v1",
+      "evidence_id": "4b6614bf894fcecf7aa9faad57387aac6cd3688d334e39bc6d63fd3a66a8f02d",
+      "run_id": "11111111111111111111111111111111",
+      "incident_id": "DEMO-STOP-01",
+      "input_sha256": "1c8516ff293067664edfcb6362333ca1922cfb5c98e39a497399daccbeb5f4d4",
+      "recording_sha256": "2fd9784f72fe616b6ba2f92d93fac3a66a65e7b3b546955bc683912c4742cc2e",
+      "role": "output",
+      "topic": "/demo/cmd_vel",
+      "message_type": "geometry_msgs/msg/Twist",
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "phase": "event",
+      "sample": {
+        "channel_id": 2,
+        "ordinal": 3,
+        "sequence": 3,
+        "log_ns": "1300000000",
+        "publish_ns": "1300000000",
+        "header_ns": null,
+        "payload_sha256": "ad3a198d7a073a75ad5a5e3403cd390a60831af9b881894f1753e4b5e77b698b",
+        "velocity": {
+          "linear_x_m_s": 0.0,
+          "linear_y_m_s": 0.0,
+          "angular_z_rad_s": 0.0
+        },
+        "quality_flags": [],
+        "goals": null,
+        "monitor": null,
+        "scan": null
+      },
+      "log_minus_publish_ns": null,
+      "log_minus_header_ns": null
+    },
+    {
+      "schema_version": "1",
+      "algorithm": "mcap_observation/v1",
+      "evidence_id": "fbade28fdb95ec56793fea6a1f581b827a956aeafde3b38a9c27aada13dbb8a6",
+      "run_id": "11111111111111111111111111111111",
+      "incident_id": "DEMO-STOP-01",
+      "input_sha256": "1c8516ff293067664edfcb6362333ca1922cfb5c98e39a497399daccbeb5f4d4",
+      "recording_sha256": "2fd9784f72fe616b6ba2f92d93fac3a66a65e7b3b546955bc683912c4742cc2e",
+      "role": "output",
+      "topic": "/demo/cmd_vel",
+      "message_type": "geometry_msgs/msg/Twist",
+      "clock": {
+        "domain": "simulation",
+        "source": "recorder",
+        "publish_on_log_clock": false,
+        "header_on_log_clock": false
+      },
+      "phase": "event",
+      "sample": {
+        "channel_id": 2,
+        "ordinal": 4,
+        "sequence": 4,
+        "log_ns": "1400000000",
+        "publish_ns": "1400000000",
+        "header_ns": null,
+        "payload_sha256": "ad3a198d7a073a75ad5a5e3403cd390a60831af9b881894f1753e4b5e77b698b",
+        "velocity": {
+          "linear_x_m_s": 0.0,
+          "linear_y_m_s": 0.0,
+          "angular_z_rad_s": 0.0
+        },
+        "quality_flags": [],
+        "goals": null,
+        "monitor": null,
+        "scan": null
+      },
+      "log_minus_publish_ns": null,
+      "log_minus_header_ns": null
+    }
+  ],
+  "deployment": null
+}

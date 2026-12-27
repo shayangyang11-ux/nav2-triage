@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Nav2 Triage · NT-012 工单工作台设计稿</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ink: #152d42;
+      --muted: #5b7082;
+      --teal: #00766f;
+      --line: #dbe4e9;
+      --bg: #f3f6f8;
+      --blue: #355fd2;
+    }
+    body {
+      margin: 0;
+      font:
+        14px/1.6 "Segoe UI",
+        "Microsoft YaHei UI",
+        "PingFang SC",
+        sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 24px;
+      letter-spacing: -0.4px;
+    }
+    h2 {
+      font-size: 16px;
+    }
+    h3 {
+      font-size: 14px;
+    }
+    code,
+    .num {
+      font:
+        13px/1.55 Consolas,
+        monospace;
+      overflow-wrap: anywhere;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 1px solid #cddae1;
+      border-radius: 7px;
+      background: white;
+      padding: 8px 13px;
+      font-weight: 500;
+    }
+    button:hover,
+    select:hover {
+      color: var(--teal);
+      border-color: #68b7af;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #55b3ed;
+      outline-offset: 2px;
+    }
+    .primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: white;
+    }
+    .primary:hover {
+      background: #005c57;
+      color: #fff;
+    }
+    .flex,
+    .top,
+    .hd,
+    .title,
+    .menus,
+    .tools,
+    .foot {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .top,
+    .title,
+    .hd,
+    .foot {
+      justify-content: space-between;
+    }
+    header {
+      background: #102c3f;
+      color: #f3fbff;
+    }
+    .top,
+    main {
+      max-width: 1460px;
+      margin: auto;
+      padding: 0 3.3%;
+    }
+    .top {
+      min-height: 60px;
+      padding-block: 10px;
+      font-size: 13px;
+      color: #c4d5de;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+      letter-spacing: -0.4px;
+      color: white;
+    }
+    .crumb {
+      border-left: 1px solid #3f596a;
+      padding-left: 20px;
+      margin-left: 10px;
+    }
+    .dot {
+      background: #64e0c7;
+      width: 7px;
+      height: 7px;
+      border-radius: 100%;
+      display: inline-block;
+    }
+    main {
+      padding-bottom: 32px;
+    }
+    .title {
+      padding: 24px 0 19px;
+    }
+    .sub,
+    small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sub {
+      margin-top: 5px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      line-height: 24px;
+      border-radius: 5px;
+      background: #fff0d6;
+      color: #925704;
+      padding: 0 9px;
+      white-space: nowrap;
+    }
+    .teal {
+      background: #e2f4f1;
+      color: #00665d;
+    }
+    .tools {
+      gap: 8px;
+    }
+    .menus {
+      border-bottom: 1px solid #ccdbe3;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+    .menus button {
+      border: 0;
+      border-radius: 0;
+      background: none;
+      padding: 9px 1px 12px;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+    }
+    .menus button[aria-pressed="true"] {
+      color: var(--teal);
+      border-color: var(--teal);
+      font-weight: 650;
+    }
+    .card {
+      min-width: 0;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 2px 3px #12354904;
+    }
+    .hd {
+      padding: 14px 19px;
+      border-bottom: 1px solid #e7edf1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.22fr) minmax(295px, 1fr);
+      align-items: start;
+      gap: 16px;
+    }
+    .left {
+      display: grid;
+      gap: 16px;
+      min-width: 0;
+    }
+    .summary {
+      padding: 17px 20px;
+      border-left: 4px solid var(--teal);
+    }
+    .summary h2 {
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+    .summary p {
+      color: #4b6172;
+      font-size: 13px;
+    }
+    .chart {
+      padding: 18px 20px 13px;
+      display: grid;
+      grid-template-columns: 113px minmax(0, 1fr);
+      align-items: center;
+      row-gap: 8px;
+    }
+    .plot {
+      position: relative;
+      height: 53px;
+      background: repeating-linear-gradient(to right, #dfe8ee 0 1px, transparent 1px 11.111111%);
+      border-bottom: 1px solid #e0e7ee;
+    }
+    .plot svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .track b,
+    .track small {
+      display: block;
+    }
+    .track b {
+      font-size: 13px;
+    }
+    .track small {
+      font-family: Consolas, monospace;
+    }
+    .cursor {
+      position: absolute;
+      background: #d6722a;
+      width: 2px;
+      top: -5px;
+      bottom: -5px;
+    }
+    .axis {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font:
+        12px Consolas,
+        monospace;
+    }
+    .stamp {
+      font:
+        13px Consolas,
+        monospace;
+      color: #ad510f;
+      background: #fff4e7;
+      border-radius: 4px;
+      padding: 4px 8px;
+    }
+    .legend {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 20px 15px;
+    }
+    .rows {
+      display: grid;
+      padding: 4px 0 7px;
+    }
+    .rows button {
+      display: grid;
+      grid-template-columns: 100px minmax(120px, 0.9fr) minmax(130px, 1.3fr) 12px;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      border-radius: 0;
+      border: 0;
+      border-left: 3px solid transparent;
+      text-align: left;
+      padding: 10px 17px;
+      font-size: 13px;
+    }
+    .rows button:hover {
+      background: #f5f8fa;
+    }
+    .rows button[aria-pressed="true"] {
+      border-left-color: var(--teal);
+      background: #eaf7f5;
+      color: #006e66;
+    }
+    .rows span {
+      color: var(--muted);
+    }
+    .rows button b {
+      font-weight: 550;
+    }
+    aside {
+      position: sticky;
+      top: 12px;
+    }
+    .body {
+      padding: 17px 19px;
+    }
+    .body p {
+      margin: 8px 0;
+      color: #435a6c;
+      font-size: 13px;
+    }
+    .detail {
+      margin: 15px 0;
+      border-block: 1px solid var(--line);
+      padding: 8px 0;
+    }
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      align-items: baseline;
+      padding: 6px 0;
+    }
+    .kv code {
+      min-width: 0;
+      text-align: right;
+    }
+    .kv small {
+      flex-shrink: 0;
+    }
+    details {
+      font-size: 13px;
+      margin: 12px 0;
+    }
+    summary {
+      cursor: pointer;
+      color: var(--teal);
+    }
+    details code {
+      display: block;
+      font-size: 12px;
+      margin: 6px 0;
+    }
+    .link {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      color: var(--teal);
+      font-size: 13px;
+    }
+    .next {
+      padding: 16px 19px;
+      border-top: 1px solid var(--line);
+      background: #f7fbfb;
+      border-radius: 0 0 10px 10px;
+    }
+    .next p {
+      font-size: 13px;
+      color: #466174;
+      margin: 6px 0 12px;
+    }
+    .diff {
+      display: grid;
+      grid-template-columns: 150px 1fr 1fr;
+    }
+    .diff > * {
+      padding: 17px;
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .diff > *:nth-child(3n) {
+      background: #f1faf8;
+    }
+    .diff > *:nth-child(3n + 1) {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .foot {
+      padding: 17px 1px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    dialog {
+      padding: 0;
+      width: min(550px, 94vw);
+      border: 0;
+      border-radius: 12px;
+      color: var(--ink);
+      box-shadow: 0 10px 38px #102b4230;
+    }
+    dialog::backdrop {
+      background: #081e30aa;
+    }
+    dialog button {
+      padding: 6px 10px;
+    }
+    dialog .body {
+      padding-bottom: 22px;
+    }
+    .choice {
+      display: grid;
+      gap: 9px;
+      margin: 12px 0;
+    }
+    .choice button {
+      text-align: left;
+    }
+    .choice button[aria-pressed="true"] {
+      color: var(--teal);
+      background: #e9f7f4;
+      border-color: var(--teal);
+    }
+    #preview {
+      padding: 12px 14px;
+      background: var(--bg);
+      font-size: 13px;
+    }
+    @media (max-width: 930px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        position: static;
+      }
+      .rows button {
+        grid-template-columns: 90px 1fr 1fr 12px;
+      }
+    }
+    @media (max-width: 600px) {
+      .crumb {
+        display: none;
+      }
+      .top {
+        gap: 6px;
+      }
+      .brand {
+        font-size: 16px;
+      }
+      .title {
+        padding: 15px 0;
+      }
+      h1 {
+        font-size: 19px;
+      }
+      .menus {
+        gap: 15px;
+      }
+      .chart {
+        grid-template-columns: 83px 1fr;
+        padding: 12px;
+      }
+      .axis {
+        font-size: 10px;
+      }
+      .axis span:nth-child(2),
+      .axis span:nth-child(4) {
+        display: none;
+      }
+      .rows button {
+        grid-template-columns: 80px 1fr 12px;
+        gap: 3px;
+        padding: 9px 12px;
+      }
+      .rows button span {
+        grid-area: 2/2/3/3;
+      }
+      .rows button i {
+        grid-column: 3;
+        grid-row: 1;
+      }
+      .diff {
+        grid-template-columns: 1fr 1fr;
+      }
+      .diff > * {
+        padding: 10px;
+        font-size: 13px;
+      }
+      .diff > *:nth-child(3n + 1) {
+        grid-column: 1/3;
+        background: #f1f5f7;
+      }
+      .hd,
+      .body {
+        padding: 13px;
+      }
+      .summary {
+        padding: 15px;
+      }
+      .tools {
+        font-size: 13px;
+      }
+      .foot {
+        gap: 2px;
+      }
+    }
+  </style>
+  <header>
+    <div class="top">
+      <div class="flex">
+        <b class="brand"
+          ><svg width="29" height="29" viewBox="0 0 30 30" fill="none">
+            <path d="M4 25V6l21 18V5" stroke="#70e6d3" stroke-width="3" stroke-linejoin="round" />
+            <circle cx="4" cy="25" r="3" fill="white" />
+            <circle cx="25" cy="5" r="3" fill="white" /></svg
+          >Nav2 Triage</b
+        ><span class="crumb">调查工作台　 /　 停车工单　 /　 NT-0042</span>
+      </div>
+      <div class="flex"><span class="dot"></span>离线设计稿　·　合成录制</div>
+    </div>
+  </header>
+  <main>
+    <div class="title">
+      <div>
+        <div class="flex">
+          <h1>导航执行中，底盘输出突然归零</h1>
+          <span class="pill">待人工复核</span>
+        </div>
+        <div class="sub">NT-0042　 /　 amr-01　 /　 Nav2 Collision Monitor　 /　 仿真时钟</div>
+      </div>
+      <div class="tools">
+        <select id="version" aria-label="查阅资料版本">
+          <option value="0">V1　首次录制</option>
+          <option value="1" selected>V2　补充变换记录</option></select
+        ><button class="primary" id="review">预览复核流程　→</button>
+      </div>
+    </div>
+    <nav class="menus" aria-label="工单视图">
+      <button data-tab="evidence">证据时间轴</button><button data-tab="diff">版本对照</button
+      ><button data-tab="actions">调查步骤</button><button data-tab="capture">补采单</button>
+    </nav>
+    <div id="page"></div>
+    <div class="foot">
+      <span>NT-012　/　工作台交互草案　·　工单编号与关联关系为演示设定</span
+      ><span>取自 dev15 两份合成报告　·　仅本页预览，无写入</span>
+    </div>
+  </main>
+  <dialog id="modal">
+    <div class="hd">
+      <h2 id="modal-title"></h2>
+      <button id="close">关闭</button>
+    </div>
+    <div class="body" id="review-body"></div>
+  </dialog>
+  <script>
+    const sets = [
+      {
+        id: "followup-A05",
+        run: "73c8269bc6d049fea84ad86f188d6aab",
+        rec: "3e8d79a4ca6c4ae200b2c59b77e7eee7ebe4b6b87e73f555a46426ea08d9306e",
+        input: "925564b7e07e42c9f0b42f3edebd5ad1110a5e0a81f22c349760c0f136e4708b",
+        rows: [
+          {
+            id: "618406debbcc99ca5b1bfc0998544374e75239222a30504c8a374b2cf2bf498c",
+            role: "observation",
+            topic: "/demo/scan",
+            ch: 1,
+            seq: 10,
+            t: 1980,
+          },
+          {
+            id: "d1ecc95c70e7318685ab4a25d9d4e156f8d16ed0b467575aa3e01a4102a82fd7",
+            role: "rosout",
+            topic: "/rosout",
+            ch: 7,
+            seq: 0,
+            t: 1992,
+          },
+          {
+            id: "12dc04da58730e131d64e60f481b6597a3a5c9f9ca6e1992fbf7443ad1ff386a",
+            role: "monitor",
+            topic: "/demo/collision_monitor_state",
+            ch: 8,
+            seq: 0,
+            t: 1995,
+          },
+          {
+            id: "6b7b4115e6a61ae40b62a3ac5cd83ca839e4622d1d166668672693c8456880ab",
+            role: "smoothed",
+            topic: "/demo/cmd_vel_smoothed",
+            ch: 3,
+            seq: 10,
+            t: 2000,
+          },
+          {
+            id: "9be03f02b7da5c122773ac2d2e35b6458466261255155244f47f73a9a47b5129",
+            role: "output",
+            topic: "/demo/cmd_vel",
+            ch: 4,
+            seq: 10,
+            t: 2000,
+          },
+          {
+            id: "d3a78533e34da5f2820c77e75e247c2404e3eb86fb85bd47f7895186fa2f7d6d",
+            role: "odometry",
+            topic: "/demo/odom",
+            ch: 5,
+            seq: 11,
+            t: 2100,
+          },
+        ],
+        steps: [
+          "inspect_recording",
+          "inspect_clock",
+          "trace_velocity_chain",
+          "inspect_observation",
+          "inspect_navigation",
+          "inspect_tf_log",
+          "submit",
+        ],
+        streams: ["/demo/collision_monitor_state", "/demo/scan", "/tf", "/tf_static", "/rosout"],
+      },
+      {
+        id: "TF-covered",
+        run: "687cdb68a4b34525a61b11fd55c59a08",
+        rec: "eefe6ef75492a2e05c4278af3da54bf6f202209141f7cf30604fc1516ed4f852",
+        input: "7e81e507ff9b08c35a9419991e53991dd43826d6b8eb00f8ca4e22e0e58e3db1",
+        rows: [
+          {
+            id: "9d6903f158cd6607888a18a77326aabd9a6d0a56fd1330d221fa6140eb31abfc",
+            role: "observation",
+            topic: "/demo/scan",
+            ch: 1,
+            seq: 10,
+            t: 1980,
+          },
+          {
+            id: "074dfead1c534a5f8cd6d7d2ac407b9182157df9c70a9fa16a170c5047c45afb",
+            role: "tf",
+            topic: "/tf",
+            ch: 9,
+            seq: 1,
+            t: 1991,
+          },
+          {
+            id: "20ca9624c7b70a3cce4f9e9fa246ec9027cb6670a9990f006ac56835873162c0",
+            role: "rosout",
+            topic: "/rosout",
+            ch: 7,
+            seq: 0,
+            t: 1992,
+          },
+          {
+            id: "55b3ada3fc521068e0e29d2113fad260b10626daecb3501592ccca299df1f658",
+            role: "monitor",
+            topic: "/demo/collision_monitor_state",
+            ch: 8,
+            seq: 0,
+            t: 1995,
+          },
+          {
+            id: "765f8c878a875040a3aba0e8eda4063e6703017f179f8bfcc35fa60c24ba7c8a",
+            role: "smoothed",
+            topic: "/demo/cmd_vel_smoothed",
+            ch: 3,
+            seq: 10,
+            t: 2000,
+          },
+          {
+            id: "3cd13bd550fc82e79c502fccd1c1311e25d016ef2bfa06495da474be6daf7176",
+            role: "output",
+            topic: "/demo/cmd_vel",
+            ch: 4,
+            seq: 10,
+            t: 2000,
+          },
+          {
+            id: "9a796fa75e5c9b447393631ab4964371365f77fb21e04a7d8ef9b71a48652d5d",
+            role: "odometry",
+            topic: "/demo/odom",
+            ch: 5,
+            seq: 11,
+            t: 2100,
+          },
+        ],
+        steps: [
+          "inspect_recording",
+          "inspect_clock",
+          "trace_velocity_chain",
+          "inspect_observation",
+          "inspect_navigation",
+          "inspect_tf_chain",
+          "submit",
+        ],
+        streams: ["/demo/collision_monitor_state", "/demo/scan", "/rosout"],
+      },
+    ];
+    const $ = (id) => document.getElementById(id);
+    let tab = "evidence",
+      v = 1,
+      chosen = "output";
+    const info = {
+      observation: [
+        "激光扫描",
+        "观测年龄 35 ms",
+        "消息头为 1960 ms，录制时间为 1980 ms。到监测事件时，扫描年龄仍低于 500 ms 超时阈值。",
+      ],
+      tf: [
+        "动态变换",
+        "最新样本 1990 ms",
+        "这条变换于 1991 ms 录入。结合上一条样本，动态边覆盖 1940–1990 ms。给定查询时刻 1985 ms 在范围内。",
+      ],
+      rosout: [
+        "TF 错误日志",
+        "监测事件前 3 ms",
+        "日志与目标帧对相符。共享日志源无法确认实际调用者，不能据此认定停车由 TF 失败引起。",
+      ],
+      monitor: [
+        "碰撞监测器",
+        "报告 invalid source",
+        "监测器请求停车。事件只说明观测源无效，仍需核对接收时间、变换与其他启用源。",
+      ],
+      smoothed: [
+        "平滑速度指令",
+        "仍为 0.40 m/s",
+        "同一录制时刻平滑指令仍为正，而最终输出为零。两者之间出现可观察的变化。",
+      ],
+      output: [
+        "底盘速度输出",
+        "首次归零",
+        "1900 ms 时输出为 0.40 m/s。2000 ms 时输出首次归零，同刻平滑指令仍为 0.40 m/s。可以定位变化边界，具体原因待查。",
+      ],
+      odometry: [
+        "里程计反馈",
+        "开始持续静止",
+        "里程计在 2100 ms 开始持续报告静止，晚于输出归零 100 ms。时间差本身不能证明故障。",
+      ],
+    };
+    function textFor(key) {
+      return v
+        ? {
+            summary:
+              "变换链在给定查询时刻可计算，但存在邻近 TF 错误。还需核实节点实际接收和查询结果。",
+            action: "补充节点查询返回值、接收顺序、缓存范围与等待耗时，核对日志调用者。",
+          }[key]
+        : {
+            summary:
+              "最近扫描仍在有效期内，监测事件前有 TF 错误。缺少变换链和实际查询时刻，暂不能确认调用者。",
+            action: "保留实际查询时刻、调用者、源帧和目标帧，并补齐查询两侧的变换记录。",
+          }[key];
+    }
+    function jump(next, idx = v, role = chosen) {
+      v = idx;
+      tab = next;
+      chosen = role;
+      $("version").value = String(v);
+      render();
+    }
+    function head(title, badge) {
+      return '<div class="hd"><h2>' + title + "</h2>" + badge + "</div>";
+    }
+    function kv(a, b) {
+      return '<div class="kv"><small>' + a + "</small><code>" + b + "</code></div>";
+    }
+    function graph(t) {
+      let result = "",
+        mark = (100 * (t - 1600)) / 900;
+      for (const [title, stop, color] of [
+        ["平滑指令", 9, "#355fd2"],
+        ["底盘输出", 4, "#c76e23"],
+        ["里程计", 5, "#00847d"],
+      ]) {
+        let line = "",
+          points = "";
+        for (let i = 0; i < 9; i++) {
+          const x = i * 100,
+            y = i >= stop ? 44 : 10;
+          line += (i ? " H" + x + " V" : "M0 ") + y;
+          points += '<circle cx="' + x + '" cy="' + y + '" r="3.8" fill="' + color + '"/>';
+        }
+        result +=
+          '<div class="track"><b>' +
+          title +
+          "</b><small>" +
+          (t >= 1600 + stop * 100 ? "0.00" : "0.40") +
+          ' m/s</small></div><div class="plot"><svg viewBox="0 0 900 54" preserveAspectRatio="none"><path stroke="' +
+          color +
+          '" stroke-width="2.1" fill="none" d="' +
+          line +
+          '"/>' +
+          points +
+          '</svg><span class="cursor" style="left:' +
+          mark +
+          '%"></span></div>';
+      }
+      return (
+        '<div class="chart">' +
+        result +
+        '<small>录制时间 · ms</small><div class="axis"><span>1600</span><span>1825</span><span>2050</span><span>2275</span><span>2500</span></div></div><div class="legend">圆点为采样记录，阶梯线用于阅读。左侧显示游标前最近一次采样，含同刻。</div>'
+      );
+    }
+    function render() {
+      const s = sets[v],
+        r = s.rows.find((x) => x.role === chosen) || s.rows.find((x) => x.role === "output");
+      chosen = r.role;
+      document
+        .querySelectorAll("[data-tab]")
+        .forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === tab));
+      const next =
+        '<div class="next"><h3>下一项复核</h3><p>' +
+        textFor("action") +
+        '</p><button class="link" data-go="capture">打开补采单　→</button></div>';
+      const loc =
+        "<details><summary>查看原始标识与摘要</summary><small>清单编号</small><code>" +
+        s.id +
+        "</code><small>调查编号</small><code>" +
+        s.run +
+        "</code><small>录制 SHA-256</small><code>" +
+        s.rec +
+        "</code><small>输入 SHA-256</small><code>" +
+        s.input +
+        "</code></details>";
+      let html = "";
+      if (tab === "evidence") {
+        html =
+          '<div class="grid"><div class="left"><div class="summary card"><h2>平滑指令与底盘输出之间出现分歧</h2><p>' +
+          textFor("summary") +
+          '</p></div><section class="card">' +
+          head("速度链时间轴", '<span class="stamp">游标　' + r.t + " ms</span>") +
+          graph(r.t) +
+          '</section><section class="card">' +
+          head("关键记录", "<small>选择记录以定位游标与证据</small>") +
+          '<div class="rows">' +
+          s.rows
+            .map(
+              (e) =>
+                '<button data-role="' +
+                e.role +
+                '" aria-pressed="' +
+                (e.role === chosen) +
+                '"><code>' +
+                e.t +
+                " ms</code><b>" +
+                info[e.role][0] +
+                "</b><span>" +
+                info[e.role][1] +
+                "</span><i>›</i></button>",
+            )
+            .join("") +
+          "</div></section></div>";
+        html +=
+          '<aside class="card" id="detail">' +
+          head("证据定位", '<span class="pill teal">V' + (v + 1) + "　·　已选记录</span>") +
+          '<div class="body" aria-live="polite"><h2>' +
+          info[r.role][0] +
+          "</h2><p>" +
+          info[r.role][2] +
+          '</p><div class="detail">' +
+          kv("录制时刻", r.t + "000000 ns") +
+          kv("话题", r.topic) +
+          kv("通道 / 序号", r.ch + " / " + r.seq) +
+          kv("证据 ID", r.id.slice(0, 12) + "…") +
+          "</div><details><summary>完整证据 ID</summary><code>" +
+          r.id +
+          "</code></details>" +
+          loc +
+          "</div>" +
+          next +
+          "</aside></div>";
+      } else if (tab === "diff") {
+        const diffs = [
+          ["资料版本", "V1　首次录制", "V2　补充变换记录"],
+          ["原清单编号", sets[0].id, sets[1].id],
+          ["判断边界", "平滑指令 → 底盘输出", "相同 · 无效源原因仍待核实"],
+          ["共有线索", "1992 ms　关联 TF 错误", "1992 ms　同类日志仍存在"],
+          ["第 6 步", "检查节点日志", "重建时序变换链"],
+          ["变换证据", "缺少变换链与查询时间", "给定 1960 / 1985 ms 可计算"],
+          ["还需要什么", "变换记录、帧对和实际调用信息", "核实接收顺序、查询返回值与缓存"],
+          [
+            "回查",
+            '<button data-open="0">查看 V1 日志</button>',
+            '<button data-open="1">查看 V2 变换</button>',
+          ],
+        ];
+        html =
+          '<section class="card">' +
+          head("两版证据有何不同", '<span class="pill">根因仍待核实</span>') +
+          '<div class="diff">' +
+          diffs.flatMap((row) => row.map((t) => "<div>" + t + "</div>")).join("") +
+          '</div><div class="body"><p>这两份合成录制派生于同一示例。V2 还增加了参数快照和查询配置，不能把差异全部归于新增的 TF 消息。现场资料需单独确认关联和时钟。</p></div></section>';
+      } else if (tab === "actions") {
+        const labels = [
+          "核对录制覆盖",
+          "核对时钟",
+          "定位指令边界",
+          "检查监测与扫描",
+          "检查导航目标",
+          v ? "重建时序变换链" : "检查变换日志",
+          "提交边界判断",
+        ];
+        html =
+          '<section class="card">' +
+          head("已提交的调查步骤 · V" + (v + 1), "<small>离线脚本　·　6 次工具调用</small>") +
+          '<div class="body">' +
+          s.steps.map((a, i) => kv("0" + (i + 1) + "　" + labels[i], a)).join("") +
+          loc +
+          '<button data-open="' +
+          v +
+          '">回查第 6 步证据　→</button></div></section>';
+      } else {
+        html =
+          '<section class="card">' +
+          head("补采单 · V" + (v + 1), '<span class="pill">仅供人工交接</span>') +
+          '<div class="body"><h2>' +
+          textFor("action") +
+          "</h2><p>参考录制范围为 [1445, 2500) ms，监测事件位于 1995 ms。" +
+          (v ? "" : "另保留启动阶段的静态变换。") +
+          '</p><div class="detail">' +
+          s.streams
+            .map((t) => kv(!v && t.startsWith("/tf") ? "建议名称，需确认" : "清单话题", t))
+            .join("") +
+          '</div><button data-go="diff">核对两版差异　→</button></div></section>';
+      }
+      $("page").innerHTML = html;
+    }
+    $("page").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.role) {
+        jump("evidence", v, b.dataset.role);
+        if (innerWidth <= 930) $("detail").scrollIntoView({ block: "center" });
+      }
+      if (b.dataset.go) jump(b.dataset.go);
+      if (b.dataset.open) {
+        const idx = Number(b.dataset.open);
+        jump("evidence", idx, idx ? "tf" : "rosout");
+      }
+    };
+    document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => jump(b.dataset.tab)));
+    $("version").onchange = (e) => jump(tab === "diff" ? "evidence" : tab, Number(e.target.value));
+    $("review").onclick = () => {
+      $("modal-title").textContent = "人工复核 · V" + (v + 1);
+      $("review-body").innerHTML =
+        '<h3>当前可支持的结论</h3><p>已定位停车边界，触发无效源的原因仍未确认。</p><div class="choice"><button>接受边界判断，继续补采</button><button>记录异议，退回复核</button><button>接受当前调查范围，结束工单</button></div><div id="preview">选择一项以预览状态变化。</div><p>设计预览不会提交决定，也不会更改原始记录。</p>';
+      const states = [
+        "工单将进入待补采。追加资料后创建新版本和新调查。",
+        "需要填写异议和证据引用，工单保留在待复核。",
+        "需要填写结案依据。结案仅结束本次调查，根因仍为未确认。",
+      ];
+      document.querySelectorAll(".choice button").forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            document
+              .querySelectorAll(".choice button")
+              .forEach((x) => x.setAttribute("aria-pressed", x === b));
+            $("preview").textContent = states[i];
+          }),
+      );
+      $("modal").showModal();
+    };
+    $("close").onclick = () => $("modal").close();
+    render();
+  </script>
+</html>

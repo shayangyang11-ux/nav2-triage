@@ -1,0 +1,48 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "migration/v1",
+      "default": "migration/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Source Version",
+      "type": "integer"
+    },
+    "target_version": {
+      "const": 2,
+      "default": 2,
+      "title": "Target Version",
+      "type": "integer"
+    },
+    "runs": {
+      "title": "Runs",
+      "type": "integer"
+    },
+    "events": {
+      "title": "Events",
+      "type": "integer"
+    },
+    "calls": {
+      "title": "Calls",
+      "type": "integer"
+    },
+    "evidence": {
+      "title": "Evidence",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "runs",
+    "events",
+    "calls",
+    "evidence"
+  ],
+  "title": "Migration",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

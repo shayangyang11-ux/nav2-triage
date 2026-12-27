@@ -1,0 +1,173 @@
+{
+  "$defs": {
+    "Engine": {
+      "additionalProperties": false,
+      "properties": {
+        "sandbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Sandbox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "const": "local_timing/v1",
+          "default": "local_timing/v1",
+          "title": "Name",
+          "type": "string"
+        },
+        "worker_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Worker Sha256",
+          "type": "string"
+        },
+        "python": {
+          "maxLength": 64,
+          "title": "Python",
+          "type": "string"
+        },
+        "wall_ms": {
+          "const": 5000,
+          "default": 5000,
+          "title": "Wall Ms",
+          "type": "integer"
+        },
+        "max_ticks": {
+          "const": 30000,
+          "default": 30000,
+          "title": "Max Ticks",
+          "type": "integer"
+        },
+        "max_scans": {
+          "const": 4096,
+          "default": 4096,
+          "title": "Max Scans",
+          "type": "integer"
+        },
+        "max_output_bytes": {
+          "const": 512,
+          "default": 512,
+          "title": "Max Output Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "worker_sha256",
+        "python"
+      ],
+      "title": "Engine",
+      "type": "object"
+    },
+    "Sandbox": {
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "const": "trusted_timing/v1",
+          "default": "trusted_timing/v1",
+          "title": "Policy",
+          "type": "string"
+        },
+        "backend": {
+          "enum": [
+            "windows_job",
+            "linux_rlimit"
+          ],
+          "title": "Backend",
+          "type": "string"
+        },
+        "architecture": {
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+          "title": "Architecture",
+          "type": "string"
+        },
+        "interpreter_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Interpreter Sha256",
+          "type": "string"
+        },
+        "supervisor_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Supervisor Sha256",
+          "type": "string"
+        },
+        "memory_mib": {
+          "const": 128,
+          "default": 128,
+          "title": "Memory Mib",
+          "type": "integer"
+        },
+        "cpu_seconds": {
+          "const": 2,
+          "default": 2,
+          "title": "Cpu Seconds",
+          "type": "integer"
+        },
+        "max_input_bytes": {
+          "const": 262144,
+          "default": 262144,
+          "title": "Max Input Bytes",
+          "type": "integer"
+        },
+        "parent_exit_cleanup": {
+          "const": true,
+          "default": true,
+          "title": "Parent Exit Cleanup",
+          "type": "boolean"
+        },
+        "network_isolated": {
+          "const": false,
+          "default": false,
+          "title": "Network Isolated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "backend",
+        "architecture",
+        "interpreter_sha256",
+        "supervisor_sha256"
+      ],
+      "title": "Sandbox",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "experiment-environment/v1",
+      "default": "experiment-environment/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "engine": {
+      "$ref": "#/$defs/Engine"
+    },
+    "verified": {
+      "title": "Verified",
+      "type": "boolean"
+    },
+    "issue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Issue"
+    }
+  },
+  "required": [
+    "engine",
+    "verified",
+    "issue"
+  ],
+  "title": "EnvironmentCheck",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

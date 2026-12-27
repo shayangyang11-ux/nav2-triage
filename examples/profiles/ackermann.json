@@ -1,0 +1,5 @@
+{
+  "version": "motion/v1",
+  "kinematics": "ackermann",
+  "odometry_source": "measured"
+}

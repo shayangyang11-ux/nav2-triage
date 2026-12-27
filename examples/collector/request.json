@@ -1,0 +1,15 @@
+{
+  "schema_version": "collector-request/v1",
+  "task_id": "amr-01-rescan",
+  "device_id": "amr-01",
+  "duration_s": 45,
+  "max_bytes": 134217728,
+  "roles": [
+    "upstream",
+    "smoothed",
+    "output",
+    "odometry",
+    "monitor",
+    "observation"
+  ]
+}

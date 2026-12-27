@@ -1,0 +1,183 @@
+{
+  "$defs": {
+    "Measurement": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_-]{0,47}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "candidate_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Candidate Sha256",
+          "type": "string"
+        },
+        "original": {
+          "$ref": "#/$defs/TimingResult"
+        },
+        "candidate": {
+          "$ref": "#/$defs/TimingResult"
+        },
+        "normal": {
+          "$ref": "#/$defs/TimingResult"
+        },
+        "blackout": {
+          "$ref": "#/$defs/TimingResult"
+        },
+        "before": {
+          "additionalProperties": {
+            "maximum": 4096,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "repeated_header",
+              "late_on_arrival",
+              "arrival_gap",
+              "clock_regression",
+              "unresolved"
+            ]
+          },
+          "title": "Before",
+          "type": "object"
+        },
+        "after": {
+          "additionalProperties": {
+            "maximum": 4096,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "enum": [
+              "repeated_header",
+              "late_on_arrival",
+              "arrival_gap",
+              "clock_regression",
+              "unresolved"
+            ]
+          },
+          "title": "After",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "candidate_sha256",
+        "original",
+        "candidate",
+        "normal",
+        "blackout",
+        "before",
+        "after"
+      ],
+      "title": "Measurement",
+      "type": "object"
+    },
+    "TimingResult": {
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "const": "timing_model_only",
+          "title": "Scope",
+          "type": "string"
+        },
+        "ticks": {
+          "maximum": 30000,
+          "minimum": 1,
+          "title": "Ticks",
+          "type": "integer"
+        },
+        "stale_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Stale Ticks",
+          "type": "integer"
+        },
+        "arrival_gap_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Arrival Gap Ticks",
+          "type": "integer"
+        },
+        "recent_arrival_stale_ticks": {
+          "maximum": 30000,
+          "minimum": 0,
+          "title": "Recent Arrival Stale Ticks",
+          "type": "integer"
+        },
+        "first_stale_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Stale Ns"
+        },
+        "max_age_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Age Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "ticks",
+        "stale_ticks",
+        "arrival_gap_ticks",
+        "recent_arrival_stale_ticks",
+        "first_stale_ns",
+        "max_age_ns"
+      ],
+      "title": "TimingResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "timing-reference/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "suite_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Suite Sha256",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^[a-zA-Z0-9.+_-]{1,64}$",
+      "title": "Version",
+      "type": "string"
+    },
+    "worker_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Worker Sha256",
+      "type": "string"
+    },
+    "rows": {
+      "items": {
+        "$ref": "#/$defs/Measurement"
+      },
+      "maxItems": 12,
+      "minItems": 6,
+      "title": "Rows",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "suite_sha256",
+    "version",
+    "worker_sha256",
+    "rows"
+  ],
+  "title": "TimingReference",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

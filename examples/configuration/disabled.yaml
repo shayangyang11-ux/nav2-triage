@@ -1,0 +1,13 @@
+/demo/collision_monitor:
+  ros__parameters:
+    base_frame_id: base_link
+    state_topic: collision_monitor_state
+    source_timeout: 0.5
+    observation_sources: [front]
+    front.type: scan
+    front.topic: scan
+    polygons: [FrontStop]
+    FrontStop.type: polygon
+    FrontStop.action_type: stop
+    FrontStop.enabled: false
+    FrontStop.points: "[[0.0, 0.3], [0.4, 0.3], [0.4, -0.3], [0.0, -0.3]]"

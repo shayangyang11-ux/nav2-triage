@@ -1,0 +1,208 @@
+{
+  "$defs": {
+    "StepCost": {
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "minimum": 0,
+          "title": "Step",
+          "type": "integer"
+        },
+        "offered": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "title": "Offered",
+          "type": "array"
+        },
+        "ranked": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "title": "Ranked",
+          "type": "array"
+        },
+        "selected": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected"
+        },
+        "outcome": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Outcome",
+          "type": "string"
+        },
+        "attempts": {
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "executions": {
+          "minimum": 0,
+          "title": "Executions",
+          "type": "integer"
+        },
+        "cache_hit": {
+          "title": "Cache Hit",
+          "type": "boolean"
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "model_us": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Us"
+        },
+        "tool_us": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Tool Us"
+        },
+        "input_units": {
+          "minimum": 0,
+          "title": "Input Units",
+          "type": "integer"
+        },
+        "output_units": {
+          "minimum": 0,
+          "title": "Output Units",
+          "type": "integer"
+        },
+        "cost_microcny": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cost Microcny"
+        },
+        "cost_microusd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cost Microusd"
+        }
+      },
+      "required": [
+        "step",
+        "offered",
+        "ranked",
+        "selected",
+        "outcome",
+        "attempts",
+        "executions",
+        "cache_hit",
+        "elapsed_ms",
+        "model_us",
+        "tool_us",
+        "input_units",
+        "output_units",
+        "cost_microcny",
+        "cost_microusd"
+      ],
+      "title": "StepCost",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "runtime/v1",
+      "default": "runtime/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "accounting": {
+      "enum": [
+        "offline_bytes",
+        "provider_tokens"
+      ],
+      "title": "Accounting",
+      "type": "string"
+    },
+    "outcome": {
+      "enum": [
+        "submitted",
+        "collected",
+        "failed",
+        "refused",
+        "cancelled"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "reason": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Reason",
+      "type": "string"
+    },
+    "usage_known": {
+      "title": "Usage Known",
+      "type": "boolean"
+    },
+    "elapsed_ms": {
+      "minimum": 0,
+      "title": "Elapsed Ms",
+      "type": "integer"
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/StepCost"
+      },
+      "title": "Steps",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "accounting",
+    "outcome",
+    "reason",
+    "usage_known",
+    "elapsed_ms",
+    "steps"
+  ],
+  "title": "Ledger",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

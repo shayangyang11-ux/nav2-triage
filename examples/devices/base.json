@@ -1,0 +1,8 @@
+{
+  "schema_version": "device/v1",
+  "device_id": "bench-base-01",
+  "kind": "mobile_base",
+  "capabilities": ["motion_control", "odometry"],
+  "adapters": ["ros2_mcap"],
+  "plugins": ["nav2_d01"]
+}

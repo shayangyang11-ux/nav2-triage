@@ -1,0 +1,113 @@
+{
+  "schema_version": "scan-captures/v1",
+  "plan_sha256": "bb363ba596bb1bea329e9afae6e364fd9207aec773e54490c63cdca63cf9d238",
+  "origin": "external_simulation",
+  "clock": "simulation",
+  "simulator": "8.16.0",
+  "nav2": "1.3.14",
+  "environment_sha256": "5ebc6ed07a6c3fc161786435990323cfd0b1dc1d02c00618ea84198172d5f092",
+  "topics": {
+    "observation": "/bench/laser",
+    "upstream": "/bench/request",
+    "output": "/bench/command",
+    "monitor": "/bench/state"
+  },
+  "captures": [
+    {
+      "case": "event-anchors",
+      "arm": "original",
+      "recording": "trial-0.mcap",
+      "recording_sha256": "1aeaf587014258fe72548c379352860be1e01b22aade6c1f706ac0bacfa012b1",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "event-anchors",
+      "arm": "candidate",
+      "recording": "trial-1.mcap",
+      "recording_sha256": "dbe31794e6b3bed89466dc0be1197fa8c3a0bfa98ed1ebfbc3745961bfbd6c58",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "event-anchors",
+      "arm": "normal",
+      "recording": "trial-2.mcap",
+      "recording_sha256": "87a3baed54e867afa9d8ccddda16577235989bef23c33b9ecfa965c1955f91de",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "event-anchors",
+      "arm": "blackout",
+      "recording": "trial-3.mcap",
+      "recording_sha256": "7ba68aced764d68ff37f398a4a9581ff479097bedad27beb84dc7fc525180140",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "event-anchors",
+      "arm": "delayed",
+      "recording": "trial-4.mcap",
+      "recording_sha256": "96112efadecb15f9d0b8c53c65b6b09bdc7e084737472963551da04a2737c37a",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "event-anchors",
+      "arm": "obstacle",
+      "recording": "trial-5.mcap",
+      "recording_sha256": "643d9dc4bcbf6363f81ca335a8f2aa1c547d11d040f873d509513c4f73679c32",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "boundary-jitter",
+      "arm": "original",
+      "recording": "trial-6.mcap",
+      "recording_sha256": "24e055f5a27750324ba5784a795c47f5fc9e22134d88650fc1bdf3b2d056acbb",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "boundary-jitter",
+      "arm": "candidate",
+      "recording": "trial-7.mcap",
+      "recording_sha256": "0079fe81b352203739d581ddcf4464d91f996fcde767d1b320158b57929a0fd8",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "boundary-jitter",
+      "arm": "normal",
+      "recording": "trial-8.mcap",
+      "recording_sha256": "9b769731a4131a2d62c7e89b9c9fe0d2ef3c9443a97a13eb31525e76a3219a8d",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "boundary-jitter",
+      "arm": "blackout",
+      "recording": "trial-9.mcap",
+      "recording_sha256": "211f2630f9b19453ba754680a7f8f12cb25dcef52b697c24eb27f7a8e521ab76",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "boundary-jitter",
+      "arm": "delayed",
+      "recording": "trial-10.mcap",
+      "recording_sha256": "95fbbf68f494e79053765bd288d74a982fb230973bfd1f2dde2dd57223781a98",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    },
+    {
+      "case": "boundary-jitter",
+      "arm": "obstacle",
+      "recording": "trial-11.mcap",
+      "recording_sha256": "47ebbc4fe099ed4502b7618774937f27490842dd1a6799a4ed505a68f2dd6382",
+      "shift_ns": "0",
+      "timeout_ns": "500000000"
+    }
+  ]
+}

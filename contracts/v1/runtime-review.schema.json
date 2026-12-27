@@ -1,0 +1,1071 @@
+{
+  "$defs": {
+    "Assessment": {
+      "additionalProperties": false,
+      "properties": {
+        "input_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Sha256",
+          "type": "string"
+        },
+        "file_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "File Sha256",
+          "type": "string"
+        },
+        "review": {
+          "$ref": "#/$defs/ConfigurationReview"
+        },
+        "observation": {
+          "$ref": "#/$defs/Observation"
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        }
+      },
+      "required": [
+        "input_sha256",
+        "file_sha256",
+        "review",
+        "observation",
+        "decision"
+      ],
+      "title": "Assessment",
+      "type": "object"
+    },
+    "Change": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Value"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Value"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "field",
+        "before",
+        "after"
+      ],
+      "title": "Change",
+      "type": "object"
+    },
+    "Commit": {
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+      "type": "string"
+    },
+    "ConfigIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "snapshot_missing",
+            "event_unavailable",
+            "node_missing",
+            "parameter_missing",
+            "topic_mismatch",
+            "source_unmapped",
+            "source_disabled",
+            "source_ambiguous",
+            "frame_mismatch",
+            "timeout_mismatch",
+            "zones_mismatch",
+            "zone_unknown",
+            "zone_disabled",
+            "zone_not_stop",
+            "no_timeout_source",
+            "multiple_sources",
+            "source_not_responsible"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "setting": {
+          "title": "Setting",
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected"
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actual"
+        }
+      },
+      "required": [
+        "code",
+        "setting"
+      ],
+      "title": "ConfigIssue",
+      "type": "object"
+    },
+    "ConfigurationReview": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "monitor-review/v1",
+          "default": "monitor-review/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "consistent",
+            "missing",
+            "conflict",
+            "limited"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "selected_source": {
+          "anyOf": [
+            {
+              "maxLength": 96,
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Selected Source"
+        },
+        "timeout_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,18})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Timeout Ns"
+        },
+        "stop_zones": {
+          "items": {
+            "maxLength": 96,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Stop Zones",
+          "type": "array"
+        },
+        "active_sources": {
+          "items": {
+            "maxLength": 96,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Active Sources",
+          "type": "array"
+        },
+        "timeout_sources": {
+          "items": {
+            "maxLength": 96,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Timeout Sources",
+          "type": "array"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/ConfigIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "selected_source",
+        "timeout_ns",
+        "stop_zones",
+        "active_sources",
+        "timeout_sources",
+        "issues"
+      ],
+      "title": "ConfigurationReview",
+      "type": "object"
+    },
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "enum": [
+            "no_stop_observed",
+            "expected_stop",
+            "boundary_localized",
+            "mechanism_supported",
+            "inconclusive"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "boundary": {
+          "anyOf": [
+            {
+              "enum": [
+                "upstream_to_smoothed",
+                "upstream_to_arbiter",
+                "upstream_to_output",
+                "smoothed_to_arbiter",
+                "arbiter_to_smoothed",
+                "smoothed_to_output",
+                "arbiter_to_output",
+                "output_to_odometry"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Boundary"
+        },
+        "limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "next_steps": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Next Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "verdict",
+        "reason"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "Definition": {
+      "additionalProperties": false,
+      "properties": {
+        "layer": {
+          "title": "Layer",
+          "type": "integer"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "literal": {
+          "title": "Literal",
+          "type": "string"
+        }
+      },
+      "required": [
+        "layer",
+        "line",
+        "literal"
+      ],
+      "title": "Definition",
+      "type": "object"
+    },
+    "Impact": {
+      "enum": [
+        "unresolved",
+        "decision_changed",
+        "observation_changed",
+        "review_changed",
+        "settings_changed",
+        "same_supported_settings"
+      ],
+      "type": "string"
+    },
+    "Inputs": {
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "$ref": "#/$defs/Commit"
+        },
+        "launch": {
+          "title": "Launch",
+          "type": "string"
+        },
+        "launch_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Launch Sha256",
+          "type": "string"
+        },
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/Origin"
+          },
+          "title": "Layers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "commit",
+        "launch",
+        "launch_sha256",
+        "node",
+        "layers"
+      ],
+      "title": "Inputs",
+      "type": "object"
+    },
+    "LaunchTrace": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "launch-trace/v1",
+          "default": "launch-trace/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "const": "static_launch_only",
+          "default": "static_launch_only",
+          "title": "Scope",
+          "type": "string"
+        },
+        "inputs": {
+          "$ref": "#/$defs/Inputs"
+        },
+        "parameters": {
+          "$ref": "#/$defs/ParameterDiff"
+        },
+        "resolutions": {
+          "items": {
+            "$ref": "#/$defs/Resolution"
+          },
+          "title": "Resolutions",
+          "type": "array"
+        },
+        "review_required": {
+          "title": "Review Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "inputs",
+        "parameters",
+        "resolutions",
+        "review_required"
+      ],
+      "title": "LaunchTrace",
+      "type": "object"
+    },
+    "Match": {
+      "enum": [
+        "consistent",
+        "conflict",
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "Monitor": {
+      "additionalProperties": false,
+      "properties": {
+        "action_type": {
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Action Type",
+          "type": "integer"
+        },
+        "polygon_name": {
+          "maxLength": 128,
+          "title": "Polygon Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_type",
+        "polygon_name"
+      ],
+      "title": "Monitor",
+      "type": "object"
+    },
+    "MonitorReadback": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "monitor-readback/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "device_id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "node": {
+          "maxLength": 256,
+          "pattern": "^(/[A-Za-z_][A-Za-z0-9_]*)+$",
+          "title": "Node",
+          "type": "string"
+        },
+        "ros_distro": {
+          "const": "jazzy",
+          "title": "Ros Distro",
+          "type": "string"
+        },
+        "domain_id": {
+          "maximum": 232,
+          "minimum": 0,
+          "title": "Domain Id",
+          "type": "integer"
+        },
+        "start_unix_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Unix Ns",
+          "type": "string"
+        },
+        "end_unix_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Unix Ns",
+          "type": "string"
+        },
+        "software_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Version"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deployment_commit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Commit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "values": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Scalar"
+              },
+              {
+                "items": {
+                  "maxLength": 96,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "schema_version",
+        "device_id",
+        "node",
+        "ros_distro",
+        "domain_id",
+        "start_unix_ns",
+        "end_unix_ns",
+        "software_version",
+        "deployment_commit",
+        "values"
+      ],
+      "title": "MonitorReadback",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "fresh",
+            "stale",
+            "disabled",
+            "uncertain",
+            "missing",
+            "blocked"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "monitor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Monitor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "scan_age_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scan Age Ns"
+        },
+        "nearest_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nearest M"
+        },
+        "issue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issue"
+        },
+        "evidence_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "Origin": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "launch_line": {
+          "title": "Launch Line",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "yaml",
+            "inline",
+            "other_node"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "sha256",
+        "launch_line",
+        "kind"
+      ],
+      "title": "Origin",
+      "type": "object"
+    },
+    "ParameterDiff": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "monitor-diff/v1",
+          "default": "monitor-diff/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "scope": {
+          "const": "same_recording_only",
+          "default": "same_recording_only",
+          "title": "Scope",
+          "type": "string"
+        },
+        "run_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "incident_id": {
+          "title": "Incident Id",
+          "type": "string"
+        },
+        "rules": {
+          "$ref": "#/$defs/Rules"
+        },
+        "recording_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Recording Sha256",
+          "type": "string"
+        },
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "baseline": {
+          "$ref": "#/$defs/Assessment"
+        },
+        "candidate": {
+          "$ref": "#/$defs/Assessment"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/Change"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "impact": {
+          "$ref": "#/$defs/Impact"
+        },
+        "attention": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Attention",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "incident_id",
+        "rules",
+        "recording_sha256",
+        "node",
+        "baseline",
+        "candidate",
+        "changes",
+        "impact",
+        "attention"
+      ],
+      "title": "ParameterDiff",
+      "type": "object"
+    },
+    "ParameterRow": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "incident": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "launch": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "observed": {
+          "$ref": "#/$defs/Scalar"
+        },
+        "risk": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Risk"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "same",
+            "different",
+            "added",
+            "removed",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "incident",
+        "launch",
+        "observed",
+        "risk",
+        "status"
+      ],
+      "title": "ParameterRow",
+      "type": "object"
+    },
+    "Resolution": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/Value"
+        },
+        "definitions": {
+          "items": {
+            "$ref": "#/$defs/Definition"
+          },
+          "title": "Definitions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "field",
+        "key",
+        "result",
+        "definitions"
+      ],
+      "title": "Resolution",
+      "type": "object"
+    },
+    "Risk": {
+      "enum": [
+        "longer_source_timeout",
+        "timeout_disabled",
+        "source_disabled",
+        "stop_zone_reduced"
+      ],
+      "type": "string"
+    },
+    "Rules": {
+      "additionalProperties": false,
+      "description": "Engineering defaults for the synthetic baseline, not vehicle-specific calibration.",
+      "properties": {
+        "version": {
+          "default": "d01/1.2",
+          "enum": [
+            "d01/1.0",
+            "d01/1.1",
+            "d01/1.2"
+          ],
+          "title": "Version",
+          "type": "string"
+        },
+        "source": {
+          "const": "synthetic_baseline",
+          "default": "synthetic_baseline",
+          "title": "Source",
+          "type": "string"
+        },
+        "zero_linear_m_s": {
+          "default": 0.01,
+          "title": "Zero Linear M S",
+          "type": "number"
+        },
+        "zero_angular_rad_s": {
+          "default": 0.02,
+          "title": "Zero Angular Rad S",
+          "type": "number"
+        },
+        "min_stop_ns": {
+          "default": "200000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Min Stop Ns",
+          "type": "string"
+        },
+        "max_gap_ns": {
+          "default": "150000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Gap Ns",
+          "type": "string"
+        },
+        "alignment_ns": {
+          "default": "50000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Alignment Ns",
+          "type": "string"
+        },
+        "max_response_ns": {
+          "default": "250000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Response Ns",
+          "type": "string"
+        },
+        "max_goal_age_ns": {
+          "default": "1000000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Goal Age Ns",
+          "type": "string"
+        }
+      },
+      "title": "Rules",
+      "type": "object"
+    },
+    "Scalar": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Timing": {
+      "enum": [
+        "within",
+        "before",
+        "after",
+        "overlap",
+        "incomparable"
+      ],
+      "type": "string"
+    },
+    "Value": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "origin": {
+          "enum": [
+            "explicit",
+            "inherited",
+            "default"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Line"
+        }
+      },
+      "required": [
+        "value",
+        "origin",
+        "line"
+      ],
+      "title": "Value",
+      "type": "object"
+    },
+    "Version": {
+      "pattern": "^[a-zA-Z0-9_.+/-]{1,96}$",
+      "type": "string"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "runtime-review/v1",
+      "default": "runtime-review/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "readback_only",
+      "default": "readback_only",
+      "title": "Scope",
+      "type": "string"
+    },
+    "trace": {
+      "$ref": "#/$defs/LaunchTrace"
+    },
+    "sample": {
+      "$ref": "#/$defs/MonitorReadback"
+    },
+    "sample_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Sample Sha256",
+      "type": "string"
+    },
+    "incident_device": {
+      "anyOf": [
+        {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Incident Device"
+    },
+    "incident_version": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Version"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "incident_window": {
+      "$ref": "#/$defs/Window"
+    },
+    "incident_clock": {
+      "enum": [
+        "system",
+        "simulation",
+        "unknown"
+      ],
+      "title": "Incident Clock",
+      "type": "string"
+    },
+    "shared_system_clock": {
+      "title": "Shared System Clock",
+      "type": "boolean"
+    },
+    "timing": {
+      "$ref": "#/$defs/Timing"
+    },
+    "version_declaration": {
+      "$ref": "#/$defs/Match"
+    },
+    "commit_declaration": {
+      "$ref": "#/$defs/Match"
+    },
+    "rows": {
+      "items": {
+        "$ref": "#/$defs/ParameterRow"
+      },
+      "title": "Rows",
+      "type": "array"
+    },
+    "review_required": {
+      "title": "Review Required",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "trace",
+    "sample",
+    "sample_sha256",
+    "incident_device",
+    "incident_version",
+    "incident_window",
+    "incident_clock",
+    "shared_system_clock",
+    "timing",
+    "version_declaration",
+    "commit_declaration",
+    "rows",
+    "review_required"
+  ],
+  "title": "RuntimeReview",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

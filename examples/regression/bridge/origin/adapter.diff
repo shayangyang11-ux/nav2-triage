@@ -1,0 +1,9 @@
+--- a/scan_bridge.py
++++ b/scan_bridge.py
+@@ -14,5 +14,4 @@
+     def forward(self, msg: LaserScan):
+         if self.first_stamp is None:
+             self.first_stamp = msg.header.stamp
+-        msg.header.stamp = self.first_stamp
+         self.output.publish(msg)
+

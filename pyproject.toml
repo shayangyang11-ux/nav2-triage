@@ -1,0 +1,76 @@
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[project]
+name = "nav2-triage"
+version = "0.1.0.dev47"
+description = "Bounded offline investigation of ROS 2 Nav2 navigation incidents"
+requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "fastapi>=0.115,<1",
+    "python-multipart>=0.0.20,<1",
+    "uvicorn>=0.34,<1",
+    "mcap>=1.7,<2",
+    "mcap-ros2-support>=0.7,<1",
+    "pydantic>=2.12,<3",
+    "pyyaml>=6.0.2,<7",
+    "typer>=0.29.5,<1",
+    "zstandard>=0.23,<1",
+]
+
+[project.scripts]
+nav2-triage = "nav2_triage.bootstrap:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28,<1",
+    "import-linter>=2.3,<3",
+    "jsonschema>=4.23,<5",
+    "pyright>=1.1.400,<2",
+    "pytest>=8.3,<10",
+    "ruff>=0.11,<1",
+    "types-pyyaml>=6.0,<7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4","E7","E9","F","W","I","B","UP","RUF"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+include = ["src"]
+venvPath = "."
+venv = ".venv"
+
+[tool.importlinter]
+root_package = "nav2_triage"
+
+[[tool.importlinter.contracts]]
+name = "Application and domain remain independent of delivery and IO"
+type = "layers"
+layers = [
+    "nav2_triage.bootstrap",
+    "nav2_triage.interfaces | nav2_triage.adapters",
+    "nav2_triage.application",
+    "nav2_triage.diagnostics | nav2_triage.harness",
+    "nav2_triage.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "The harness has no navigation or deployment dependency"
+type = "forbidden"
+source_modules = ["nav2_triage.harness"]
+forbidden_modules = ["nav2_triage.domain"]

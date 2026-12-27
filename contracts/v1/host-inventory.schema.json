@@ -1,0 +1,237 @@
+{
+  "$defs": {
+    "PublishedTopic": {
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "maxLength": 512,
+          "pattern": "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$",
+          "title": "Topic",
+          "type": "string"
+        },
+        "types": {
+          "items": {
+            "maxLength": 256,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*/(msg/|action/|srv/)?[A-Za-z][A-Za-z0-9_]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Types",
+          "type": "array"
+        },
+        "publishers": {
+          "minimum": 1,
+          "title": "Publishers",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "topic",
+        "types",
+        "publishers"
+      ],
+      "title": "PublishedTopic",
+      "type": "object"
+    },
+    "UsbDevice": {
+      "additionalProperties": false,
+      "properties": {
+        "port": {
+          "maxLength": 64,
+          "pattern": "^[0-9]+-[0-9]+(\\.[0-9]+)*$",
+          "title": "Port",
+          "type": "string"
+        },
+        "usb_id": {
+          "pattern": "^[0-9a-f]{4}:[0-9a-f]{4}$",
+          "title": "Usb Id",
+          "type": "string"
+        },
+        "ttys": {
+          "items": {
+            "pattern": "^tty[A-Za-z0-9_.-]{1,48}$",
+            "type": "string"
+          },
+          "title": "Ttys",
+          "type": "array"
+        }
+      },
+      "required": [
+        "port",
+        "usb_id",
+        "ttys"
+      ],
+      "title": "UsbDevice",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "host-inventory/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device_id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "observed_unix_s": {
+      "minimum": 0,
+      "title": "Observed Unix S",
+      "type": "integer"
+    },
+    "board": {
+      "anyOf": [
+        {
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\u2028-\\u202e\\u2066-\\u2069]{1,128}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Board"
+    },
+    "architecture": {
+      "anyOf": [
+        {
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\u2028-\\u202e\\u2066-\\u2069]{1,128}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Architecture"
+    },
+    "os": {
+      "anyOf": [
+        {
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\u2028-\\u202e\\u2066-\\u2069]{1,128}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Os"
+    },
+    "memory_mib": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Memory Mib"
+    },
+    "root_device": {
+      "anyOf": [
+        {
+          "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\\u2028-\\u202e\\u2066-\\u2069]{1,128}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Root Device"
+    },
+    "root_medium": {
+      "enum": [
+        "SD",
+        "MMC",
+        "unknown"
+      ],
+      "title": "Root Medium",
+      "type": "string"
+    },
+    "usb": {
+      "items": {
+        "$ref": "#/$defs/UsbDevice"
+      },
+      "title": "Usb",
+      "type": "array"
+    },
+    "ros_installations": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_]{0,63}$",
+        "type": "string"
+      },
+      "title": "Ros Installations",
+      "type": "array"
+    },
+    "ros_version": {
+      "anyOf": [
+        {
+          "enum": [
+            "1",
+            "2"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ros Version"
+    },
+    "ros_distro": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ros Distro"
+    },
+    "graph_status": {
+      "enum": [
+        "not_requested",
+        "unknown_environment",
+        "timeout",
+        "unavailable",
+        "unrecognized",
+        "too_large",
+        "observed"
+      ],
+      "title": "Graph Status",
+      "type": "string"
+    },
+    "published": {
+      "items": {
+        "$ref": "#/$defs/PublishedTopic"
+      },
+      "title": "Published",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "device_id",
+    "observed_unix_s",
+    "board",
+    "architecture",
+    "os",
+    "memory_mib",
+    "root_device",
+    "root_medium",
+    "usb",
+    "ros_installations",
+    "ros_version",
+    "ros_distro",
+    "graph_status",
+    "published"
+  ],
+  "title": "HostInventory",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

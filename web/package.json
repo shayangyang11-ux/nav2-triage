@@ -1,0 +1,29 @@
+{
+  "name": "nav2-triage-workbench",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "typegen": "openapi-typescript openapi.json -o src/shared/api.d.ts",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build",
+    "format": "prettier --write src --ignore-path .prettierignore"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.80.0",
+    "echarts": "^6.0.0",
+    "lucide-react": "^0.540.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "openapi-typescript": "^7.9.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0",
+    "prettier": "^3.6.2"
+  }
+}

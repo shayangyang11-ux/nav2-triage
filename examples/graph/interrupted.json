@@ -1,0 +1,95 @@
+{
+  "schema_version": "driver-snapshot/v1",
+  "device_id": "graph-demo",
+  "observed_unix_s": 1700030240,
+  "ros_version": "2",
+  "ros_distro": "jazzy",
+  "domain_id": 25,
+  "packages": {},
+  "mcap_writer": true,
+  "graph_status": "observed",
+  "topics": {
+    "/lab/nav": [
+      {
+        "direction": "publisher",
+        "node": "/lab/controller",
+        "message_type": "geometry_msgs/msg/Twist",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      },
+      {
+        "direction": "subscriber",
+        "node": "/lab/smoother",
+        "message_type": "geometry_msgs/msg/Twist",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      }
+    ],
+    "/lab/smooth": [
+      {
+        "direction": "publisher",
+        "node": "/lab/smoother",
+        "message_type": "geometry_msgs/msg/Twist",
+        "reliability": "BEST_EFFORT",
+        "durability": "VOLATILE"
+      },
+      {
+        "direction": "subscriber",
+        "node": "/lab/mux",
+        "message_type": "geometry_msgs/msg/Twist",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      }
+    ],
+    "/lab/selected": [
+      {
+        "direction": "publisher",
+        "node": "/lab/mux",
+        "message_type": "geometry_msgs/msg/Twist",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      },
+      {
+        "direction": "subscriber",
+        "node": "/lab/monitor",
+        "message_type": "geometry_msgs/msg/Twist",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      }
+    ],
+    "/lab/drive": [
+      {
+        "direction": "publisher",
+        "node": "/lab/monitor",
+        "message_type": "geometry_msgs/msg/Twist",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      },
+      {
+        "direction": "subscriber",
+        "node": "/lab/recorder",
+        "message_type": "geometry_msgs/msg/Twist",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      }
+    ],
+    "/lab/odom": [
+      {
+        "direction": "publisher",
+        "node": "/lab/estimator",
+        "message_type": "nav_msgs/msg/Odometry",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      }
+    ],
+    "/lab/navigate_to_pose/_action/status": [
+      {
+        "direction": "publisher",
+        "node": "/lab/navigator",
+        "message_type": "action_msgs/msg/GoalStatusArray",
+        "reliability": "RELIABLE",
+        "durability": "VOLATILE"
+      }
+    ]
+  }
+}

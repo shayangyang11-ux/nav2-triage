@@ -1,0 +1,138 @@
+{
+  "$defs": {
+    "Trial": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "run_id": {
+          "pattern": "^[a-f0-9]{32}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "scenario": {
+          "enum": [
+            "continuous_motion",
+            "expected_stop",
+            "unexpected_stop",
+            "insufficient"
+          ],
+          "title": "Scenario",
+          "type": "string"
+        },
+        "expected_reason": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Expected Reason",
+          "type": "string"
+        },
+        "expected_boundary": {
+          "anyOf": [
+            {
+              "enum": [
+                "upstream_to_smoothed",
+                "upstream_to_arbiter",
+                "upstream_to_output",
+                "smoothed_to_arbiter",
+                "arbiter_to_smoothed",
+                "smoothed_to_output",
+                "arbiter_to_output",
+                "output_to_odometry"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Boundary"
+        }
+      },
+      "required": [
+        "case_id",
+        "version",
+        "run_id",
+        "scenario",
+        "expected_reason"
+      ],
+      "title": "Trial",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "site-plan/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "device_id": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+      "title": "Device Id",
+      "type": "string"
+    },
+    "software_version": {
+      "pattern": "^[a-zA-Z0-9_.+/-]{1,96}$",
+      "title": "Software Version",
+      "type": "string"
+    },
+    "target_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Target Sha256",
+      "type": "string"
+    },
+    "physical_session": {
+      "anyOf": [
+        {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Physical Session"
+    },
+    "read_only_audit": {
+      "anyOf": [
+        {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Read Only Audit"
+    },
+    "trials": {
+      "items": {
+        "$ref": "#/$defs/Trial"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "title": "Trials",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "device_id",
+    "software_version",
+    "target_sha256",
+    "trials"
+  ],
+  "title": "SitePlan",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

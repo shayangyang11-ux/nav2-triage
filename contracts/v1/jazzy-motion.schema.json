@@ -1,0 +1,175 @@
+{
+  "$defs": {
+    "AdapterRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "revision": {
+          "enum": [
+            "before",
+            "after"
+          ],
+          "title": "Revision",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "stimulus_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Stimulus Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "source_sha256",
+        "stimulus_sha256"
+      ],
+      "title": "AdapterRecord",
+      "type": "object"
+    },
+    "Channels": {
+      "additionalProperties": false,
+      "properties": {
+        "observation": {
+          "maxLength": 512,
+          "pattern": "^/[^\\s/]+(/[^\\s/]+)*$",
+          "title": "Observation",
+          "type": "string"
+        },
+        "upstream": {
+          "maxLength": 512,
+          "pattern": "^/[^\\s/]+(/[^\\s/]+)*$",
+          "title": "Upstream",
+          "type": "string"
+        },
+        "output": {
+          "maxLength": 512,
+          "pattern": "^/[^\\s/]+(/[^\\s/]+)*$",
+          "title": "Output",
+          "type": "string"
+        },
+        "monitor": {
+          "maxLength": 512,
+          "pattern": "^/[^\\s/]+(/[^\\s/]+)*$",
+          "title": "Monitor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observation",
+        "upstream",
+        "output",
+        "monitor"
+      ],
+      "title": "Channels",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "adapter": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AdapterRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "topics": {
+      "$ref": "#/$defs/Channels"
+    },
+    "params": {
+      "additionalProperties": true,
+      "title": "Params",
+      "type": "object"
+    },
+    "states": {
+      "items": {
+        "maxItems": 3,
+        "minItems": 3,
+        "prefixItems": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 64,
+      "title": "States",
+      "type": "array"
+    },
+    "x_m": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "X M",
+      "type": "array"
+    },
+    "velocity_m_s": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Velocity M S",
+      "type": "array"
+    },
+    "probe_ns": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "title": "Probe Ns",
+      "type": "array"
+    },
+    "finish_ns": {
+      "title": "Finish Ns",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "topics",
+    "params",
+    "states",
+    "x_m",
+    "velocity_m_s",
+    "probe_ns",
+    "finish_ns"
+  ],
+  "title": "MotionTrace",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

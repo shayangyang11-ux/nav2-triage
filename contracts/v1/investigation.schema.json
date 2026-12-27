@@ -1,0 +1,1111 @@
+{
+  "$defs": {
+    "CacheScope": {
+      "additionalProperties": false,
+      "properties": {
+        "plugin": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Plugin",
+          "type": "string"
+        },
+        "plugin_version": {
+          "pattern": "^[0-9]+(?:\\.[0-9]+){0,2}$",
+          "title": "Plugin Version",
+          "type": "string"
+        },
+        "rules_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Rules Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plugin",
+        "plugin_version",
+        "rules_sha256"
+      ],
+      "title": "CacheScope",
+      "type": "object"
+    },
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "status": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Status",
+          "type": "string"
+        },
+        "signal": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Signal",
+          "type": "string"
+        },
+        "references": {
+          "items": {
+            "maximum": 6,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 6,
+          "title": "References",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "status",
+        "signal",
+        "references"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "call_id": {
+          "pattern": "^[0-9a-f]{32}:[1-8]:0$",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "call_id",
+        "evidence_ids"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Collect": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "collect",
+          "title": "Kind",
+          "type": "string"
+        },
+        "need": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Need",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 6,
+          "title": "Citations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "need",
+        "citations"
+      ],
+      "title": "Collect",
+      "type": "object"
+    },
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "enum": [
+            "no_stop_observed",
+            "expected_stop",
+            "boundary_localized",
+            "mechanism_supported",
+            "inconclusive"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "boundary": {
+          "anyOf": [
+            {
+              "enum": [
+                "upstream_to_smoothed",
+                "upstream_to_arbiter",
+                "upstream_to_output",
+                "smoothed_to_arbiter",
+                "arbiter_to_smoothed",
+                "smoothed_to_output",
+                "arbiter_to_output",
+                "output_to_odometry"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Boundary"
+        },
+        "limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "next_steps": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Next Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "verdict",
+        "reason"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "duration_us": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Us"
+        },
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "step": {
+          "minimum": 0,
+          "title": "Step",
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "started",
+            "request",
+            "response",
+            "retry",
+            "rejected",
+            "intent",
+            "redispatch",
+            "receipt",
+            "cache_hit",
+            "validating",
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attempt"
+        },
+        "offered": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]{0,63}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Offered"
+        },
+        "context_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Context Sha256"
+        },
+        "guidance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Guidance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reservation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quote"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tool": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool"
+        },
+        "call_id": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}:[1-8]:0$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Call Id"
+        },
+        "query_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query Sha256"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "usage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Usage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "returned_model": {
+          "anyOf": [
+            {
+              "pattern": "^[a-zA-Z0-9._-]{1,96}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Returned Model"
+        }
+      },
+      "required": [
+        "seq",
+        "step",
+        "elapsed_ms",
+        "kind"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "Fact": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "pattern": "^[a-zA-Z0-9_.:-]{1,96}$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "Guidance": {
+      "additionalProperties": false,
+      "description": "Host-authored advice. A recommendation never grants a tool permission.",
+      "properties": {
+        "policy": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Policy",
+          "type": "string"
+        },
+        "tools_left": {
+          "maximum": 6,
+          "minimum": 0,
+          "title": "Tools Left",
+          "type": "integer"
+        },
+        "steps_left": {
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Steps Left",
+          "type": "integer"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "maxItems": 8,
+          "title": "Candidates",
+          "type": "array"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "maxItems": 12,
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "policy",
+        "tools_left",
+        "steps_left",
+        "candidates",
+        "options"
+      ],
+      "title": "Guidance",
+      "type": "object"
+    },
+    "Limits": {
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "default": 8,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "tools": {
+          "default": 6,
+          "maximum": 6,
+          "minimum": 0,
+          "title": "Tools",
+          "type": "integer"
+        },
+        "wall_ms": {
+          "default": 120000,
+          "maximum": 120000,
+          "minimum": 1,
+          "title": "Wall Ms",
+          "type": "integer"
+        },
+        "model_ms": {
+          "default": 30000,
+          "maximum": 30000,
+          "minimum": 1,
+          "title": "Model Ms",
+          "type": "integer"
+        },
+        "tokens": {
+          "default": 60000,
+          "maximum": 60000,
+          "minimum": 1,
+          "title": "Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 4096,
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "context_bytes": {
+          "default": 16384,
+          "maximum": 16384,
+          "minimum": 1,
+          "title": "Context Bytes",
+          "type": "integer"
+        },
+        "cost_microusd": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cost Microusd",
+          "type": "integer"
+        },
+        "cost_microcny": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cost Microcny",
+          "type": "integer"
+        }
+      },
+      "title": "Limits",
+      "type": "object"
+    },
+    "Metrics": {
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "minimum": 0,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "attempts": {
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "executions": {
+          "minimum": 0,
+          "title": "Executions",
+          "type": "integer"
+        },
+        "cache_hits": {
+          "minimum": 0,
+          "title": "Cache Hits",
+          "type": "integer"
+        },
+        "rejected": {
+          "minimum": 0,
+          "title": "Rejected",
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "usage": {
+          "$ref": "#/$defs/Usage"
+        },
+        "usage_known": {
+          "title": "Usage Known",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "steps",
+        "attempts",
+        "executions",
+        "cache_hits",
+        "rejected",
+        "elapsed_ms",
+        "usage",
+        "usage_known"
+      ],
+      "title": "Metrics",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "tool": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Tool",
+          "type": "string"
+        },
+        "reason": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Reason",
+          "type": "string"
+        },
+        "executions": {
+          "const": 1,
+          "default": 1,
+          "title": "Executions",
+          "type": "integer"
+        },
+        "timeout_ms": {
+          "maximum": 5000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tool",
+        "reason",
+        "timeout_ms"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "Quote": {
+      "additionalProperties": false,
+      "description": "Conservative upper bounds before sending one request, including retry attempts.",
+      "properties": {
+        "input_tokens": {
+          "minimum": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "cost_microusd": {
+          "minimum": 0,
+          "title": "Cost Microusd",
+          "type": "integer"
+        },
+        "cost_microcny": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cost Microcny",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "cost_microusd"
+      ],
+      "title": "Quote",
+      "type": "object"
+    },
+    "Receipt": {
+      "additionalProperties": false,
+      "properties": {
+        "call_id": {
+          "pattern": "^[0-9a-f]{32}:[1-8]:0$",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "tool": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Tool",
+          "type": "string"
+        },
+        "query_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Query Sha256",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/Result"
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "cached_from": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{32}:[1-8]:0$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cached From"
+        }
+      },
+      "required": [
+        "call_id",
+        "tool",
+        "query_sha256",
+        "result",
+        "elapsed_ms"
+      ],
+      "title": "Receipt",
+      "type": "object"
+    },
+    "Result": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "partial",
+            "no_data"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "maxItems": 32,
+          "title": "Facts",
+          "type": "array"
+        },
+        "evidence_ids": {
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "quality_flags": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Quality Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "facts",
+        "evidence_ids"
+      ],
+      "title": "Result",
+      "type": "object"
+    },
+    "Rules": {
+      "additionalProperties": false,
+      "description": "Engineering defaults for the synthetic baseline, not vehicle-specific calibration.",
+      "properties": {
+        "version": {
+          "default": "d01/1.2",
+          "enum": [
+            "d01/1.0",
+            "d01/1.1",
+            "d01/1.2"
+          ],
+          "title": "Version",
+          "type": "string"
+        },
+        "source": {
+          "const": "synthetic_baseline",
+          "default": "synthetic_baseline",
+          "title": "Source",
+          "type": "string"
+        },
+        "zero_linear_m_s": {
+          "default": 0.01,
+          "title": "Zero Linear M S",
+          "type": "number"
+        },
+        "zero_angular_rad_s": {
+          "default": 0.02,
+          "title": "Zero Angular Rad S",
+          "type": "number"
+        },
+        "min_stop_ns": {
+          "default": "200000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Min Stop Ns",
+          "type": "string"
+        },
+        "max_gap_ns": {
+          "default": "150000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Gap Ns",
+          "type": "string"
+        },
+        "alignment_ns": {
+          "default": "50000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Alignment Ns",
+          "type": "string"
+        },
+        "max_response_ns": {
+          "default": "250000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Response Ns",
+          "type": "string"
+        },
+        "max_goal_age_ns": {
+          "default": "1000000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Goal Age Ns",
+          "type": "string"
+        }
+      },
+      "title": "Rules",
+      "type": "object"
+    },
+    "Scope": {
+      "additionalProperties": false,
+      "properties": {
+        "recording_id": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Recording Id",
+          "type": "string"
+        },
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recording_id",
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Scope",
+      "type": "object"
+    },
+    "Submit": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "submit",
+          "title": "Kind",
+          "type": "string"
+        },
+        "verdict": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Verdict",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "maxItems": 6,
+          "title": "Citations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "verdict",
+        "citations"
+      ],
+      "title": "Submit",
+      "type": "object"
+    },
+    "ToolSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "const": "1",
+          "default": "1",
+          "title": "Version",
+          "type": "string"
+        },
+        "permission": {
+          "const": "read_snapshot",
+          "default": "read_snapshot",
+          "title": "Permission",
+          "type": "string"
+        },
+        "requires": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "title": "Requires",
+          "type": "array"
+        },
+        "max_bytes": {
+          "default": 4096,
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Max Bytes",
+          "type": "integer"
+        },
+        "timeout_ms": {
+          "default": 5000,
+          "maximum": 5000,
+          "minimum": 1,
+          "title": "Timeout Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ToolSpec",
+      "type": "object"
+    },
+    "Trace": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CacheScope"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "version": {
+          "const": "1",
+          "default": "1",
+          "title": "Version",
+          "type": "string"
+        },
+        "run_id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "model_id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "accounting": {
+          "enum": [
+            "offline_bytes",
+            "provider_tokens"
+          ],
+          "title": "Accounting",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "tools": {
+          "items": {
+            "$ref": "#/$defs/ToolSpec"
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "metrics": {
+          "$ref": "#/$defs/Metrics"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/Event"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "receipts": {
+          "items": {
+            "$ref": "#/$defs/Receipt"
+          },
+          "title": "Receipts",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "failed",
+            "cancelled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Reason",
+          "type": "string"
+        },
+        "accepted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Submit"
+            },
+            {
+              "$ref": "#/$defs/Collect"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accepted"
+        }
+      },
+      "required": [
+        "run_id",
+        "model_id",
+        "accounting",
+        "scope",
+        "tools",
+        "limits",
+        "metrics",
+        "events",
+        "receipts",
+        "status",
+        "reason",
+        "accepted"
+      ],
+      "title": "Trace",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "input_tokens": {
+          "minimum": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "minimum": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "cost_microusd": {
+          "minimum": 0,
+          "title": "Cost Microusd",
+          "type": "integer"
+        },
+        "cost_microcny": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cost Microcny",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "output_tokens",
+        "cost_microusd"
+      ],
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1",
+      "default": "1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "incident_id": {
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "input_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "recording_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Recording Sha256",
+      "type": "string"
+    },
+    "rules": {
+      "$ref": "#/$defs/Rules"
+    },
+    "trace": {
+      "$ref": "#/$defs/Trace"
+    },
+    "decision": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Decision"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "incident_id",
+    "input_sha256",
+    "recording_sha256",
+    "rules",
+    "trace",
+    "decision"
+  ],
+  "title": "Investigation",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

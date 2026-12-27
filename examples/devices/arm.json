@@ -1,0 +1,8 @@
+{
+  "schema_version": "device/v1",
+  "device_id": "arm-01",
+  "kind": "manipulator",
+  "capabilities": ["joint_control", "trajectory_planning", "end_effector"],
+  "adapters": ["ros2_mcap"],
+  "plugins": ["moveit_diagnostics"]
+}

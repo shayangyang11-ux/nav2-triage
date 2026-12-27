@@ -1,0 +1,5 @@
+{
+  "version": "motion/v1",
+  "kinematics": "differential",
+  "odometry_source": "measured"
+}

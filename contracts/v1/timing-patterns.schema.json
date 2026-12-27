@@ -1,0 +1,141 @@
+{
+  "$defs": {
+    "TimingGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern": {
+          "enum": [
+            "repeated_header",
+            "late_on_arrival",
+            "arrival_gap",
+            "clock_regression",
+            "unresolved"
+          ],
+          "title": "Pattern",
+          "type": "string"
+        },
+        "ticks": {
+          "maximum": 30000,
+          "minimum": 1,
+          "title": "Ticks",
+          "type": "integer"
+        },
+        "runs": {
+          "maximum": 30000,
+          "minimum": 1,
+          "title": "Runs",
+          "type": "integer"
+        },
+        "first": {
+          "$ref": "#/$defs/TimingWitness"
+        }
+      },
+      "required": [
+        "pattern",
+        "ticks",
+        "runs",
+        "first"
+      ],
+      "title": "TimingGroup",
+      "type": "object"
+    },
+    "TimingWitness": {
+      "additionalProperties": false,
+      "properties": {
+        "offset_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Offset Ns",
+          "type": "string"
+        },
+        "age_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Age Ns",
+          "type": "string"
+        },
+        "since_arrival_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Since Arrival Ns",
+          "type": "string"
+        },
+        "age_at_arrival_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Age At Arrival Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "offset_ns",
+        "age_ns",
+        "since_arrival_ns",
+        "age_at_arrival_ns"
+      ],
+      "title": "TimingWitness",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "timing-patterns/v1",
+      "default": "timing-patterns/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "timing_model_only",
+      "default": "timing_model_only",
+      "title": "Scope",
+      "type": "string"
+    },
+    "plan_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Plan Sha256",
+      "type": "string"
+    },
+    "tick_ms": {
+      "enum": [
+        10,
+        20,
+        50
+      ],
+      "title": "Tick Ms",
+      "type": "integer"
+    },
+    "timeout_ns": {
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "title": "Timeout Ns",
+      "type": "string"
+    },
+    "ticks": {
+      "maximum": 30000,
+      "minimum": 1,
+      "title": "Ticks",
+      "type": "integer"
+    },
+    "stale_ticks": {
+      "maximum": 30000,
+      "minimum": 0,
+      "title": "Stale Ticks",
+      "type": "integer"
+    },
+    "groups": {
+      "items": {
+        "$ref": "#/$defs/TimingGroup"
+      },
+      "maxItems": 5,
+      "title": "Groups",
+      "type": "array"
+    }
+  },
+  "required": [
+    "plan_sha256",
+    "tick_ms",
+    "timeout_ns",
+    "ticks",
+    "stale_ticks",
+    "groups"
+  ],
+  "title": "TimingPatterns",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,189 @@
+{
+  "$defs": {
+    "RecordedFile": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "pattern": "^bag/[A-Za-z0-9_-]+\\.mcap$",
+          "title": "Path",
+          "type": "string"
+        },
+        "bytes": {
+          "maximum": 9223372036854775807,
+          "minimum": 1,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "bytes",
+        "sha256"
+      ],
+      "title": "RecordedFile",
+      "type": "object"
+    },
+    "RecoveredData": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "sealed_copy",
+            "rebuilt_termination"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "source_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Sha256",
+          "type": "string"
+        },
+        "source_bytes": {
+          "minimum": 0,
+          "title": "Source Bytes",
+          "type": "integer"
+        },
+        "retained_prefix_bytes": {
+          "minimum": 0,
+          "title": "Retained Prefix Bytes",
+          "type": "integer"
+        },
+        "artifact": {
+          "$ref": "#/$defs/RecordedFile"
+        },
+        "counts": {
+          "patternProperties": {
+            "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 512
+          },
+          "title": "Counts",
+          "type": "object"
+        },
+        "checked_chunk_crcs": {
+          "minimum": 0,
+          "title": "Checked Chunk Crcs",
+          "type": "integer"
+        },
+        "unchecked_chunks": {
+          "minimum": 0,
+          "title": "Unchecked Chunks",
+          "type": "integer"
+        },
+        "original_data_crc": {
+          "title": "Original Data Crc",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "method",
+        "source_sha256",
+        "source_bytes",
+        "retained_prefix_bytes",
+        "artifact",
+        "counts",
+        "checked_chunk_crcs",
+        "unchecked_chunks",
+        "original_data_crc"
+      ],
+      "title": "RecoveredData",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "collector-recovery/v1",
+      "default": "collector-recovery/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "state": {
+      "const": "partial",
+      "default": "partial",
+      "title": "State",
+      "type": "string"
+    },
+    "device_id": {
+      "title": "Device Id",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "task_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Task Sha256",
+      "type": "string"
+    },
+    "source_state": {
+      "title": "Source State",
+      "type": "string"
+    },
+    "source_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Source Reason"
+    },
+    "source_status_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Source Status Sha256",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "ros2",
+        "offline_replay"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "data": {
+      "$ref": "#/$defs/RecoveredData"
+    },
+    "checkpoint_counts": {
+      "patternProperties": {
+        "^/[A-Za-z_][A-Za-z0-9_]*(/[A-Za-z_][A-Za-z0-9_]*)*$": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "propertyNames": {
+        "maxLength": 512
+      },
+      "title": "Checkpoint Counts",
+      "type": "object"
+    }
+  },
+  "required": [
+    "device_id",
+    "task_id",
+    "task_sha256",
+    "source_state",
+    "source_reason",
+    "source_status_sha256",
+    "mode",
+    "data",
+    "checkpoint_counts"
+  ],
+  "title": "RecoveryReceipt",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

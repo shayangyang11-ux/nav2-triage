@@ -1,0 +1,5 @@
+{
+  "version": "motion/v1",
+  "kinematics": "omnidirectional",
+  "odometry_source": "measured"
+}
