@@ -364,6 +364,11 @@ FILES = (
     "evals/edge_preflight.py",
     "evals/edge_preflight_view.py",
     "scripts/edge_preflight.py",
+    "scripts/compare_stop.py",
+    "evals/stop_sources.py",
+    "evals/stop_compare.py",
+    "evals/stop_view.py",
+    "docs/stop-comparison.md",
     "examples/edge/rosbot-plus.json",
 )
 

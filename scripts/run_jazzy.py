@@ -189,7 +189,7 @@ def collect(schedule, folder, *, project_report=None, bridge_sources=None, versi
     return index, result, receipt
 
 
-def verify(root, *, repair=False, project_report=None):
+def verified_batch(root, *, repair=False, project_report=None):
     if project_report and not repair:
         raise InputError("invalid_mode", "Project comparisons require adapter repair mode")
     suite = load_document(root / "suite.json", TimingSuite)
@@ -208,7 +208,11 @@ def verify(root, *, repair=False, project_report=None):
                 != (document.model_dump_json(indent=2) + "\n").encode()
             ):
                 raise InputError("receipt_mismatch", f"Inconsistent evidence: {path.name}")
-    return receipt
+    return schedule, index, receipt
+
+
+def verify(root, *, repair=False, project_report=None):
+    return verified_batch(root, repair=repair, project_report=project_report)[2]
 
 
 def main():

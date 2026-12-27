@@ -24,7 +24,7 @@ _ZERO = Velocity(linear_x_m_s=0.0, linear_y_m_s=0.0, angular_z_rad_s=0.0)
 _MAX_RECORDING = 16 * 1024 * 1024
 
 
-def _read(
+def read_trial(
     root: Path,
     index: CaptureIndex,
     capture: Capture,
@@ -213,7 +213,9 @@ def review(
     repair = any(t.arm == "obstacle" for t in plan.trials)
     for trial, capture in zip(plan.trials, index.captures, strict=True):
         compare = version_gate and repair and trial.arm != "original"
-        samples = _read(root, index, capture, trial, reader, repair=repair, compare_headers=compare)
+        samples = read_trial(
+            root, index, capture, trial, reader, repair=repair, compare_headers=compare
+        )
         row = _observe(samples, capture, trial, compare_headers=compare)
         if (
             repair
