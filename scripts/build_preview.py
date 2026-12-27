@@ -356,6 +356,12 @@ FILES = (
     "evals/edge_window_check.py",
     "scripts/bench_edge.py",
     "docs/edge-bench.md",
+    "docs/edge-preflight.md",
+    "evals/edge_rosbag.py",
+    "evals/edge_preflight.py",
+    "evals/edge_preflight_view.py",
+    "scripts/edge_preflight.py",
+    "examples/edge/rosbot-plus.json",
 )
 
 

@@ -1,0 +1,31 @@
+{
+  "title": "Indoor–Outdoor Synchronized Multi-Sensor Dataset for Mobile Robot Navigation and SLAM",
+  "creator": "Mostafa Barah",
+  "doi": "10.5281/zenodo.19894190",
+  "license": "CC BY 4.0",
+  "archive": "indoor-outdoor-multisensor-robot-dataset.zip",
+  "archive_sha256": "c78bead3a14561c7f908940cf2b6a4e69dd3ec98fbb9f8370ac3ece80ea5a8d6",
+  "bags": [
+    {
+      "id": "indoor-basic",
+      "member": "indoor-outdoor-multisensor-robot-dataset/dataset/indoor/basic/rosbag/db_indoor_atelier.bag_0.db3",
+      "sha256": "da84bc56516cc4aae6c794adc6304a73343a55e3f3d24365af46db93903dcbe5",
+      "scan": "/scan",
+      "odom": "/odom"
+    },
+    {
+      "id": "indoor-full",
+      "member": "indoor-outdoor-multisensor-robot-dataset/dataset/indoor/full/rosbag/db_indoor_atelier_topics.bag_0.db3",
+      "sha256": "38bcfc25aaf66f39c18d17fe02a6878a9e5e6168049d8fdeeba86c3e337d68f5",
+      "scan": "/scan",
+      "odom": "/odom"
+    },
+    {
+      "id": "outdoor",
+      "member": "indoor-outdoor-multisensor-robot-dataset/dataset/outdoor/rosbag/rosbag2_2025_06_02-12_05_04_0.db3",
+      "sha256": "367ced7f74d546cf3b7422780de7310c8b00b2c5081d53b45b2665e5889bd6fc",
+      "scan": "/scan",
+      "odom": "/odom"
+    }
+  ]
+}
