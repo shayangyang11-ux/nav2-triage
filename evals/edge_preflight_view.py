@@ -67,7 +67,7 @@ def panel(r):
     </section>"""
 
 
-def render(report):
+def render(report, *, investigate=False):
     manifest = report["manifest"]
     source = "本地单文件 · 无独立事件标签"
     if manifest:
@@ -80,6 +80,8 @@ def render(report):
     only = sum(r["classes"]["record_only"] for r in rows)
     panels = "".join(panel(r) for r in rows)
     nav = "　".join(f'<a href="#{r["id"]}">{TITLES[r["id"]]}</a>' for r in rows)
+    if investigate:
+        nav = '<a href="investigation.html">打开多传感器调查 →</a>　·　' + nav
     options = "".join(f'<option value="{k}">{s}</option>' for k, s in LABELS.items())
     page = f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">

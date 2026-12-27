@@ -5,6 +5,7 @@
   "license": "CC BY 4.0",
   "archive": "indoor-outdoor-multisensor-robot-dataset.zip",
   "archive_sha256": "c78bead3a14561c7f908940cf2b6a4e69dd3ec98fbb9f8370ac3ece80ea5a8d6",
+  "imu_topics": {"indoor-full": "/imu/data"},
   "bags": [
     {
       "id": "indoor-basic",

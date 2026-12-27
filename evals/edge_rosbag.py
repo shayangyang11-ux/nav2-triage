@@ -2,23 +2,20 @@
 
 import sqlite3
 from contextlib import closing
-from dataclasses import dataclass
 from hashlib import file_digest
 from time import monotonic
 
 from edge import collector_guard as guard
 from edge.quality import header_ns
+from nav2_triage.diagnostics.sensor_timing import Point
 
-TYPES = {"scan": "sensor_msgs/msg/LaserScan", "odom": "nav_msgs/msg/Odometry"}
+TYPES = {
+    "scan": "sensor_msgs/msg/LaserScan",
+    "odom": "nav_msgs/msg/Odometry",
+    "imu": "sensor_msgs/msg/Imu",
+}
 MAX_MESSAGES = 2_000_000
 MAX_TRACK = 300_000
-
-
-@dataclass(frozen=True)
-class Point:
-    row: int
-    log: int
-    stamp: int | None
 
 
 def checksum(path):
@@ -39,7 +36,7 @@ def choose(topics, role, requested):
     raise ValueError(f"Select one populated CDR --{role}-topic. Candidates: {choices}")
 
 
-def inspect(db, scan, odom):
+def inspect(db, scan, odom, imu=None):
     tables = {r[1] for r in db.execute("PRAGMA main.table_list") if r[2] == "table"}
     if not {"topics", "messages"} <= tables:
         raise ValueError("Expected rosbag2 SQLite tables")
@@ -68,13 +65,16 @@ def inspect(db, scan, odom):
             raise ValueError("Unmapped message channel")
         topics[ids[key]]["count"] = count
     mapping = {k: choose(topics, k, v) for k, v in (("scan", scan), ("odom", odom))}
+    if imu is not None:
+        mapping["imu"] = choose(topics, "imu", imu)
     wanted = {i: k for i, n in ids.items() for k, topic in mapping.items() if topic == n}
-    tracks = {"scan": [], "odom": []}
+    tracks = {role: [] for role in mapping}
     first = last = previous_id = None
     query = """SELECT id,topic_id,timestamp,
-             CASE WHEN topic_id IN (?,?) THEN substr(data,1,12) END
+             CASE WHEN topic_id IN (?,?,?) THEN substr(data,1,12) END
              FROM messages ORDER BY id"""
-    for row, channel, t, data in db.execute(query, tuple(wanted)):
+    bindings = tuple(wanted) if imu is not None else (*wanted, None)
+    for row, channel, t, data in db.execute(query, bindings):
         if (
             not isinstance(t, int)
             or t < 0
@@ -103,7 +103,7 @@ def inspect(db, scan, odom):
     }, tracks
 
 
-def read_bag(path, scan=None, odom=None, expected=None):
+def read_bag(path, scan=None, odom=None, expected=None, *, imu=None):
     path = path.resolve(strict=True)
     if not path.is_file() or path.stat().st_size > 2 * 1024**3:
         raise ValueError("Expected a closed DB3 file up to 2 GiB")
@@ -125,7 +125,7 @@ def read_bag(path, scan=None, odom=None, expected=None):
         db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 64 * 1024**2)
         deadline = monotonic() + 60
         db.set_progress_handler(lambda: int(monotonic() > deadline), 10000)
-        info, tracks = inspect(db, scan, odom)
+        info, tracks = inspect(db, scan, odom, imu)
     if before != state():
         raise ValueError("Recording changed during inspection")
     return dict(info, sha256=digest), tracks
