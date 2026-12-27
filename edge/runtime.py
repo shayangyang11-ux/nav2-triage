@@ -47,6 +47,8 @@ class Session:
         self.condition = Condition()
         self.received = self.accepted = self.completed = self.high_water = 0
         self.alerts = []
+        # Host clock, separate from the sensor timeline. Bound by the same alert budget.
+        self.alert_received_ns = []
         self.roundtrip = deque(maxlen=1024)
         self.inference = deque(maxlen=1024)
         self.cpu = self.peak = None
@@ -85,7 +87,8 @@ class Session:
                 seq, tick, arrival, begin = self.buffer.popleft()
             deadline = arrival + self.budget.deadline_ms / 1000
             kind, elapsed, _, _ = self.worker.exchange(seq, tick, deadline)
-            self.roundtrip.append(perf_counter_ns() - begin)
+            received_ns = perf_counter_ns()
+            self.roundtrip.append(received_ns - begin)
             self.inference.append(elapsed)
             self.completed += 1
             if kind:
@@ -93,6 +96,7 @@ class Session:
                     self._fail("alert_limit")
                     return
                 self.alerts.append((kind, tick.at_ms))
+                self.alert_received_ns.append(received_ns)
         _, _, self.cpu, peak = self.worker.exchange(
             0, None, monotonic() + self.budget.deadline_ms / 1000
         )
@@ -129,6 +133,7 @@ class Session:
         self.buffer.clear()
         if self.failure:
             self.alerts.clear()
+            self.alert_received_ns.clear()
         return {
             "failure": self.failure,
             "pid": self.worker.pid if self.worker else None,

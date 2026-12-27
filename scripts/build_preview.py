@@ -349,6 +349,13 @@ FILES = (
     "evals/fleet_view.py",
     "docs/edge-service.md",
     "docs/edge-dataset.md",
+    "edge/bench.py",
+    "edge/bench_cases.py",
+    "evals/edge_bench.py",
+    "evals/edge_bench_view.py",
+    "evals/edge_window_check.py",
+    "scripts/bench_edge.py",
+    "docs/edge-bench.md",
 )
 
 
