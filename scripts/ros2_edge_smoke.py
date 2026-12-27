@@ -46,7 +46,7 @@ def prepare(folder):
     save("pins.json", {"task": receipt, "model": PIN})
 
 
-def exercise(folder):
+def exercise(folder, package=None, *, stop=False):
     if {name for _, name in socket.if_nameindex()} != {"lo"}:
         raise SystemExit("Start the fixture in a private network namespace with only loopback")
     if os.environ.get("ROS_LOCALHOST_ONLY") != "1" or os.environ.get("ROS_DOMAIN_ID") != str(
@@ -97,7 +97,34 @@ def exercise(folder):
             "-o",
             str(folder / "capture"),
         ]
-        with subprocess.Popen(cmd, cwd=ROOT) as child:
+        capture = folder / "capture"
+        if package:
+            home = folder / "site"
+
+            def invoke(app, *args):
+                return json.loads(
+                    subprocess.check_output(
+                        [sys.executable, "-s", app, "--home", home, *args], cwd=folder, timeout=20
+                    )
+                )
+
+            invoke(
+                package,
+                "register",
+                "--device",
+                task["device_id"],
+                "--distro",
+                "jazzy",
+                "--policy",
+                folder / "policy.json",
+            )
+            app = home / "edge.pyz"
+            job = invoke(
+                app, "assign", "--task", folder / "task.json", "--task-sha256", pins["task"]
+            )["job"]
+            capture = home / "jobs" / job / "capture"
+            cmd = [sys.executable, "-s", app, "--home", home, "run", job]
+        with subprocess.Popen(cmd, cwd=folder if package else ROOT) as child:
             try:
                 start = None
                 deadline = time.monotonic() + 55
@@ -112,6 +139,18 @@ def exercise(folder):
                     if start is None:
                         start = now
                     t = now - start
+                    if stop and t > 2.6:
+                        if invoke(app, "status")["state"] != "recording":
+                            raise RuntimeError("Recording status unavailable")
+                        concurrent = subprocess.run(cmd, cwd=folder, timeout=5, capture_output=True)
+                        if (
+                            concurrent.returncode != 2
+                            or json.loads(concurrent.stdout)["reason"] != "device_busy"
+                        ):
+                            raise RuntimeError("Concurrent capture not rejected")
+                        child.terminate()
+                        child.wait(timeout=25)
+                        break
                     stamp = nodes[0].get_clock().now().to_msg()
                     odom = Odometry()
                     odom.header.stamp = stamp
@@ -134,13 +173,27 @@ def exercise(folder):
                         scan.ranges = [2.0, 2.0, 2.0]
                         laser.publish(scan)
                     time.sleep(0.095)
-                if child.returncode:
+                if child.returncode != (1 if stop else 0):
                     raise RuntimeError("Recorder failed")
             finally:
                 if child.poll() is None:
                     child.terminate()
-        side = read(folder / "capture/edge.json")
+        if package:
+            print("Final status", invoke(app, "status"))
+            retry = subprocess.run(cmd, cwd=folder, timeout=10, capture_output=True)
+            if retry.returncode != 2 or json.loads(retry.stdout).get("reason") != "job_consumed":
+                raise RuntimeError("Duplicate run not rejected")
+        side = read(capture / "edge.json")
         print("Edge digest:", digest(side), "events:", side["alerts"])
+        if stop:
+            status = read(capture / "status.json")
+            if (
+                status["state"] != "partial"
+                or status["reason"] != "operator_stop"
+                or not status["artifact"]
+            ):
+                raise RuntimeError("Expected partial capture on requested stop")
+            return
         if side["failure"] or {a["kind"] for a in side["alerts"]} != {
             "header_repeated",
             "arrival_gap",
@@ -152,5 +205,11 @@ def exercise(folder):
         rclpy.shutdown()
 
 
+def exercise_stop(folder, package):
+    exercise(folder, package, stop=True)
+
+
 if __name__ == "__main__":
-    {"prepare": prepare, "exercise": exercise}[sys.argv[1]](Path(sys.argv[2]).resolve())
+    {"prepare": prepare, "exercise": exercise, "exercise-stop": exercise_stop}[sys.argv[1]](
+        *(Path(arg).resolve() for arg in sys.argv[2:])
+    )

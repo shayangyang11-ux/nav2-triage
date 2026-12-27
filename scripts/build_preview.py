@@ -335,6 +335,12 @@ FILES = (
     "scripts/edge_station.py",
     "scripts/ros2_edge_smoke.py",
     "docs/edge-device.md",
+    "edge/deployment.py",
+    "edge/service.py",
+    "scripts/build_edge.py",
+    "scripts/edge_fleet.py",
+    "evals/fleet_view.py",
+    "docs/edge-service.md",
 )
 
 

@@ -78,31 +78,15 @@ def channels(items):
         names.add(topic)
 
 
-def verify_assignment(task, policy, expected):
-    """Policy is provisioned locally. A digest correlates the handoff, not the operator."""
+def verify_policy(policy):
     shape(
         policy,
         "schema_version policy_id device_id domain_id distributions max_snapshot_age_s max_duration_s max_bytes allow",
     )
-    shape(
-        task,
-        "schema_version operation storage task_id device_id domain_id policy_sha256 target_sha256 duration_s max_bytes channels expected_publishers follow_up",
-    )
     require(policy["schema_version"] == "collector-policy/v1", "policy_version")
-    require(task["schema_version"] == "collector-task/v1", "task_version")
-    require(task["operation"] == "subscribe_only" and task["storage"] == "mcap", "operation_denied")
-    require(matches(policy["policy_id"], ALIAS) and matches(task["task_id"], ALIAS), "invalid_id")
-    require(
-        matches(task["device_id"], ALIAS) and task["device_id"] == policy["device_id"],
-        "device_mismatch",
-    )
-    require(
-        number(policy["domain_id"], 0, 2**32 - 1)
-        and type(task["domain_id"]) is int
-        and task["domain_id"] == policy["domain_id"],
-        "domain_mismatch",
-    )
-    require(matches(task["target_sha256"], DIGEST), "invalid_target_digest")
+    require(matches(policy["policy_id"], ALIAS), "invalid_id")
+    require(matches(policy["device_id"], ALIAS), "device_mismatch")
+    require(number(policy["domain_id"], 0, 2**32 - 1), "domain_mismatch")
     distros = policy["distributions"]
     require(
         isinstance(distros, list)
@@ -112,17 +96,38 @@ def verify_assignment(task, policy, expected):
         "invalid_distributions",
     )
     require(number(policy["max_snapshot_age_s"], 1, 86400), "invalid_max_age")
+    require(number(policy["max_duration_s"], 1, 86400), "duration_denied")
+    require(number(policy["max_bytes"], 1, 2**63 - 1), "bytes_denied")
+    channels(policy["allow"])
+
+
+def verify_assignment(task, policy, expected):
+    """Policy is provisioned locally. A digest correlates the handoff, not the operator."""
+    verify_policy(policy)
+    shape(
+        task,
+        "schema_version operation storage task_id device_id domain_id policy_sha256 target_sha256 duration_s max_bytes channels expected_publishers follow_up",
+    )
+    require(task["schema_version"] == "collector-task/v1", "task_version")
+    require(task["operation"] == "subscribe_only" and task["storage"] == "mcap", "operation_denied")
+    require(matches(task["task_id"], ALIAS), "invalid_id")
     require(
-        number(policy["max_duration_s"], 1, 86400)
-        and number(task["duration_s"], 1, policy["max_duration_s"]),
+        task["device_id"] == policy["device_id"],
+        "device_mismatch",
+    )
+    require(
+        type(task["domain_id"]) is int and task["domain_id"] == policy["domain_id"],
+        "domain_mismatch",
+    )
+    require(matches(task["target_sha256"], DIGEST), "invalid_target_digest")
+    require(
+        number(task["duration_s"], 1, policy["max_duration_s"]),
         "duration_denied",
     )
     require(
-        number(policy["max_bytes"], 1, 2**63 - 1)
-        and number(task["max_bytes"], 1, policy["max_bytes"]),
+        number(task["max_bytes"], 1, policy["max_bytes"]),
         "bytes_denied",
     )
-    channels(policy["allow"])
     channels(task["channels"])
     require(all(item in policy["allow"] for item in task["channels"]), "channel_denied")
     requested = {item["role"] for item in task["channels"]}
