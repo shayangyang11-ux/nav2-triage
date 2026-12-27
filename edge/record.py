@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from edge import collector_guard as guard
+from edge.live import Selection, run_capture
 from edge.recording import TERMINAL, Session, initial, persist
 from edge.ros2_recorder import RosRecorder
 from edge.window import validate_window
@@ -35,12 +36,12 @@ def active_capture(folder):
         os.close(fd)
 
 
-def _worker(task, policy, receipt, folder, stop, window):
+def _worker(task, policy, receipt, folder, stop, window, selection=None):
     with active_capture(folder):
-        _record(task, policy, receipt, folder, stop, window)
+        _record(task, policy, receipt, folder, stop, window, selection)
 
 
-def _record(task, policy, receipt, folder, stop, window):
+def _record(task, policy, receipt, folder, stop, window, selection=None):
     import resource
 
     os.dup2(2, 1)
@@ -65,19 +66,21 @@ def _record(task, policy, receipt, folder, stop, window):
         session.transition("blocked", "file_limit_too_small")
         return
     resource.setrlimit(resource.RLIMIT_FSIZE, (cap, hard))
-    session.run(RosRecorder(session, policy))
+    run_capture(session, RosRecorder(session, policy), selection)
 
 
-def supervise(task, policy, receipt, folder, window=None):
+def supervise(task, policy, receipt, folder, window=None, selection=None):
     folder.mkdir(mode=0o700, exist_ok=False)
     with active_capture(folder):
-        return _supervise(task, policy, receipt, folder, window)
+        return _supervise(task, policy, receipt, folder, window, selection)
 
 
-def _supervise(task, policy, receipt, folder, window):
+def _supervise(task, policy, receipt, folder, window, selection=None):
     ctx = multiprocessing.get_context("spawn")
     stop = ctx.Event()
-    process = ctx.Process(target=_worker, args=(task, policy, receipt, folder, stop, window))
+    process = ctx.Process(
+        target=_worker, args=(task, policy, receipt, folder, stop, window, selection)
+    )
     status = initial(task, receipt, "ros2")
     persist(folder, status)
     cancelled = False
@@ -133,6 +136,8 @@ def main():
     parser.add_argument("--policy", required=True, type=Path)
     parser.add_argument("--window", type=Path, help="Local single-incident retention settings")
     parser.add_argument("--task-sha256", required=True)
+    parser.add_argument("--edge-model", type=Path)
+    parser.add_argument("--edge-sha256")
     parser.add_argument("-o", "--output", required=True, type=Path, help="New local run directory")
     args = parser.parse_args()
     try:
@@ -144,7 +149,21 @@ def main():
             validate_window(window, task)
         guard.require(sys.platform == "linux", "linux_required")
         guard.require(os.environ.get("ROS_VERSION") == "2", "ros_environment")
-        result = supervise(task, policy, args.task_sha256, args.output.resolve(), window)
+        selection = None
+        if args.edge_model is not None or args.edge_sha256 is not None:
+            guard.require(
+                args.edge_model is not None and guard.matches(args.edge_sha256, guard.DIGEST),
+                "edge_selection",
+            )
+            selection = Selection(args.edge_model, args.edge_sha256)
+        result = supervise(task, policy, args.task_sha256, args.output.resolve(), window, selection)
+        if selection and result["state"] in ("completed", "partial"):
+            try:
+                observation = guard.read(args.output / "edge.json")
+                guard.require(observation["status_sha256"] == guard.digest(result), "edge_status")
+                print("edge-sha256", guard.digest(observation), file=sys.stderr)
+            except (KeyError, OSError, ValueError, TypeError, RecursionError):
+                print("edge observation unavailable", file=sys.stderr)
     except guard.Denied as exc:
         result = {"state": "blocked", "reason": str(exc)}
     except FileExistsError:

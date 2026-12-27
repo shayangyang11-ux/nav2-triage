@@ -328,6 +328,13 @@ FILES = (
     "evals/runtime_view.py",
     "scripts/run_edge.py",
     "docs/edge-runtime.md",
+    "edge/live.py",
+    "edge/health.py",
+    "evals/device_evidence.py",
+    "evals/device_view.py",
+    "scripts/edge_station.py",
+    "scripts/ros2_edge_smoke.py",
+    "docs/edge-device.md",
 )
 
 

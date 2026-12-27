@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from edge import collector_guard as guard
+from edge.live import run_capture
 from edge.recording import Session
 from nav2_triage.adapters.storage.bundles import ZipBundles
 from nav2_triage.application.collector import prepare_task
@@ -16,7 +17,7 @@ from nav2_triage.interfaces.report import save_report
 from scripts.replay_collector import SITE, Replay
 
 
-def prepare(folder: Path, *, gap: bool = False) -> ArchiveSource:
+def prepare(folder: Path, *, gap: bool = False, selection=None) -> ArchiveSource:
     folder.mkdir(parents=True, exist_ok=False)
     capture = folder / "capture"
     capture.mkdir()
@@ -31,9 +32,10 @@ def prepare(folder: Path, *, gap: bool = False) -> ArchiveSource:
     if gap:
         # The synthetic stream lasts 1420 ms. Include the history and the sustained stop.
         config = {**guard.read(SITE / "window-gap.json"), "pre_ms": 900, "post_ms": 500}
-    status = Session(
+    session = Session(
         capture, task, receipt, "offline_replay", clock=lambda: backend.now, window=config
-    ).run(backend)
+    )
+    status = run_capture(session, backend, selection)
     if status["state"] != "completed":
         raise RuntimeError("Replay did not complete")
     if gap and guard.read(capture / "quality.json")["window"]["trigger"] != "arrival_gap":

@@ -99,6 +99,7 @@ class Session:
         self.stop_reason = None
         self.started = None
         self.last_update = None
+        self.advisory = None
 
     def transition(self, state, reason=None):
         self.status.update(state=state, reason=reason)
@@ -115,6 +116,16 @@ class Session:
         else:
             self.status.pop("window_progress", None)
         persist(self.folder, self.status)
+        if self.advisory and self.status["state"] == "recording":
+            try:
+                # Transient telemetry is replaceable. Avoid an extra fsync on the ROS executor.
+                temp = self.folder / ".edge-health.tmp"
+                temp.write_text(
+                    json.dumps(self.advisory.heartbeat(), sort_keys=True) + "\n", encoding="utf-8"
+                )
+                temp.replace(self.folder / "edge-health.json")
+            except (OSError, ValueError):
+                pass
 
     def stop(self, reason):
         if self.stop_reason is None:
@@ -150,6 +161,8 @@ class Session:
             reason = self.window.advance(elapsed, self._commit)
             if reason:
                 self.stop(reason)
+        if self.advisory and not self.stop_reason:
+            self.advisory.hook("poll", elapsed)
         if not self.stop_reason and now - self.last_update >= 1_000_000_000:
             self.last_update = now
             self._checkpoint()
@@ -169,6 +182,8 @@ class Session:
                 reason = self.window.drain(elapsed, self._commit, batch=32)
         else:
             reason = self._commit(topic, data, stamp_ns, elapsed, write)
+        if self.advisory:
+            self.advisory.hook("observe", topic, data, elapsed)
         if reason:
             self.stop(reason)
 
