@@ -8,10 +8,8 @@ from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
-from nav2_triage.application.experiments.bench import BenchReceipt
-from nav2_triage.application.experiments.regression_case import CaseResult, RegressionCase
-from nav2_triage.application.experiments.simulation import SimulationReview
-from nav2_triage.application.experiments.version_gate import VersionGate, compare
+from nav2_triage.application.experiments.catalog import Catalog, RecordedVersion, link_status
+from nav2_triage.application.experiments.version_gate import VersionGate
 from nav2_triage.application.launch_trace import LaunchReader, prepare_launch
 from nav2_triage.application.monitor_readback import RuntimeReview
 from nav2_triage.application.ports import InputError
@@ -26,7 +24,8 @@ from nav2_triage.application.repair_patch import (
     prepare_patch,
     review_patch,
 )
-from nav2_triage.application.repair_plan import PlanningModel
+from nav2_triage.application.repair_plan import PlanningModel, RepairPlan
+from nav2_triage.application.report import Report
 from nav2_triage.application.workbench.jobs import Detail, Runtime
 from nav2_triage.application.workbench.reviews import check_current, verified
 from nav2_triage.application.workbench.source_review import (
@@ -37,34 +36,6 @@ from nav2_triage.application.workbench.source_review import (
 from nav2_triage.domain.collector import fingerprint
 from nav2_triage.domain.contracts import Contract
 from nav2_triage.domain.evidence import Digest
-
-
-class RecordedVersion(Contract):
-    gate: VersionGate
-    review: SimulationReview
-    receipt: BenchReceipt
-    diff: str = Field(min_length=1, max_length=65536)
-
-
-class Catalog(Contract):
-    """A trusted operator exports this only after decoding every MCAP offline."""
-
-    schema_version: Literal["engineering-catalog/v1"] = "engineering-catalog/v1"
-    case: RegressionCase
-    reference: CaseResult
-    versions: tuple[RecordedVersion, ...] = Field(min_length=1, max_length=12)
-
-    @model_validator(mode="after")
-    def validated(self) -> Self:
-        names = set[str]()
-        for item in self.versions:
-            request = item.gate.request
-            if request.candidate.name in names or item.gate != compare(
-                self.case, self.reference, request, item.review, item.receipt
-            ):
-                raise ValueError("Duplicate candidate or mismatched gate")
-            names.add(request.candidate.name)
-        return self
 
 
 class Project(Contract):
@@ -112,6 +83,22 @@ class GateCard(Contract):
     monitors: tuple[tuple[str, ...], ...]
     displacement_mm: tuple[float, ...]
 
+    @classmethod
+    def from_record(cls, item: RecordedVersion) -> Self:
+        return cls(
+            gate=item.gate,
+            diff=item.diff,
+            monitors=tuple(
+                tuple(p.monitor.polygon_name or "pass" for p in row.probes)
+                for row in item.review.observations
+            ),
+            displacement_mm=item.receipt.displacement_mm,
+        )
+
+
+CatalogState = Literal["absent", "mismatch", "inactive", "linked"]
+SourceError = Literal["invalid_repository", "missing_git", "git_read"]
+
 
 class EngineeringPanel(Contract):
     schema_version: Literal["engineering-panel/v1"] = "engineering-panel/v1"
@@ -128,49 +115,11 @@ class EngineeringPanel(Contract):
     demo: bool = False
     writable: bool = False
     patch: PatchCard | None = None
-    catalog: Literal["absent", "mismatch", "inactive", "linked"] = "absent"
+    catalog: CatalogState = "absent"
     versions: tuple[GateCard, ...] = ()
     inquiry: SourceReview | None = None
     superseded: bool = False
-
-
-def _linked(
-    status: PatchStatus, catalog: Catalog, demo: bool
-) -> Literal["mismatch", "inactive", "linked"]:
-    plan = status.preview.plan
-    event = plan.advice.event_check
-    target = plan.target
-    trial = catalog.case.spec.trial
-    if (
-        not target
-        or not event
-        or (
-            trial.before_sha256 != target.site.file.sha256
-            or trial.after_sha256 != status.preview.candidate_sha256
-            or int(event.age_ns) != trial.age_ns
-            or int(event.timeout_ns) != trial.timeout_ns
-            or tuple(int(f.arrival_ns) - int(event.event_ns) for f in event.frames[1:])
-            != trial.arrivals_ns
-        )
-    ):
-        return "mismatch"
-    approval = trial.approval
-    if demo:
-        return "linked" if trial.mode == "fixture_only" else "mismatch"
-    if (
-        not approval
-        or approval.review_id != status.review_id
-        or approval.commit != plan.launch.inputs.commit
-        or (approval.monitor_id, approval.scan_id) != (target.monitor_id, target.scan_id)
-    ):
-        return "mismatch"
-    if (
-        len(status.history) != 1
-        or status.history[0].decision != "approve"
-        or fingerprint(status.history[0]) != approval.decision_sha256
-    ):
-        return "inactive"
-    return "linked"
+    source_error: SourceError | None = None
 
 
 def _current(detail: Detail, run: str) -> bool:
@@ -210,6 +159,76 @@ class Engineering:
     ) -> EngineeringPanel:
         with self.lock:
             return self._panel(runtime, cid, run, version, command)
+
+    def _assess(
+        self, runtime: Runtime, d: Detail, run: str, report: Report
+    ) -> tuple[RepairPlan, SourceReview]:
+        manifest = runtime.bench.verified_path(d.case.revisions[-1])
+        context = prepare_launch(
+            manifest,
+            self.repository,
+            self.project.revision,
+            self.project.launch,
+            {},
+            runtime.bench.reader,
+            self.git,
+            self.parser,
+            run_id=run,
+        )
+        if (
+            context.evidence.input_sha256 != report.snapshot.input_sha256
+            or context.evidence.recording_sha256 != report.snapshot.recording_sha256
+        ):
+            raise InputError("patch_identity", "Launch context differs from the investigation")
+        return investigate_source(
+            context,
+            self.project.inquiry or InquirySettings(),
+            self.repository,
+            self.git,
+            self.project.sources,
+            self.planner,
+        )
+
+    def _recheck(
+        self, runtime: Runtime, detail: Detail, run: str, report: Report, plan: RepairPlan
+    ) -> tuple[bool, SourceReview | None]:
+        """Compare saved evidence with the current selection, including movable Git refs."""
+        launch = plan.launch.inputs
+        if (
+            launch.launch != self.project.launch
+            or not plan.index
+            or {file.path for file in plan.index.files} != set(self.project.sources)
+        ):
+            return True, None
+        if self.project.inquiry:
+            assessed, inquiry = self._assess(runtime, detail, run, report)
+            changed = (
+                plan.advice != assessed.advice
+                or plan.target != assessed.target
+                or plan.index != assessed.index
+            )
+            return changed, inquiry
+        selected = self.git.snapshot(self.repository, self.project.revision, (launch.launch,))
+        changed = (
+            isinstance(plan.advice.basis, RuntimeReview)
+            or selected.commit != launch.commit
+            or launch.launch not in selected.files
+        )
+        return changed, None
+
+    def _gates(
+        self, status: PatchStatus, *, superseded: bool, unavailable: bool
+    ) -> tuple[CatalogState, tuple[GateCard, ...]]:
+        if superseded:
+            return "mismatch", ()
+        if not self.catalog:
+            return "absent", ()
+        if unavailable:
+            return "inactive", ()
+        link = link_status(status, self.catalog, self.project.demo)
+        if link != "linked":
+            return link, ()
+        return link, tuple(GateCard.from_record(item) for item in self.catalog.versions)
 
     def _panel(
         self,
@@ -252,41 +271,9 @@ class Engineering:
             return EngineeringPanel(stage="ready", demo=self.project.demo, writable=writable)
         report = verified(runtime, cid, run)
         inquiry = None
-        assessed = None
-        # Never require live Git access to reject or withdraw a previous approval.
-        if not existing or (
-            settings and writable and (not command or command.decision == "approve")
-        ):
-            manifest = runtime.bench.verified_path(d.case.revisions[-1])
-            context = prepare_launch(
-                manifest,
-                self.repository,
-                self.project.revision,
-                self.project.launch,
-                {},
-                runtime.bench.reader,
-                self.git,
-                self.parser,
-                run_id=run,
-            )
-            if (
-                context.evidence.input_sha256 != report.snapshot.input_sha256
-                or context.evidence.recording_sha256 != report.snapshot.recording_sha256
-            ):
-                raise InputError("patch_identity", "Launch context differs from the investigation")
-            assessed, result = investigate_source(
-                context,
-                settings or InquirySettings(),
-                self.repository,
-                self.git,
-                self.project.sources,
-                self.planner,
-            )
-            inquiry = result if settings else None
         if not existing:
-            if not assessed:
-                raise InputError("patch_gate", "Missing investigation")
-            plan = assessed
+            plan, result = self._assess(runtime, d, run, report)
+            inquiry = result if settings else None
             advice = plan.advice
             if not advice.proposal:
                 if advice.status == "offline_candidate":
@@ -325,31 +312,28 @@ class Engineering:
             <= {e.evidence_id for e in report.snapshot.evidence}
         ):
             raise InputError("patch_identity", "Patch belongs to different investigation evidence")
-        superseded = (
-            assessed is not None
-            and (
-                plan.advice != assessed.advice
-                or plan.target != assessed.target
-                or plan.index != assessed.index
-            )
-        ) or (
-            writable
-            and assessed is None
-            and (
-                isinstance(plan.advice.basis, RuntimeReview) or bool(settings and settings.readback)
-            )
-        )
+        # Fail closed on damaged investigation or patch data before touching live Git.
+        # A negative decision needs only the validated archive and the current case.
+        source_error: SourceError | None = None
+        negative = command is not None and command.decision != "approve"
+        superseded = False
+        if existing and writable and not negative:
+            try:
+                superseded, inquiry = self._recheck(runtime, d, run, report, plan)
+            except InputError as exc:
+                if (
+                    version is not None
+                    or command
+                    or exc.code not in ("invalid_repository", "missing_git", "git_read")
+                ):
+                    raise
+                source_error = exc.code
         if command:
             if self.project.demo and command.decision == "approve":
                 raise InputError("patch_clock", "Demo cannot certify an acquisition clock")
             if fingerprint(status) != command.state:
                 raise InputError("patch_changed", "Reload the latest review")
-            if command.decision == "approve" and (
-                superseded
-                or plan.launch.inputs.launch != self.project.launch
-                or not plan.index
-                or {file.path for file in plan.index.files} != set(self.project.sources)
-            ):
+            if command.decision == "approve" and superseded:
                 raise InputError("patch_binding", "Configured source selection changed")
             guard()
             status = review_patch(
@@ -378,33 +362,15 @@ class Engineering:
             timeout_ns=event.timeout_ns,
             candidate_sha256=status.preview.candidate_sha256,
         )
-        link = (
-            "mismatch"
-            if superseded
-            else _linked(status, self.catalog, self.project.demo)
-            if self.catalog
-            else "absent"
-        )
-        versions = (
-            tuple(
-                GateCard(
-                    gate=item.gate,
-                    diff=item.diff,
-                    monitors=tuple(
-                        tuple(p.monitor.polygon_name or "pass" for p in row.probes)
-                        for row in item.review.observations
-                    ),
-                    displacement_mm=item.receipt.displacement_mm,
-                )
-                for item in self.catalog.versions
-            )
-            if self.catalog and link == "linked"
-            else ()
+        # Do not attach unverified results to a decision made without live Git.
+        link, versions = self._gates(
+            status, superseded=superseded, unavailable=source_error is not None or negative
         )
         return EngineeringPanel(
             stage="patch",
             inquiry=inquiry,
             superseded=superseded,
+            source_error=source_error,
             patch=card,
             demo=self.project.demo,
             writable=writable,

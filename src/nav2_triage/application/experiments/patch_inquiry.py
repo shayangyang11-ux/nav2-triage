@@ -5,13 +5,13 @@ from dataclasses import asdict, dataclass
 from functools import cache
 from hashlib import sha256
 
+from nav2_triage.application.experiments.catalog import RecordedVersion
 from nav2_triage.application.experiments.contracts import Engine, TimingInput
 from nav2_triage.application.experiments.patch_regression import build_schedule
 from nav2_triage.application.experiments.regression_case import RegressionCase
 from nav2_triage.application.experiments.repair import adapter_inputs
 from nav2_triage.application.experiments.runtime import Runner
 from nav2_triage.application.stop_inquiry import digest
-from nav2_triage.application.workbench.engineering import RecordedVersion
 from nav2_triage.diagnostics.stamp_delta import Cue, Pair, classify, inspect_change
 from nav2_triage.diagnostics.stop_evidence import assess
 from nav2_triage.domain.collector import fingerprint

@@ -38,7 +38,7 @@ uv run --locked node tests/browser/workbench.cjs
 轻量包的构建会在独立环境安装 wheel 并执行合成工单、旧库还原、进程异常退出、SSE 重连和资料损坏演练。Windows 免安装包另按[离线交付说明](docs/acceptance.md)构建。对本机构建的 ZIP 运行以下命令，可核验清单并从归档里的验收数据生成同名离线 HTML。将路径换成实际构建的文件。
 
 ~~~sh
-uv run --locked python scripts/release_report.py dist/nav2-triage-0.1.0.dev66-preview.zip
+uv run --locked python scripts/release_report.py dist/nav2-triage-0.1.0.dev67-preview.zip
 ~~~
 
 复核免安装包时可从解压目录运行仓库里的 tests/browser/workbench.cjs。将 WORKBENCH_PYTHON 指向解压目录下 runtime/python.exe 的绝对路径。测试只允许页面请求该次启动的本机服务。测试输出为合成工作区与截图，不要提交数据库或用户资料。
@@ -105,7 +105,7 @@ nav2-triage/
 └── docs/ci.yml                     离线检查模板，普通 PR 无需模型密钥
 ~~~
 
-后续 Web 工作台放在 apps/web，HTTP 入口在 interfaces/http，ROS 工作区在 robotics，隔离仿真任务在 simulation。设备侧与主程序通过版本化契约通信。原始客户数据、缓存、数据库、密钥、运行日志和临时试验写在仓库外的工作目录。
+React 工作台位于 `web/src`，HTTP 入口在 `src/nav2_triage/interfaces/http`。工作台编排位于 `application/workbench`，实验判据和回归目录位于 `application/experiments`。实验模块通过协议接收资料，不能反向依赖工作台。设备侧与主程序通过版本化契约通信。原始客户数据、缓存、数据库、密钥、运行日志和临时试验不得提交。
 
 ## 2　允许的依赖
 

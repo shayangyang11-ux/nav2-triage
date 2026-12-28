@@ -1,4 +1,6 @@
-"""Compile a pinned workbench revision to a small, data-only timing experiment."""
+"""Compile a pinned investigation report to a small, data-only timing experiment."""
+
+from typing import Protocol
 
 from nav2_triage.application.experiments.contracts import (
     MAX_SCANS,
@@ -13,7 +15,6 @@ from nav2_triage.application.history import Archive
 from nav2_triage.application.ports import InputError
 from nav2_triage.application.report import Report
 from nav2_triage.application.verify import INVALID_SOURCE
-from nav2_triage.application.workbench.cases import Workbench
 from nav2_triage.diagnostics.configuration import effective_timeout
 from nav2_triage.domain.collector import fingerprint
 
@@ -93,24 +94,27 @@ def _anchor(report: Report) -> TimingAnchor | None:
     )
 
 
+class ReportSource(Protocol):
+    def pinned_report(
+        self, case_id: str, version: int, run_id: str, archive: Archive
+    ) -> tuple[str, Report]:
+        """Return the revision ID and verified report from the same current case snapshot."""
+        ...
+
+
 def prepare(
-    request: ExperimentRequest, bench: Workbench, archive: Archive, engine: Engine
+    request: ExperimentRequest, bench: ReportSource, archive: Archive, engine: Engine
 ) -> Frozen:
-    with bench.repository.writer(create=False):
-        case = bench.verify(request.case_id)
-        if case.version != request.version:
-            raise InputError("stale_case", "Case changed. Review the latest revision")
-        revision = case.revisions[-1]
-        if not revision.runs or revision.runs[-1].run_id != request.run_id:
-            raise InputError("not_latest_run", "Select the latest investigation on this revision")
-        report = bench.report(case.case_id, request.run_id, archive)
-        data = timing_input(report, request)
+    revision_id, report = bench.pinned_report(
+        request.case_id, request.version, request.run_id, archive
+    )
+    data = timing_input(report, request)
     return Frozen(
         plan=Plan(
             request=request,
             anchor=_anchor(report),
             engine=engine,
-            revision_id=revision.revision_id,
+            revision_id=revision_id,
             input_sha256=report.snapshot.input_sha256,
             recording_sha256=report.snapshot.recording_sha256,
             timing_sha256=fingerprint(data),

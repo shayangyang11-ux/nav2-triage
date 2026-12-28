@@ -135,6 +135,48 @@ async function run() {
       path: path.join(dir, "patch.png"),
       fullPage: true,
     });
+    // Exercise an open approval form across a refetch. Only the GET projection
+    // is simulated. The real service remains in demo mode and cannot approve.
+    const route = origin + "/api/v1/cases/*/runs/*/engineering";
+    let unavailable = false;
+    await page.route(route, async (request) => {
+      assert.equal(request.request().method(), "GET");
+      const response = await request.fetch();
+      const json = await response.json();
+      json.demo = false;
+      if (unavailable) {
+        json.source_error = "git_read";
+        json.versions = [];
+        json.catalog = "inactive";
+        json.inquiry = null;
+      }
+      await request.fulfill({ response, json });
+    });
+    const reload = () =>
+      page
+        .locator(".eng")
+        .getByRole("button", { name: "刷新", exact: true })
+        .click();
+    await reload();
+    await click("批准隔离试验");
+    await page.getByLabel("补丁审核人").fill("test");
+    unavailable = true;
+    await reload();
+    await page.getByText("源码暂时无法核验").waitFor();
+    assert.equal(await page.getByLabel("补丁审核人").count(), 0);
+    assert.equal(
+      await page.getByRole("button", { name: /批准隔离试验/ }).count(),
+      0,
+    );
+    assert.equal(await page.locator(".eng-trials").count(), 0);
+    await click("拒绝补丁");
+    await click("取消");
+    await page.unroute(route);
+    await reload();
+    await page.locator(".eng-trials").waitFor();
+    assert.equal(await page.locator(".eng-unavailable").count(), 0);
+    await page.getByText("查看补丁差异与审核记录").click();
+    await page.locator(".eng-review pre").waitFor();
     await click("扫描帧");
     await page.waitForURL(/evidence=[a-f0-9]{64}/);
     await click("修复与回归");

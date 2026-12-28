@@ -23,6 +23,8 @@ const messages: Record<string, string> = {
   patch_binding: "固定提交中的启动配置或源码与预览不一致。",
   missing_binding: "该调查缺少监控参数快照或节点绑定，暂不能生成补丁。",
   git_read: "请核对服务端已登记的本地 Git 项目和版本。",
+  invalid_repository: "登记的仓库目录不可用，请核对本地路径和磁盘挂载。",
+  missing_git: "工作台未找到 Git，请检查安装和服务进程的环境变量。",
   engineering_disabled: "工作台未登记工程配置。",
   invalid_decision: "模型选择或证据引用未通过校验，已停止执行。",
   planner_error: "规划器未返回有效结果，已停止执行。",

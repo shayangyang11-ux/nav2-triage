@@ -47,6 +47,17 @@ class InquirySettings(Contract):
         return self
 
 
+NextCheck = Literal[
+    "confirm_deployment",
+    "pair_input_output",
+    "inspect_upstream",
+    "check_protection",
+    "collect_evidence",
+    "resolve_source",
+    "no_change",
+]
+
+
 class SourceResult(Contract):
     scope: Literal["static_only"] = "static_only"
     recording_sha256: Digest
@@ -67,15 +78,7 @@ class SourceResult(Contract):
     site: StampSite | None
     path: tuple[Hop, ...]
     tools: tuple[str, ...]
-    next_check: Literal[
-        "confirm_deployment",
-        "pair_input_output",
-        "inspect_upstream",
-        "check_protection",
-        "collect_evidence",
-        "resolve_source",
-        "no_change",
-    ]
+    next_check: NextCheck
 
 
 class SourceReview(Contract):
@@ -120,15 +123,7 @@ def summarize(plan: RepairPlan, path: tuple[Hop, ...]) -> SourceResult:
     commit = live.commit_declaration if live else "unknown"
     version = live.version_declaration if live else "unknown"
     site = plan.target.site if plan.target else None
-    action: Literal[
-        "confirm_deployment",
-        "pair_input_output",
-        "inspect_upstream",
-        "check_protection",
-        "collect_evidence",
-        "resolve_source",
-        "no_change",
-    ]
+    action: NextCheck
     if commit == "conflict" or version == "conflict":
         action = "confirm_deployment"
     elif advice.status == "hold_protection":

@@ -20,6 +20,13 @@
 .eng small {
   overflow-wrap: anywhere;
 }
+.eng-unavailable {
+  border-left: 4px solid #b46a10;
+  background: #fffbef;
+}
+.eng-unavailable h2 {
+  color: #84450c;
+}
 .eng summary {
   padding: 12px 0 0;
   border-top: 1px solid var(--line);

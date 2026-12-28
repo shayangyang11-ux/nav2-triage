@@ -26,6 +26,7 @@ from nav2_triage.adapters.storage.migration import LegacyStore
 from nav2_triage.adapters.storage.packages import LocalPackages
 from nav2_triage.adapters.storage.patches import LocalPatches
 from nav2_triage.adapters.storage.sqlite import SQLiteStore
+from nav2_triage.application.experiments.catalog import Catalog
 from nav2_triage.application.experiments.dispatcher import Dispatcher
 from nav2_triage.application.experiments.runtime import ExperimentHost
 from nav2_triage.application.extensions import RecordingSources
@@ -35,7 +36,7 @@ from nav2_triage.application.investigate import Investigator
 from nav2_triage.application.storage import StoreError
 from nav2_triage.application.workbench.cases import Workbench
 from nav2_triage.application.workbench.contracts import Migration
-from nav2_triage.application.workbench.engineering import Catalog, Engineering, Project
+from nav2_triage.application.workbench.engineering import Engineering, Project
 from nav2_triage.application.workbench.jobs import Runtime
 from nav2_triage.interfaces.cli import execute
 from nav2_triage.interfaces.repair_patch import render_patch

@@ -18,7 +18,7 @@ from scripts import engineering_catalog, make_project_example
 ORIGIN = "http://127.0.0.1:8765"
 
 
-def test_registered_demo_and_review_binding(tmp_path):
+def test_registered_demo_and_review_binding(tmp_path, monkeypatch):
     engineering_catalog.demo(tmp_path)
     path = tmp_path / "desk.sqlite"
     config = tmp_path / "project.json"
@@ -85,10 +85,25 @@ def test_registered_demo_and_review_binding(tmp_path):
                 return await client.post(base + "/decision", headers=headers, json=data)
 
             assert (await decide(body)).json()["code"] == "patch_clock"
+            with monkeypatch.context() as missing:
+                missing.setattr(
+                    "nav2_triage.adapters.storage.git_project.shutil.which", lambda name: None
+                )
+                archive = (await client.get(base)).raise_for_status().json()
+                assert archive["source_error"] == "missing_git"
+                assert archive["patch"] == patch and archive["writable"]
+                assert not archive["versions"] and not archive["inquiry"]
+                assert archive["catalog"] == "inactive"
+                assert (await client.post(base + "/prepare", headers=headers)).json()[
+                    "code"
+                ] == "missing_git"
+            assert (await client.get(base)).json() == panel
             body.update(decision="reject", confirmed_clock=False)
             assert (await decide(body | {"path": "/tmp"})).status_code == 422
             assert (await decide(body | {"expected": "f" * 64})).json()["code"] == "patch_identity"
-            assert (await decide(body)).json()["patch"]["history"][0]["decision"] == "reject"
+            rejected = (await decide(body)).raise_for_status().json()
+            assert rejected["patch"]["history"][0]["decision"] == "reject"
+            assert not rejected["versions"]
             assert (await decide(body)).json()["code"] == "patch_changed"
             assert rt.queue.detail(cid) == detail
             folder = service.output / rid
@@ -162,6 +177,8 @@ def test_readback_conflict_and_cross_module_gate(tmp_path):
             assert panel.inquiry.primary.next_check == result
             assert len(panel.inquiry.primary.path) == 3
         card = service.panel(*args).patch
+        with pytest.raises(InputError, match="another case"):
+            active("0" * 64).panel(*args[:3])
         assert conflict.panel(*args[:3]).superseded
         approve = ReviewCommand(
             expected=card.review_id,
@@ -210,14 +227,41 @@ def test_isolated_review_requires_confirmation_and_preserves_withdrawal(tmp_path
         )
         with pytest.raises(InputError, match="clock"):
             service.panel(*args, approve)
-        approved = service.panel(*args, approve.model_copy(update={"confirmed_clock": True}))
+        confirmed = approve.model_copy(update={"confirmed_clock": True})
+        changed = replace(
+            service, project=service.project.model_copy(update={"revision": "overrides"})
+        )
+        assert changed.panel(*args[:3]).superseded
+        with pytest.raises(InputError, match="Configured source"):
+            changed.panel(*args, confirmed)
+        offline = replace(
+            service,
+            repository=tmp_path / "unavailable",
+            project=service.project.model_copy(update={"inquiry": InquirySettings()}),
+        )
+        with pytest.raises(InputError) as unavailable:
+            offline.panel(*args, confirmed)
+        assert unavailable.value.code == "invalid_repository"
+        saved = offline.panel(*args[:3])
+        assert saved.patch == card and not saved.superseded
+        assert saved.source_error == "invalid_repository"
+        approved = service.panel(*args, confirmed)
         assert approved.catalog == "absent"
         assert approved.patch.history[0].decision == "approve"
-        offline = replace(service, repository=tmp_path / "unavailable")
+        archive = offline.panel(*args[:3])
+        assert archive.source_error == "invalid_repository"
+        assert archive.patch == approved.patch and not archive.versions
         withdraw = ReviewCommand(
             expected=card.review_id, state=approved.patch.state, reviewer="qa", decision="withdraw"
         )
         assert offline.panel(*args, withdraw).patch.history[-1].decision == "withdraw"
+        diff = service.output / rid / "change.patch"
+        original = diff.read_bytes()
+        diff.write_text("changed")
+        with pytest.raises(InputError) as damaged:
+            offline.panel(*args[:3])
+        assert damaged.value.code == "patch_integrity"
+        diff.write_bytes(original)
         d2 = investigate("next")
         assert not service.panel(rt, cid, rid).writable
         with pytest.raises(InputError, match="latest"):

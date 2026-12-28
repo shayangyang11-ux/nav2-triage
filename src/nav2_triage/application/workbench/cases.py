@@ -321,6 +321,21 @@ class Workbench:
             package.manifest, archive.investigator, archived=prior, capture=material.capture
         )
 
+    def pinned_report(
+        self, case_id: str, version: int, run_id: str, archive: Archive
+    ) -> tuple[str, Report]:
+        """Pin the latest run under the writer lock before handing off immutable data."""
+        with self.repository.writer(create=False):
+            case = self.verify(case_id)
+            if case.version != version:
+                raise InputError("stale_case", "Case changed. Review the latest revision")
+            revision = case.revisions[-1]
+            if not revision.runs or revision.runs[-1].run_id != run_id:
+                raise InputError(
+                    "not_latest_run", "Select the latest investigation on this revision"
+                )
+            return revision.revision_id, self.report(case.case_id, run_id, archive)
+
     def verify(self, case_id: str) -> Case:
         case = self.repository.get(case_id)
         self.repository.verify_links(case)

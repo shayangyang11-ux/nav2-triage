@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "nav2-triage"
-version = "0.1.0.dev66"
+version = "0.1.0.dev67"
 description = "Bounded offline investigation of ROS 2 Nav2 navigation incidents"
 requires-python = ">=3.12"
 readme = "README.md"
@@ -74,3 +74,9 @@ name = "The harness has no navigation or deployment dependency"
 type = "forbidden"
 source_modules = ["nav2_triage.harness"]
 forbidden_modules = ["nav2_triage.domain"]
+
+[[tool.importlinter.contracts]]
+name = "Offline experiments do not depend on workbench services"
+type = "forbidden"
+source_modules = ["nav2_triage.application.experiments"]
+forbidden_modules = ["nav2_triage.application.workbench"]

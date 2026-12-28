@@ -988,6 +988,8 @@ export interface components {
              * @default false
              */
             superseded: boolean;
+            /** Source Error */
+            source_error?: ("invalid_repository" | "missing_git" | "git_read") | null;
         };
         /** Event */
         Event: {

@@ -12,7 +12,7 @@ import {
   FileDiff,
   GitBranch,
 } from "lucide-react";
-import { api, client, command, refresh, type S } from "../shared/api";
+import { api, client, command, message, refresh, type S } from "../shared/api";
 import { CopyButton, Empty, ErrorBox, go, Loading } from "../shared/ui";
 import { short, date } from "../shared/labels";
 import "../engineering.css";
@@ -143,7 +143,7 @@ function Review({
                 </button>
               ) : (
                 <>
-                  {!panel.demo && !panel.superseded && (
+                  {!panel.demo && !panel.superseded && !panel.source_error && (
                     <button
                       className="primary"
                       disabled={disabled}
@@ -505,10 +505,28 @@ export default function Engineering({
           disabled={disabled}
         />
       )}
-      {data.superseded && (
-        <section className="card pad" role="alert">
-          现有补丁与当前调查材料不一致。已隔离历史回归，不能批准旧补丁。请保留原记录，核对部署后重新发起调查。
+      {data.source_error ? (
+        <section className="card pad eng-unavailable" role="alert">
+          <h2>
+            <CircleAlert />
+            源码暂时无法核验
+          </h2>
+          <p>{message(data.source_error)}恢复后点击「刷新」重新核验。</p>
+          <small>
+            已核对归档补丁和工单证据。新批准与回归对照已暂停。
+            {!last
+              ? "仍可拒绝这份补丁。"
+              : last.decision === "approve"
+                ? "已登记的批准没有自动撤销，可在下方撤回。"
+                : "原审核决定已保留。"}
+          </small>
         </section>
+      ) : (
+        data.superseded && (
+          <section className="card pad" role="alert">
+            现有补丁与当前调查材料不一致。已隔离历史回归，不能批准旧补丁。请保留原记录，核对部署后重新发起调查。
+          </section>
+        )
       )}
       {comparing ? null : !p ? (
         <section className="card pad">
@@ -581,7 +599,12 @@ export default function Engineering({
             <details open={!data.versions.length}>
               <summary>查看补丁差异与审核记录</summary>
               <Review
-                key={p.state}
+                key={JSON.stringify([
+                  p.state,
+                  data.superseded,
+                  data.source_error,
+                  data.demo,
+                ])}
                 panel={data}
                 disabled={disabled}
                 send={action.mutate}
@@ -601,11 +624,13 @@ export default function Engineering({
                 回归用例
               </h2>
               <p>
-                {data.catalog === "mismatch"
-                  ? "回归材料与当前补丁、审批或事件时序不一致，已隔离。"
-                  : data.catalog === "inactive"
-                    ? "审批已失效，相关门禁结果已停用。"
-                    : "尚未关联回归结果。审核通过后，在隔离工作站复跑并登记版本证据。"}
+                {data.source_error
+                  ? "恢复源码核验后才能关联回归结果。"
+                  : data.catalog === "mismatch"
+                    ? "回归材料与当前补丁、审批或事件时序不一致，已隔离。"
+                    : data.catalog === "inactive"
+                      ? "审批已失效，相关门禁结果已停用。"
+                      : "尚未关联回归结果。审核通过后，在隔离工作站复跑并登记版本证据。"}
               </p>
             </section>
           )}

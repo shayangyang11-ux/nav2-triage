@@ -17,6 +17,7 @@ from nav2_triage.application.diagnose import ParameterCheck, diagnose_incident
 from nav2_triage.application.drivers import DriverCheck
 from nav2_triage.application.experiments.bench import BenchReceipt, MotionTrace
 from nav2_triage.application.experiments.campaign import Campaign, PairPlan
+from nav2_triage.application.experiments.catalog import Catalog
 from nav2_triage.application.experiments.comparison import TimingComparison
 from nav2_triage.application.experiments.contracts import Experiment, ExperimentRequest
 from nav2_triage.application.experiments.feedback import HypothesisReview
@@ -48,7 +49,7 @@ from nav2_triage.application.report import Report, build_report
 from nav2_triage.application.tool_audit import ToolAudit
 from nav2_triage.application.transform_check import TransformCheck
 from nav2_triage.application.workbench.acceptance import SitePlan, SiteReview
-from nav2_triage.application.workbench.engineering import Catalog, Project
+from nav2_triage.application.workbench.engineering import Project
 from nav2_triage.application.workbench.jobs import Job, Progress, Snapshot
 from nav2_triage.domain.cases import Case, CaseList, Migration, Revision
 from nav2_triage.domain.collector import (

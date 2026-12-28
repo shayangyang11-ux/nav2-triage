@@ -7,9 +7,10 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from nav2_triage.application.experiments.bench import BenchReceipt
+from nav2_triage.application.experiments.catalog import Catalog, RecordedVersion
 from nav2_triage.application.experiments.simulation import SimulationReview
 from nav2_triage.application.monitor_readback import MonitorReadback
-from nav2_triage.application.workbench.engineering import Catalog, Project, RecordedVersion
+from nav2_triage.application.workbench.engineering import Project
 from nav2_triage.application.workbench.source_review import InquirySettings
 from nav2_triage.bootstrap import local_runtime
 from scripts import make_project_example, version_gate
