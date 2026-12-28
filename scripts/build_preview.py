@@ -38,6 +38,13 @@ SIMULATION_FILES = (
     "docs/project-inquiry.md",
     "docs/stamp-investigation.md",
     "docs/open-discovery.md",
+    "docs/upstream-location.md",
+    "scripts/locate_nav2.py",
+    "evals/nav2_sources.json",
+    *(
+        f"evals/nav2_{name}.py"
+        for name in ("archive", "search", "agent", "review", "probes", "view")
+    ),
     "scripts/discover_stamps.py",
     *(f"evals/discovery_{name}.py" for name in ("cases", "review", "model", "rules", "view")),
     "scripts/compare_stamps.py",

@@ -4,7 +4,7 @@
 
 [MIT](LICENSE) · [架构](docs/architecture.md) · [开发路线](docs/roadmap.md) · [贡献指南](CONTRIBUTING.md) · [CI 配置模板（尚未启用）](docs/ci.yml)
 
-**开发预览版 · 0.1.0.dev63**　机器人在导航中突然停车，工程师需要判断哪一段最先改变了速度指令，停车保护是否正常，以及修复会不会引入新的风险。Nav2 Triage 把 ROS 2 MCAP、监控参数、Git 源码和仿真回执放在同一张工单里。受限 Agent 提出调查步骤，宿主核对工具权限、预算和证据引用，工程师审核隔离补丁。
+**开发预览版 · 0.1.0.dev64**　机器人在导航中突然停车，工程师需要判断哪一段最先改变了速度指令，停车保护是否正常，以及修复会不会引入新的风险。Nav2 Triage 把 ROS 2 MCAP、监控参数、Git 源码和仿真回执放在同一张工单里。受限 Agent 提出调查步骤，宿主核对工具权限、预算和证据引用，工程师审核隔离补丁。
 
 ![过期帧回归对照。左侧比较两次采样的帧龄与停车阈值，右侧列出速度、监控动作和录制摘要](docs/engineering-regression.png)
 
@@ -54,6 +54,8 @@ NAV2_TRIAGE_ENGINEERING=runs/engineering-demo/project.json uv run --locked nav2-
 **最多再查两份记录，怎样区分七种时间戳行为？** [EA-016 主动取证](docs/stamp-investigation.md)按不同假设预测各次实验的末帧时间戳，选择最能区分解释的记录，最后用其余记录反查。运行 `python -m scripts.compare_stamps --output runs/stamp-review` 可离线比较增强规则与两步前瞻。另支持绑定本地 Git 提交的配对观测输入。
 
 **七种规则都解释不了时怎么办？** [EA-017 开放式故障假设验证](docs/open-discovery.md)从两个模块推导新公式，检查引用位置，并用未公开给提案方的观测寻找反例。运行 `python -m scripts.discover_stamps --output runs/discovery` 即可离线查看三种新行为、一组正常对照和一组推翻初判的反例。
+
+**只给症状，能在 Nav2 源码里找到问题吗？** [EA-018 历史修复定位](docs/upstream-location.md)把三个真实上游修复的文件选择、行号与待验证假设分开复核。单轮中模型两次找到改动附近，另一次漏选关键文件。报告保留规则对照和独立算例。
 
 **NT-014-B3 · 假设复核**　在「实验验证」查看重复时间戳是否能解释监控事件时的扫描超时。点击事件与相邻扫描回查原始证据，再转入人工复核。保留原调查和台账，缺少监控事件时明确提示证据不足。[判据与使用说明](docs/experiments.md)
 
