@@ -14,6 +14,7 @@ from nav2_triage.application.history import Archive, StoreError
 from nav2_triage.application.inspect import inspect_incident
 from nav2_triage.application.investigate import Investigator
 from nav2_triage.application.launch_trace import LaunchReader
+from nav2_triage.application.motion_review import MotionReader
 from nav2_triage.application.ports import (
     Failure,
     InputError,
@@ -35,6 +36,7 @@ from nav2_triage.interfaces.commands import (
     diagnostics,
     intake,
     investigations,
+    motion_review,
     runtime,
 )
 from nav2_triage.interfaces.experiments import commands as experiment_commands
@@ -59,6 +61,7 @@ def execute(
     launch: LaunchReader | None = None,
     source_planner: PlanningModel | None = None,
     patch_store: PatchStore | None = None,
+    motion_reader: MotionReader | None = None,
 ) -> int:
     app = typer.Typer(add_completion=False, no_args_is_help=True)
     if project:
@@ -98,6 +101,8 @@ def execute(
     captures.register(app, recover, bundles)
     devices.register(app, reader)
     intake.register(app, reader)
+    if motion_reader:
+        motion_review.register(app, motion_reader)
     diagnostics.register(app, reader)
 
     def archive(db: Path) -> Archive:

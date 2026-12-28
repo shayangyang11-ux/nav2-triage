@@ -13,6 +13,7 @@ from nav2_triage.adapters.models.cloud import gateway
 from nav2_triage.adapters.models.navigation import OfflinePlanner, RemotePlanner
 from nav2_triage.adapters.models.repair import SourcePlanner
 from nav2_triage.adapters.models.scripted import ScriptedModel, choose
+from nav2_triage.adapters.recording.db3 import read_db3
 from nav2_triage.adapters.recording.launch import StaticLaunch
 from nav2_triage.adapters.recording.mcap import McapReader
 from nav2_triage.adapters.recording.recovery import recover_mcap
@@ -164,4 +165,5 @@ def main() -> int:
         launch=StaticLaunch(),
         source_planner=SourcePlanner(),
         patch_store=LocalPatches(),
+        motion_reader=read_db3,
     )

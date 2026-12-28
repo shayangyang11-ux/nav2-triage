@@ -1,0 +1,338 @@
+{
+  "$defs": {
+    "Rules": {
+      "additionalProperties": false,
+      "description": "Engineering defaults for the synthetic baseline, not vehicle-specific calibration.",
+      "properties": {
+        "version": {
+          "default": "d01/1.2",
+          "enum": [
+            "d01/1.0",
+            "d01/1.1",
+            "d01/1.2"
+          ],
+          "title": "Version",
+          "type": "string"
+        },
+        "source": {
+          "const": "synthetic_baseline",
+          "default": "synthetic_baseline",
+          "title": "Source",
+          "type": "string"
+        },
+        "zero_linear_m_s": {
+          "default": 0.01,
+          "title": "Zero Linear M S",
+          "type": "number"
+        },
+        "zero_angular_rad_s": {
+          "default": 0.02,
+          "title": "Zero Angular Rad S",
+          "type": "number"
+        },
+        "min_stop_ns": {
+          "default": "200000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Min Stop Ns",
+          "type": "string"
+        },
+        "max_gap_ns": {
+          "default": "150000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Gap Ns",
+          "type": "string"
+        },
+        "alignment_ns": {
+          "default": "50000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Alignment Ns",
+          "type": "string"
+        },
+        "max_response_ns": {
+          "default": "250000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Response Ns",
+          "type": "string"
+        },
+        "max_goal_age_ns": {
+          "default": "1000000000",
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Max Goal Age Ns",
+          "type": "string"
+        }
+      },
+      "title": "Rules",
+      "type": "object"
+    },
+    "SampleRef": {
+      "additionalProperties": false,
+      "properties": {
+        "row": {
+          "title": "Row",
+          "type": "integer"
+        },
+        "delta_ns": {
+          "title": "Delta Ns",
+          "type": "integer"
+        },
+        "velocity": {
+          "$ref": "#/$defs/Velocity"
+        }
+      },
+      "required": [
+        "row",
+        "delta_ns",
+        "velocity"
+      ],
+      "title": "SampleRef",
+      "type": "object"
+    },
+    "Track": {
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "message_type": {
+          "title": "Message Type",
+          "type": "string"
+        },
+        "count": {
+          "title": "Count",
+          "type": "integer"
+        },
+        "cdr": {
+          "title": "Cdr",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "topic",
+        "message_type",
+        "count",
+        "cdr"
+      ],
+      "title": "Track",
+      "type": "object"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "properties": {
+        "command_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Command Ns",
+          "type": "string"
+        },
+        "command_rows": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Command Rows",
+          "type": "array"
+        },
+        "command_span_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Command Span Ns",
+          "type": "string"
+        },
+        "feedback_rows": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Feedback Rows"
+        },
+        "feedback_bracket": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/SampleRef"
+                },
+                {
+                  "$ref": "#/$defs/SampleRef"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Feedback Bracket"
+        },
+        "outcome": {
+          "enum": [
+            "both_transition",
+            "straddles_reference",
+            "after_reference",
+            "brief_zero",
+            "command_gap",
+            "insufficient_tail",
+            "feedback_gap",
+            "already_quiet",
+            "still_moving",
+            "mixed_feedback"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command_ns",
+        "command_rows",
+        "command_span_ns",
+        "feedback_rows",
+        "feedback_bracket",
+        "outcome"
+      ],
+      "title": "Transition",
+      "type": "object"
+    },
+    "Velocity": {
+      "additionalProperties": false,
+      "properties": {
+        "linear_x_m_s": {
+          "title": "Linear X M S",
+          "type": "number"
+        },
+        "linear_y_m_s": {
+          "title": "Linear Y M S",
+          "type": "number"
+        },
+        "angular_z_rad_s": {
+          "title": "Angular Z Rad S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "linear_x_m_s",
+        "linear_y_m_s",
+        "angular_z_rad_s"
+      ],
+      "title": "Velocity",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "motion-review/v1",
+      "default": "motion-review/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "recorded_pair_only",
+      "default": "recorded_pair_only",
+      "title": "Scope",
+      "type": "string"
+    },
+    "basis": {
+      "const": "recorder_time",
+      "default": "recorder_time",
+      "title": "Basis",
+      "type": "string"
+    },
+    "recording_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Recording Sha256",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "inventory",
+        "missing_tracks",
+        "reviewed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "tracks": {
+      "items": {
+        "$ref": "#/$defs/Track"
+      },
+      "title": "Tracks",
+      "type": "array"
+    },
+    "command_topic": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Command Topic"
+    },
+    "odom_topic": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Odom Topic"
+    },
+    "rules": {
+      "$ref": "#/$defs/Rules"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Transition"
+      },
+      "title": "Events",
+      "type": "array"
+    }
+  },
+  "required": [
+    "recording_sha256",
+    "status",
+    "tracks",
+    "command_topic",
+    "odom_topic",
+    "rules",
+    "limitations",
+    "events"
+  ],
+  "title": "MotionReview",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

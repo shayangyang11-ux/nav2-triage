@@ -1,0 +1,75 @@
+{
+  "repository": "https://github.com/Fab-Ver/simple-ros-controller",
+  "commit": "cc9336774444510127ebfe6c64c0d049cec44e92",
+  "scope": "public_recording_replay_only",
+  "recordings": [
+    {
+      "source": "rosbags/real_20251106_174835/real_20251106_174835_0.db3",
+      "sha256": "244208b2593302a5ace6917f555eb62d9b54983e7a3a2cd62f1ceecdc60dd810",
+      "command_topic": "/cmd_vel",
+      "odom_topic": "/odom",
+      "messages": 14546,
+      "status": "reviewed",
+      "outcomes": {
+        "brief_zero": 3
+      },
+      "brackets": []
+    },
+    {
+      "source": "rosbags/real_20251106_182644/real_20251106_182644_0.db3",
+      "sha256": "ddab4e2a13f2fc3dc173e7df895799d24ffe1768bae8fbb7ebfb7da189f21cad",
+      "command_topic": null,
+      "odom_topic": null,
+      "messages": 6,
+      "status": "missing_tracks",
+      "outcomes": {},
+      "brackets": []
+    },
+    {
+      "source": "rosbags/real_20251106_183534/real_20251106_183534_0.db3",
+      "sha256": "8d4ff6c0788a57a0393bb5fe3545284405c8bce5b84895dadbd4e0f2ca66e9bd",
+      "command_topic": "/cmd_vel",
+      "odom_topic": "/odom",
+      "messages": 3382,
+      "status": "reviewed",
+      "outcomes": {
+        "already_quiet": 1
+      },
+      "brackets": []
+    },
+    {
+      "source": "rosbags/real_20251106_183601/real_20251106_183601_0.db3",
+      "sha256": "ec869e482f39176bf758ac285c06f9d1f9f5864707352e0e4e8903fee7f226eb",
+      "command_topic": "/cmd_vel",
+      "odom_topic": "/odom",
+      "messages": 25533,
+      "status": "reviewed",
+      "outcomes": {
+        "already_quiet": 4,
+        "brief_zero": 1
+      },
+      "brackets": []
+    },
+    {
+      "source": "rosbags/real_20251106_184931/real_20251106_184931_0.db3",
+      "sha256": "a325f8f7243682cdac99957891c8ed0fa9352726b48f8deedb2a3996c0fe18db",
+      "command_topic": "/cmd_vel",
+      "odom_topic": "/odom",
+      "messages": 34539,
+      "status": "reviewed",
+      "outcomes": {
+        "brief_zero": 8,
+        "straddles_reference": 1
+      },
+      "brackets": [
+        [
+          33222,
+          33264,
+          33277,
+          195644995,
+          261263933
+        ]
+      ]
+    }
+  ]
+}

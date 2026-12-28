@@ -42,7 +42,7 @@
 
 ~~~sh
 uv sync --locked --python 3.12 --no-dev --no-install-project
-uv pip install --no-deps nav2_triage-0.1.0.dev70-py3-none-any.whl
+uv pip install --no-deps nav2_triage-0.1.0.dev71-py3-none-any.whl
 uv pip check
 uv run --no-sync python -m evals --output trial --followups
 uv run --no-sync python scripts/demo_case.py --output trial-case

@@ -66,6 +66,7 @@ from nav2_triage.domain.field import FieldContext
 from nav2_triage.domain.incident import Failure, Inspection, Manifest
 from nav2_triage.domain.inventory import CaptureTarget, HostInventory
 from nav2_triage.domain.motion import MotionProfile
+from nav2_triage.domain.motion_review import MotionReview
 from nav2_triage.domain.quality import CollectorQuality
 from nav2_triage.domain.retention import WindowConfig
 from nav2_triage.domain.verdict import Diagnosis
@@ -80,6 +81,7 @@ def artifacts():
     for name, model in (
         ("manifest", Manifest),
         ("intake-review", IntakeReview),
+        ("motion-review", MotionReview),
         ("project-diff", ProjectDiff),
         ("launch-trace", LaunchTrace),
         ("monitor-readback", MonitorReadback),

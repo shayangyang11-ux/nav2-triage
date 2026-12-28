@@ -38,7 +38,7 @@ uv run --locked node tests/browser/workbench.cjs
 轻量包的构建会在独立环境安装 wheel 并执行合成工单、旧库还原、进程异常退出、SSE 重连和资料损坏演练。Windows 免安装包另按[离线交付说明](docs/acceptance.md)构建。对本机构建的 ZIP 运行以下命令，可核验清单并从归档里的验收数据生成同名离线 HTML。将路径换成实际构建的文件。
 
 ~~~sh
-uv run --locked python scripts/release_report.py dist/nav2-triage-0.1.0.dev70-preview.zip
+uv run --locked python scripts/release_report.py dist/nav2-triage-0.1.0.dev71-preview.zip
 ~~~
 
 复核免安装包时可从解压目录运行仓库里的 tests/browser/workbench.cjs。将 WORKBENCH_PYTHON 指向解压目录下 runtime/python.exe 的绝对路径。测试只允许页面请求该次启动的本机服务。测试输出为合成工作区与截图，不要提交数据库或用户资料。
