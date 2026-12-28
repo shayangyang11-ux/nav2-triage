@@ -4,7 +4,7 @@
 
 [MIT](LICENSE) · [架构](docs/architecture.md) · [开发路线](docs/roadmap.md) · [贡献指南](CONTRIBUTING.md) · [CI 配置模板（尚未启用）](docs/ci.yml)
 
-**开发预览版 · 0.1.0.dev59**　机器人在导航中突然停车，工程师需要判断哪一段最先改变了速度指令，停车保护是否正常，以及修复会不会引入新的风险。Nav2 Triage 把 ROS 2 MCAP、监控参数、Git 源码和仿真回执放在同一张工单里。受限 Agent 提出调查步骤，宿主核对工具权限、预算和证据引用，工程师审核隔离补丁。
+**开发预览版 · 0.1.0.dev60**　机器人在导航中突然停车，工程师需要判断哪一段最先改变了速度指令，停车保护是否正常，以及修复会不会引入新的风险。Nav2 Triage 把 ROS 2 MCAP、监控参数、Git 源码和仿真回执放在同一张工单里。受限 Agent 提出调查步骤，宿主核对工具权限、预算和证据引用，工程师审核隔离补丁。
 
 ![过期帧回归对照。左侧比较两次采样的帧龄与停车阈值，右侧列出速度、监控动作和录制摘要](docs/engineering-regression.png)
 
@@ -46,6 +46,8 @@ NAV2_TRIAGE_ENGINEERING=runs/engineering-demo/project.json uv run --locked nav2-
 **同样是过期帧停车，应该查适配器还是上游？** [EA-012 跨来源调查](docs/stop-comparison.md)对照 12 组 Nav2 和 Gazebo 录制。第 0、4 组的下游观测一致，只有核对入口时间戳才能区分。报告支持复查遮掉关键证据时的补采决定、冲突来源和增强规则对照。
 
 **修复误停以后，真正过期的帧还能触发保护吗？** [EA-013 修复反例调查](docs/patch-inquiry.md)把源码改动与两种时序下的保护响应对齐。运行 `python -m scripts.investigate_patch --output runs/patch-inquiry` 查看三版发布节点的对照。示例包含两版已知回归，生成报告后预期退出码为 1。
+
+**只有两次复现机会，先测哪种输入？** [EA-014 有限预算调查](docs/probe-benchmark.md)比较固定输入、源码分支规则和可选的模型策略。运行 `python -m scripts.compare_probes --output runs/probes` 查看四例合成工单的离线对照。两例源码相同但运行开关不同。分支规则在本组已检出全部三个故障，暂未证明需要引入大模型。
 
 **NT-014-B3 · 假设复核**　在「实验验证」查看重复时间戳是否能解释监控事件时的扫描超时。点击事件与相邻扫描回查原始证据，再转入人工复核。保留原调查和台账，缺少监控事件时明确提示证据不足。[判据与使用说明](docs/experiments.md)
 
