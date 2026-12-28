@@ -543,6 +543,19 @@
       "title": "Recording",
       "type": "string"
     },
+    "expected_recording_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Recording Sha256"
+    },
     "recording_adapter": {
       "default": "ros2_mcap",
       "pattern": "^[a-z][a-z0-9_]{0,63}$",

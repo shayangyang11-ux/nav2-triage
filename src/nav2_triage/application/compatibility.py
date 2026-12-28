@@ -12,7 +12,7 @@ from nav2_triage.diagnostics.capabilities import device_plan, preview_device, se
 from nav2_triage.diagnostics.velocity_chain import trace_velocity_chain
 from nav2_triage.domain.device import DevicePlan, DeviceProfile
 from nav2_triage.domain.evidence import Digest, MappingStatus, Preflight
-from nav2_triage.domain.incident import Contract, Role
+from nav2_triage.domain.incident import Contract, Inspection, Role
 from nav2_triage.domain.motion import TWIST_TYPES
 from nav2_triage.domain.verdict import Rules
 
@@ -52,6 +52,11 @@ def require_d01(report: Preflight) -> tuple[str, ...]:
 
 def check_compatibility(path: Path, reader: RecordingReader) -> Compatibility:
     report, inspection = scan_incident(path, reader)
+    return assess_compatibility(report, inspection)
+
+
+def assess_compatibility(report: Preflight, inspection: Inspection) -> Compatibility:
+    """Apply the same D01 policy to a saved incident and an in-memory preview."""
     profile = report.deployment.motion if report.deployment else None
     bindings = {b.role: b for b in report.bindings}
     types = {c.channel_id: c.message_type or "unknown" for c in inspection.channels}

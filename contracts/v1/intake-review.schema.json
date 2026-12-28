@@ -1,0 +1,538 @@
+{
+  "$defs": {
+    "ChannelReport": {
+      "additionalProperties": false,
+      "properties": {
+        "channel_id": {
+          "title": "Channel Id",
+          "type": "integer"
+        },
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "message_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message Type"
+        },
+        "encoding": {
+          "title": "Encoding",
+          "type": "string"
+        },
+        "schema_encoding": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Schema Encoding"
+        },
+        "decode_status": {
+          "enum": [
+            "sample_ok",
+            "unsupported",
+            "no_sample",
+            "decode_error"
+          ],
+          "title": "Decode Status",
+          "type": "string"
+        },
+        "file": {
+          "$ref": "#/$defs/Span"
+        },
+        "window": {
+          "$ref": "#/$defs/Span"
+        }
+      },
+      "required": [
+        "channel_id",
+        "topic",
+        "message_type",
+        "encoding",
+        "schema_encoding",
+        "decode_status",
+        "file",
+        "window"
+      ],
+      "title": "ChannelReport",
+      "type": "object"
+    },
+    "Compatibility": {
+      "additionalProperties": false,
+      "properties": {
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DevicePlan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "schema_version": {
+          "const": "1",
+          "default": "1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ready",
+            "review",
+            "blocked"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "input_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Sha256",
+          "type": "string"
+        },
+        "kinematics": {
+          "title": "Kinematics",
+          "type": "string"
+        },
+        "odometry_source": {
+          "title": "Odometry Source",
+          "type": "string"
+        },
+        "accepted_commands": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Accepted Commands",
+          "type": "array"
+        },
+        "stages": {
+          "items": {
+            "$ref": "#/$defs/Stage"
+          },
+          "title": "Stages",
+          "type": "array"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "input_sha256",
+        "kinematics",
+        "odometry_source",
+        "accepted_commands",
+        "stages",
+        "issues"
+      ],
+      "title": "Compatibility",
+      "type": "object"
+    },
+    "DevicePlan": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "device-plan/v1",
+          "default": "device-plan/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "device_id": {
+          "title": "Device Id",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "declaration",
+            "recording"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "limited",
+            "unsupported"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "enabled_tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Enabled Tools",
+          "type": "array"
+        },
+        "excluded_tools": {
+          "items": {
+            "$ref": "#/$defs/ExcludedTool"
+          },
+          "title": "Excluded Tools",
+          "type": "array"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "device_id",
+        "kind",
+        "basis",
+        "status",
+        "enabled_tools",
+        "excluded_tools",
+        "issues"
+      ],
+      "title": "DevicePlan",
+      "type": "object"
+    },
+    "ExcludedTool": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "reasons"
+      ],
+      "title": "ExcludedTool",
+      "type": "object"
+    },
+    "Gap": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "topic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Topic"
+        },
+        "reason": {
+          "enum": [
+            "unmapped",
+            "absent",
+            "empty_window",
+            "insufficient_candidates"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "topic",
+        "reason"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "Role": {
+      "enum": [
+        "rosout",
+        "tf",
+        "tf_static",
+        "upstream",
+        "smoothed",
+        "arbiter",
+        "output",
+        "odometry",
+        "observation",
+        "navigation",
+        "monitor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "Signal": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "$ref": "#/$defs/ChannelReport"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Role"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "declared": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "channel",
+        "candidates",
+        "declared",
+        "issues"
+      ],
+      "title": "Signal",
+      "type": "object"
+    },
+    "Span": {
+      "additionalProperties": false,
+      "properties": {
+        "message_count": {
+          "minimum": 0,
+          "title": "Message Count",
+          "type": "integer"
+        },
+        "first_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Ns"
+        },
+        "last_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Ns"
+        }
+      },
+      "required": [
+        "message_count",
+        "first_ns",
+        "last_ns"
+      ],
+      "title": "Span",
+      "type": "object"
+    },
+    "Stage": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "binding": {
+          "enum": [
+            "resolved",
+            "unmapped",
+            "absent",
+            "ambiguous",
+            "shared_topic",
+            "wrong_type"
+          ],
+          "title": "Binding",
+          "type": "string"
+        },
+        "message_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Message Types",
+          "type": "array"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "binding",
+        "message_types",
+        "state"
+      ],
+      "title": "Stage",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "start_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "intake-review/v1",
+      "default": "intake-review/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "inventory",
+        "blocked",
+        "review",
+        "ready"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "recording_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Recording Sha256",
+      "type": "string"
+    },
+    "file_stats": {
+      "$ref": "#/$defs/Span"
+    },
+    "window": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Window"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "signals": {
+      "items": {
+        "$ref": "#/$defs/Signal"
+      },
+      "title": "Signals",
+      "type": "array"
+    },
+    "gaps": {
+      "items": {
+        "$ref": "#/$defs/Gap"
+      },
+      "title": "Gaps",
+      "type": "array"
+    },
+    "blockers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Blockers",
+      "type": "array"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "compatibility": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Compatibility"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "review_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Review Sha256"
+    },
+    "saved": {
+      "default": false,
+      "title": "Saved",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "status",
+    "recording_sha256",
+    "file_stats",
+    "window",
+    "signals",
+    "gaps",
+    "blockers",
+    "notes",
+    "compatibility",
+    "review_sha256"
+  ],
+  "title": "IntakeReview",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

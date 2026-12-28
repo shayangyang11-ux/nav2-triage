@@ -9,7 +9,7 @@ from nav2_triage.domain.control_chain import COMMAND_ROLES, CONTEXT_ROLES, Contr
 from nav2_triage.domain.device import DeviceId, DeviceProfile, Identifier
 from nav2_triage.domain.motion import ODOMETRY, MotionProfile
 
-_CONTEXT_TYPES = {
+CONTEXT_TYPES = {
     Role.ODOMETRY: ODOMETRY,
     Role.NAVIGATION: "action_msgs/msg/GoalStatusArray",
     Role.MONITOR: "nav2_msgs/msg/CollisionMonitorState",
@@ -107,7 +107,7 @@ class CaptureTarget(Contract):
     )
 
     def accepted_types(self, role: Role) -> tuple[str, ...]:
-        return self.motion.command_types if role in COMMAND_ROLES else (_CONTEXT_TYPES[role],)
+        return self.motion.command_types if role in COMMAND_ROLES else (CONTEXT_TYPES[role],)
 
     @model_validator(mode="after")
     def unambiguous(self) -> Self:

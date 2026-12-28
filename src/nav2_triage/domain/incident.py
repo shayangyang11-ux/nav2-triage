@@ -117,6 +117,9 @@ class Manifest(Contract):
     schema_version: Literal["1"]
     incident_id: Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$")]
     recording: LocalName
+    expected_recording_sha256: Annotated[str, Field(pattern="^[a-f0-9]{64}$")] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     recording_adapter: Identifier = Field(
         default="ros2_mcap", exclude_if=lambda v: v == "ros2_mcap"
     )

@@ -33,6 +33,7 @@ from nav2_triage.interfaces.commands import (
     cloud,
     devices,
     diagnostics,
+    intake,
     investigations,
     runtime,
 )
@@ -96,6 +97,7 @@ def execute(
 
     captures.register(app, recover, bundles)
     devices.register(app, reader)
+    intake.register(app, reader)
     diagnostics.register(app, reader)
 
     def archive(db: Path) -> Archive:

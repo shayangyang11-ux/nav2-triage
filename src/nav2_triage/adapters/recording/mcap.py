@@ -189,4 +189,9 @@ class McapReader:
             after = os.fstat(stream.fileno())
             if after.st_size != result.size_bytes or before.st_mtime_ns != after.st_mtime_ns:
                 raise InputError("recording_changed", "Recording changed during inspection")
+            if (
+                manifest.expected_recording_sha256 is not None
+                and manifest.expected_recording_sha256 != result.recording_sha256
+            ):
+                raise InputError("recording_mismatch", "MCAP differs from the reviewed recording")
             return result

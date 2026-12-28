@@ -35,6 +35,7 @@ from nav2_triage.application.experiments.suite import RegressionReport, TimingRe
 from nav2_triage.application.experiments.version_gate import GateInput, VersionGate
 from nav2_triage.application.history import History
 from nav2_triage.application.inspect import inspect_incident
+from nav2_triage.application.intake import IntakeReview
 from nav2_triage.application.inventory import InventoryCheck
 from nav2_triage.application.investigate import Investigation, Investigator
 from nav2_triage.application.launch_trace import LaunchTrace
@@ -78,6 +79,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def artifacts():
     for name, model in (
         ("manifest", Manifest),
+        ("intake-review", IntakeReview),
         ("project-diff", ProjectDiff),
         ("launch-trace", LaunchTrace),
         ("monitor-readback", MonitorReadback),

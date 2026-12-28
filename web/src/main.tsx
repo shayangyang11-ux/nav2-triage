@@ -98,7 +98,7 @@ function App() {
             <ShieldCheck size={15} />
             本机离线调查 · 离线脚本策略
           </span>
-          <span>Nav2 Triage　0.1.0.dev69</span>
+          <span>Nav2 Triage　0.1.0.dev70</span>
         </footer>
       </main>
       {upload && <ImportDialog close={() => setUpload(false)} />}
