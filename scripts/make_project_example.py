@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def create(folder: Path) -> None:
+def create(folder: Path, *, modules: bool = False) -> None:
     folder = folder.resolve()
     folder.mkdir(parents=True, exist_ok=False)
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}
@@ -82,13 +82,29 @@ def create(folder: Path) -> None:
     (folder / "src/scan_bridge.py").write_bytes(bridge.read_bytes())
     git("add", "--", "src/scan_bridge.py")
     git("commit", "-q", "-m", "Add a synthetic scan publisher for static review")
+    if modules:
+        git("switch", "-q", "-c", "split-cache", "overrides")
+        package = folder / "src/sensor"
+        package.mkdir()
+        for name in ("bridge", "routing", "clock", "original", "diagnostics"):
+            source = ROOT / f"examples/configuration/modules/{name}.py"
+            (package / source.name).write_bytes(source.read_bytes())
+        git("add", "--", "src/sensor")
+        git("commit", "-q", "-m", "Route acquisition through frame history")
+        git("switch", "-q", "-c", "split-original")
+        route = package / "routing.py"
+        route.write_bytes(route.read_bytes().replace(b"sensor.clock", b"sensor.original"))
+        git("add", "--", "src/sensor/routing.py")
+        git("commit", "-q", "-m", "Change only the imported selector")
     git("switch", "-q", "recorded")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    target = parser.parse_args().folder
+    parser.add_argument("--modules", action="store_true")
+    args = parser.parse_args()
+    target = args.folder
     if target.exists():
         parser.error("Choose a new directory")
-    create(target)
+    create(target, modules=args.modules)

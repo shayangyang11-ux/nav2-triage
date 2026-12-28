@@ -222,6 +222,30 @@ def _publisher(
     )
 
 
+def selected_publisher(tree: ast.Module, topic: str) -> tuple[ast.ClassDef, str, int, str] | None:
+    """Require an unambiguous publisher within a caller-selected entry module."""
+    if _shadowed(tree):
+        return None
+    parents = {child: node for node in ast.walk(tree) for child in ast.iter_child_nodes(node)}
+    matches: list[_Publisher] = []
+    for call in parents:
+        if not (
+            isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Attribute)
+            and call.func.attr == "create_publisher"
+        ):
+            continue
+        pub = _publisher(tree, call, parents)
+        if pub is None:
+            return None
+        if pub.topic == topic:
+            matches.append(pub)
+    if len(matches) != 1:
+        return None
+    pub = matches[0]
+    return pub.owner, pub.handle, pub.declaration.lineno, pub.node
+
+
 def _site(pub: _Publisher, file: SourceFile, data: bytes) -> StampSite | None:
     # Require a single direct use of this handle, with no aliases or reassignments.
     uses = [

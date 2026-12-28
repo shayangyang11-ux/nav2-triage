@@ -35,6 +35,14 @@ SIMULATION_FILES = (
     "evals/patch_inquiry_view.py",
     "docs/patch-inquiry.md",
     "docs/probe-benchmark.md",
+    "docs/project-inquiry.md",
+    "scripts/investigate_project.py",
+    "evals/project_inquiry.py",
+    "evals/project_inquiry_view.py",
+    *(
+        f"examples/configuration/modules/{name}.py"
+        for name in ("bridge", "routing", "clock", "original", "diagnostics")
+    ),
     "evals/probe_fixtures.py",
     "evals/probe_protocol.py",
     "evals/probe_benchmark.py",
