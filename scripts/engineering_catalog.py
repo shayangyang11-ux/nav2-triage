@@ -61,7 +61,7 @@ def publish(folder, project, catalog):
         stream.write((project.model_dump_json(indent=2) + "\n").encode())
 
 
-def demo(folder):
+def demo_catalog():
     with tempfile.TemporaryDirectory() as temp:
         recordings = []
         for name in ("relay_v2", "freeze_v2", "retime_v2"):
@@ -74,7 +74,11 @@ def demo(folder):
                     path.parent.mkdir(exist_ok=True, parents=True)
                     path.write_bytes(archive.read(member))
             recordings.append((name, dest))
-        catalog = collect(ROOT / "examples/regression/bridge", recordings, ["--demo"])
+        return collect(ROOT / "examples/regression/bridge", recordings, ["--demo"])
+
+
+def demo(folder):
+    catalog = demo_catalog()
     make_project_example.create(folder / "project")
     publish(
         folder,
