@@ -16,6 +16,7 @@ import { api, client, command, refresh, type S } from "../shared/api";
 import { CopyButton, Empty, ErrorBox, go, Loading } from "../shared/ui";
 import { short, date } from "../shared/labels";
 import "../engineering.css";
+import { SourceReview } from "./SourceReview";
 
 type Panel = S["EngineeringPanel"];
 type Choice = S["ReviewCommand"];
@@ -142,7 +143,7 @@ function Review({
                 </button>
               ) : (
                 <>
-                  {!panel.demo && (
+                  {!panel.demo && !panel.superseded && (
                     <button
                       className="primary"
                       disabled={disabled}
@@ -452,6 +453,7 @@ export default function Engineering({
   offline: boolean;
 }) {
   const queryKey = ["engineering", id, run, version];
+  const [comparison, selectComparison] = useState(false);
   const path = "cases/" + id + "/runs/" + run + "/engineering";
   const query = useQuery({
     queryKey,
@@ -471,6 +473,7 @@ export default function Engineering({
     onMutate: () => client.cancelQueries({ queryKey }),
     onSuccess: (data) => {
       client.setQueryData(queryKey, data);
+      if (!data.inquiry && data.patch) void query.refetch();
       refresh();
     },
     onError: () => {
@@ -487,17 +490,34 @@ export default function Engineering({
   const disabled =
     offline || action.isPending || query.isFetching || !data.writable;
   const last = p?.history.at(-1);
+  const comparing = !!data.inquiry?.comparison && comparison;
   return (
     <div className="eng">
       {action.error && <ErrorBox error={action.error} />}
-      {!p ? (
+      {data.inquiry && (
+        <SourceReview
+          id={id}
+          run={run}
+          version={version}
+          review={data.inquiry}
+          compare={comparing}
+          select={selectComparison}
+          disabled={disabled}
+        />
+      )}
+      {data.superseded && (
+        <section className="card pad" role="alert">
+          现有补丁与当前调查材料不一致。已隔离历史回归，不能批准旧补丁。请保留原记录，核对部署后重新发起调查。
+        </section>
+      )}
+      {comparing ? null : !p ? (
         <section className="card pad">
           <h2>
             <GitPullRequest />
             工程复核
           </h2>
           <p>{hints[data.stage]}</p>
-          {data.stage !== "disabled" &&
+          {data.stage === "ready" &&
             (data.writable ? (
               <button
                 disabled={disabled}
@@ -516,7 +536,7 @@ export default function Engineering({
             <div className="line">
               <h2>
                 <GitPullRequest />
-                修复审核{" "}
+                {data.superseded ? "历史补丁" : "修复审核"}{" "}
                 <small>{last ? decisions[last.decision] : "待审核"}</small>
               </h2>
               <div className="row">

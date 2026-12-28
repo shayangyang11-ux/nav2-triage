@@ -982,6 +982,12 @@ export interface components {
              * @default []
              */
             versions: components["schemas"]["GateCard"][];
+            inquiry?: components["schemas"]["SourceReview"] | null;
+            /**
+             * Superseded
+             * @default false
+             */
+            superseded: boolean;
         };
         /** Event */
         Event: {
@@ -1277,6 +1283,17 @@ export interface components {
             /** Include Startup */
             include_startup: boolean;
         };
+        /** Frame */
+        Frame: {
+            /** Evidence Id */
+            evidence_id: string;
+            /** Ordinal */
+            ordinal: number;
+            /** Arrival Ns */
+            arrival_ns: string;
+            /** Header Ns */
+            header_ns: string;
+        };
         /** GateCard */
         GateCard: {
             gate: components["schemas"]["VersionGate"];
@@ -1356,6 +1373,33 @@ export interface components {
             review_version: number | null;
             /** Items */
             items: components["schemas"]["Assessment"][];
+        };
+        /** Hop */
+        Hop: {
+            /** Module */
+            module: string;
+            /** File */
+            file: string;
+            /** Sha256 */
+            sha256: string | null;
+            /** Input Topic */
+            input_topic?: string | null;
+            /** Symbol */
+            symbol: string;
+            /** Line */
+            line?: number | null;
+            /** Publish Line */
+            publish_line?: number | null;
+            /** Subscription Line */
+            subscription_line?: number | null;
+            /** Import Line */
+            import_line?: number | null;
+            /** Next Module */
+            next_module?: string | null;
+            /** Next Symbol */
+            next_symbol?: string | null;
+            /** Finding */
+            finding: string;
         };
         /** @enum {string} */
         Hypothesis: "frozen_stamp" | "delivery_loss";
@@ -1530,6 +1574,8 @@ export interface components {
              */
             cost_microcny: number;
         };
+        /** @enum {string} */
+        Match: "consistent" | "conflict" | "unknown";
         /** Material */
         Material: {
             capture?: components["schemas"]["CaptureOrigin"] | null;
@@ -1673,6 +1719,8 @@ export interface components {
              */
             motion: "stopped" | "moving";
         };
+        /** @enum {string} */
+        Need: "incident_configuration" | "source_attribution" | "monitor_event" | "scan_history" | "clock_alignment" | "delivery_trace" | "tf_chain" | "launch_binding" | "runtime_drift" | "deployment_identity" | "incident_readback" | "device_identity" | "driver_timestamps" | "protection_baseline";
         /** Observation */
         Observation: {
             phase: components["schemas"]["Phase"];
@@ -2221,6 +2269,121 @@ export interface components {
             events: components["schemas"]["Event"][];
             decision: components["schemas"]["nav2_triage__domain__verdict__Decision"] | null;
         };
+        /** SourceFile */
+        SourceFile: {
+            /** Path */
+            path: string;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** SourceResult */
+        SourceResult: {
+            /**
+             * Scope
+             * @default static_only
+             * @constant
+             */
+            scope: "static_only";
+            /** Recording Sha256 */
+            recording_sha256: string;
+            /** Input Sha256 */
+            input_sha256: string;
+            /** Commit */
+            commit: string;
+            /** Launch */
+            launch: string;
+            /** Launch Sha256 */
+            launch_sha256: string;
+            /** Node */
+            node: string;
+            /** Observed Commit */
+            observed_commit: string | null;
+            /** Sample Sha256 */
+            sample_sha256: string | null;
+            commit_match: components["schemas"]["Match"];
+            version_match: components["schemas"]["Match"];
+            timing: components["schemas"]["Timing"] | null;
+            /** Drift */
+            drift: string[];
+            event: components["schemas"]["StampCheck"] | null;
+            /** Topic */
+            topic: string | null;
+            /** Needs */
+            needs: components["schemas"]["Need"][];
+            site: components["schemas"]["StampSite"] | null;
+            /** Path */
+            path: components["schemas"]["Hop"][];
+            /** Tools */
+            tools: string[];
+            /**
+             * Next Check
+             * @enum {string}
+             */
+            next_check: "confirm_deployment" | "pair_input_output" | "inspect_upstream" | "check_protection" | "collect_evidence" | "resolve_source" | "no_change";
+        };
+        /** SourceReview */
+        SourceReview: {
+            primary: components["schemas"]["SourceResult"];
+            comparison?: components["schemas"]["SourceResult"] | null;
+        };
+        /** StampCheck */
+        StampCheck: {
+            /**
+             * Scope
+             * @default event_time_model_only
+             * @constant
+             */
+            scope: "event_time_model_only";
+            /** Event Ns */
+            event_ns: string;
+            /** Monitor Id */
+            monitor_id: string;
+            /** Frames */
+            frames: components["schemas"]["Frame"][];
+            /** Age Ns */
+            age_ns: string;
+            /** Arrival Gap Ns */
+            arrival_gap_ns: string;
+            /** Timeout Ns */
+            timeout_ns: string;
+            /** Same Stamp Count */
+            same_stamp_count: number;
+            /** Modeled Age Ns */
+            modeled_age_ns: string | null;
+            /** Tf Log Id */
+            tf_log_id: string | null;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "repeat_explains_age" | "repeat_insufficient" | "arrival_gap" | "clock_regression" | "missing_anchor" | "no_repeat";
+        };
+        /** StampSite */
+        StampSite: {
+            file: components["schemas"]["SourceFile"];
+            /** Node */
+            node: string;
+            /** Topic */
+            topic: string;
+            /**
+             * Message Type
+             * @default sensor_msgs/msg/LaserScan
+             * @constant
+             */
+            message_type: "sensor_msgs/msg/LaserScan";
+            /** Symbol */
+            symbol: string;
+            /** Member */
+            member: string;
+            /** Publisher Line */
+            publisher_line: number;
+            /** Stamp Line */
+            stamp_line: number;
+            /** Publish Line */
+            publish_line: number;
+            /** Line Sha256 */
+            line_sha256: string;
+        };
         /** StampedPose */
         StampedPose: {
             /** Parent */
@@ -2301,6 +2464,8 @@ export interface components {
         };
         /** @enum {integer} */
         Timeout: 400 | 500 | 700 | 800;
+        /** @enum {string} */
+        Timing: "within" | "before" | "after" | "overlap" | "incomparable";
         /**
          * TimingAnchor
          * @description Small, evidence-linked projection from the independently replayed investigation.

@@ -7,7 +7,7 @@ import {
   FilePlus2,
   Download,
 } from "lucide-react";
-import { api, command, refresh, type S } from "../shared/api";
+import { api, client, command, refresh, type S } from "../shared/api";
 import { cid, date, roles, short, ms, titles, words } from "../shared/labels";
 import { ErrorBox, Loading, go } from "../shared/ui";
 import { ImportDialog } from "./Import";
@@ -117,12 +117,14 @@ export function ReviewPanel({
   d,
   run,
   evidence,
+  draft,
   busy,
   offline,
 }: {
   d: S["Detail"];
   run: string;
   evidence: string;
+  draft: string;
   busy: boolean;
   offline: boolean;
 }) {
@@ -131,7 +133,17 @@ export function ReviewPanel({
     closed = d.workflow === "closed";
   const [version, pin] = useState(c.version);
   const [actor, name] = useState(""),
-    [reason, write] = useState(""),
+    [reason, write] = useState(() =>
+      !closed && draft
+        ? client.getQueryData<string>([
+            "sourceDraft",
+            id,
+            run,
+            c.version,
+            draft,
+          ]) || ""
+        : "",
+    ),
     [ref, choose] = useState(evidence);
   const [choice, select] = useState<S["Submit"]["action"] | "">("");
   const [source, append] = useState<S["Detail"]>();

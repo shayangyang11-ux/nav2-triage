@@ -10,6 +10,11 @@ export const client = new QueryClient({
   },
 });
 const messages: Record<string, string> = {
+  readback_binding: "读回快照绑定了不同的工单输入，请核对录制和配置摘要。",
+  device_mismatch: "读回快照与工单设备不一致，请核对设备身份。",
+  node_mismatch: "读回节点与登记的监控节点不一致。",
+  clock_mismatch: "当前录制不支持与读回快照共用系统时钟。",
+  source_selection: "请核对已登记的发布模块与源码文件范围。",
   patch_changed: "审核状态已变化。请刷新后核对最新决定。",
   patch_identity: "预览与当前调查证据不一致，已停止审核。",
   patch_integrity: "补丁文件未通过校验。请保留原件并核对来源。",

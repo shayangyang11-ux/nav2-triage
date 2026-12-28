@@ -30,6 +30,9 @@ SIMULATION_FILES = (
     "scripts/regression_case.py",
     "scripts/version_gate.py",
     "scripts/engineering_catalog.py",
+    "scripts/rehearse_inquiry.py",
+    "docs/case-rehearsal.md",
+    "start-investigation.cmd",
     "scripts/investigate_patch.py",
     "evals/patch_inquiry.py",
     "evals/patch_inquiry_view.py",
@@ -64,6 +67,7 @@ SIMULATION_FILES = (
     "scripts/compare_probes.py",
     "docs/engineering-workbench.md",
     "docs/engineering-regression.png",
+    "docs/source-conflict.png",
     "LICENSE",
     "contracts/v1/engineering-project.schema.json",
     "contracts/v1/engineering-catalog.schema.json",
@@ -452,6 +456,9 @@ def trial(work: Path, wheel: str) -> None:
 
     run(str(python), "-m", "evals", "--output", "demo", "--followups")
     run(str(python), "scripts/demo_case.py", "--output", "demo/case")
+    # Keep the temporary Git repository and SQLite workspace outside packaged demo data.
+    run(str(python), "-m", "scripts.rehearse_inquiry", "--output", "check")
+    run(str(python), "-m", "scripts.rehearse_inquiry", "--output", "check", "--verify")
     run(
         str(python),
         "-I",
@@ -479,6 +486,8 @@ def main() -> None:
             for name in FILES:
                 z.write(ROOT / name, name)
             quickstart = (ROOT / "docs/quickstart.md").read_text("utf-8")
+            if wheel.name not in quickstart:
+                raise ValueError("Quickstart wheel name is out of date")
             z.writestr("START-HERE.md", quickstart.replace("](", "](docs/"))
             z.write(wheel, wheel.name)
         work = base / "clean"

@@ -8,6 +8,7 @@ if not exist "%PY%" (
   exit /b 1
 )
 set "DESK=runs\engineering-demo"
+if /I "%~1"=="inquiry" set "DESK=runs\source-review"
 set "NAV2_TRIAGE_NAVIGATION_ROOT="
 set "NAV2_TRIAGE_PLANNER=offline"
 set "NAV2_TRIAGE_ENGINEERING=%DESK%\project.json"

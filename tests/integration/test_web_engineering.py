@@ -10,6 +10,7 @@ import pytest
 from nav2_triage.application.ports import InputError
 from nav2_triage.application.storage import StoreError
 from nav2_triage.application.workbench.engineering import Project, ReviewCommand
+from nav2_triage.application.workbench.source_review import BoundSample, InquirySettings, Modules
 from nav2_triage.bootstrap import local_engineering, local_runtime
 from nav2_triage.interfaces.http.app import create_app
 from scripts import engineering_catalog, make_project_example
@@ -40,7 +41,14 @@ def test_registered_demo_and_review_binding(tmp_path):
             base = f"cases/{cid}/runs/{rid}/engineering"
             assert (await client.get(base)).status_code == 401
             ticket = await client.post("session", headers={"Authorization": "Bearer demo"})
-            assert (await client.get(base)).json()["stage"] == "ready"
+            initial = (await client.get(base)).json()
+            assert initial["stage"] == "ready"
+            main = initial["inquiry"]["primary"]
+            other = initial["inquiry"]["comparison"]
+            assert main["site"]["stamp_line"] == 17 and main["next_check"] == "pair_input_output"
+            assert other["next_check"] == "confirm_deployment" and not other["tools"]
+            assert other["site"] is None and other["event"] == main["event"]
+            assert not (service.output / rid).exists()
             assert (await client.get(base.replace(cid, "0" * 32))).status_code == 404
             headers = {"If-Match": f'"{detail.case.version}"'}
             assert (await client.post(base + "/prepare", headers=headers)).status_code == 403
@@ -55,6 +63,7 @@ def test_registered_demo_and_review_binding(tmp_path):
                 (await client.post(base + "/prepare", headers=headers)).raise_for_status().json()
             )
             assert panel["catalog"] == "linked"
+            assert panel["inquiry"] == initial["inquiry"] and not panel["superseded"]
             assert [
                 sum(row["observed"]["status"] != "passed" for row in item["gate"]["checks"])
                 for item in panel["versions"]
@@ -93,6 +102,80 @@ def test_registered_demo_and_review_binding(tmp_path):
     (tmp_path / "catalog.json").write_text("{}")
     with pytest.raises(StoreError, match="digest"):
         local_engineering(path, config)
+
+
+def test_readback_conflict_and_cross_module_gate(tmp_path):
+    path = tmp_path / "local.sqlite"
+    root = tmp_path / "robot"
+    make_project_example.create(root, modules=True)
+    settings = tmp_path / "project.json"
+    project = Project(
+        repository="robot",
+        revision="publisher",
+        launch="launch/monitor.launch.xml",
+        sources=("src/scan_bridge.py",),
+        inquiry=InquirySettings(),
+    )
+    settings.write_text(project.model_dump_json())
+    rt = local_runtime(path)
+    service = local_engineering(path, settings)
+    with rt.queue.owner(False):
+        cid = rt.bench.create(Path("examples/configuration/single.json"), "local").case_id
+        d = rt.queue.detail(cid)
+        rt.queue.admit("start", d.current_revision_id, d.case.version, "new", None)
+        rt.execute(rt.queue.claim())
+        d = rt.queue.detail(cid)
+        args = (rt, cid, d.selected_run_id, d.case.version)
+        primary = service.panel(*args[:3]).inquiry.primary
+        from nav2_triage.application.monitor_readback import MonitorReadback
+
+        sample = MonitorReadback.model_validate_json(
+            Path("examples/configuration/runtime/py-readback.json").read_bytes()
+        )
+
+        def active(pin):
+            config = InquirySettings(readback=BoundSample(input_sha256=pin, sample=sample))
+            return replace(service, project=project.model_copy(update={"inquiry": config}))
+
+        with pytest.raises(InputError, match="another case"):
+            active("0" * 64).panel(*args)
+        conflict = active(primary.input_sha256)
+        held = conflict.panel(*args)
+        assert not held.patch and not held.versions and not service.output.exists()
+        assert held.inquiry.primary.next_check == "confirm_deployment"
+        assert not held.inquiry.primary.site and not held.inquiry.primary.tools
+        names = ("bridge", "routing", "clock", "original", "diagnostics")
+        modules = Modules(root="src", names=tuple("sensor." + n for n in names))
+        for branch, result in [
+            ("split-cache", "pair_input_output"),
+            ("split-original", "inspect_upstream"),
+        ]:
+            split = project.model_copy(
+                update=dict(
+                    revision=branch,
+                    sources=tuple(f"src/sensor/{n}.py" for n in names),
+                    inquiry=InquirySettings(modules=modules),
+                )
+            )
+            panel = replace(service, project=split).panel(*args)
+            assert not panel.patch
+            assert panel.inquiry.primary.next_check == result
+            assert len(panel.inquiry.primary.path) == 3
+        card = service.panel(*args).patch
+        assert conflict.panel(*args[:3]).superseded
+        approve = ReviewCommand(
+            expected=card.review_id,
+            state=card.state,
+            reviewer="qa",
+            decision="approve",
+            confirmed_clock=True,
+        )
+        with pytest.raises(InputError, match="Configured source"):
+            conflict.panel(*args, approve)
+        rejected = conflict.panel(
+            *args, approve.model_copy(update={"decision": "reject", "confirmed_clock": False})
+        )
+        assert rejected.patch.history[-1].decision == "reject"
 
 
 def test_isolated_review_requires_confirmation_and_preserves_withdrawal(tmp_path):

@@ -8,7 +8,9 @@ from zipfile import ZipFile
 
 from nav2_triage.application.experiments.bench import BenchReceipt
 from nav2_triage.application.experiments.simulation import SimulationReview
+from nav2_triage.application.monitor_readback import MonitorReadback
 from nav2_triage.application.workbench.engineering import Catalog, Project, RecordedVersion
+from nav2_triage.application.workbench.source_review import InquirySettings
 from nav2_triage.bootstrap import local_runtime
 from scripts import make_project_example, version_gate
 from scripts.regression_case import open_case
@@ -88,6 +90,11 @@ def demo(folder):
             launch="launch/monitor.launch.xml",
             sources=("src/scan_bridge.py",),
             demo=True,
+            inquiry=InquirySettings(
+                demo_comparison=MonitorReadback.model_validate_json(
+                    (ROOT / "examples/configuration/runtime/py-readback.json").read_bytes()
+                )
+            ),
         ),
         catalog,
     )

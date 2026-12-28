@@ -1,5 +1,7 @@
 # Nav2 Triage · 内部试用包
 
+安装当前 wheel 并确认 Git 可用后，双击 `start-investigation.cmd`，按[工单演示](case-rehearsal.md)核对源码候选和部署冲突。
+
 安装 wheel 后可双击 start-field-demo.cmd，查看[事件调查与现场验收复核](site-acceptance.md)。合成演练会显示待补证。
 同一目录的 experiment.html 展示[扫描时效实验](experiments.md)及两条时间曲线。
 安装本版 wheel 后，Windows 用户可双击 start-experiment-demo.cmd，在 A03 工单的「实验验证」中预览、批准和启动新的实验。
@@ -36,7 +38,7 @@
 
 ~~~sh
 uv sync --locked --python 3.12 --no-dev --no-install-project
-uv pip install --no-deps nav2_triage-0.1.0.dev24-py3-none-any.whl
+uv pip install --no-deps nav2_triage-0.1.0.dev65-py3-none-any.whl
 uv pip check
 uv run --no-sync python -m evals --output trial --followups
 uv run --no-sync python scripts/demo_case.py --output trial-case

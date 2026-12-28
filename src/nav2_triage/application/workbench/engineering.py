@@ -13,9 +13,9 @@ from nav2_triage.application.experiments.regression_case import CaseResult, Regr
 from nav2_triage.application.experiments.simulation import SimulationReview
 from nav2_triage.application.experiments.version_gate import VersionGate, compare
 from nav2_triage.application.launch_trace import LaunchReader, prepare_launch
+from nav2_triage.application.monitor_readback import RuntimeReview
 from nav2_triage.application.ports import InputError
 from nav2_triage.application.project_diff import ProjectReader
-from nav2_triage.application.repair_advice import advise
 from nav2_triage.application.repair_patch import (
     Candidate,
     Decision,
@@ -26,9 +26,14 @@ from nav2_triage.application.repair_patch import (
     prepare_patch,
     review_patch,
 )
-from nav2_triage.application.repair_plan import PlanningModel, plan_repair
+from nav2_triage.application.repair_plan import PlanningModel
 from nav2_triage.application.workbench.jobs import Detail, Runtime
 from nav2_triage.application.workbench.reviews import check_current, verified
+from nav2_triage.application.workbench.source_review import (
+    InquirySettings,
+    SourceReview,
+    investigate_source,
+)
 from nav2_triage.domain.collector import fingerprint
 from nav2_triage.domain.contracts import Contract
 from nav2_triage.domain.evidence import Digest
@@ -69,6 +74,13 @@ class Project(Contract):
     sources: tuple[str, ...] = Field(min_length=1, max_length=8)
     catalog_sha256: Digest | None = None
     demo: bool = False
+    inquiry: InquirySettings | None = None
+
+    @model_validator(mode="after")
+    def demo_only(self) -> Self:
+        if self.inquiry and self.inquiry.demo_comparison and not self.demo:
+            raise ValueError("Comparison sample is for demo projects only")
+        return self
 
 
 class ReviewCommand(Contract):
@@ -118,6 +130,8 @@ class EngineeringPanel(Contract):
     patch: PatchCard | None = None
     catalog: Literal["absent", "mismatch", "inactive", "linked"] = "absent"
     versions: tuple[GateCard, ...] = ()
+    inquiry: SourceReview | None = None
+    superseded: bool = False
 
 
 def _linked(
@@ -230,12 +244,19 @@ class Engineering:
 
         if version is not None:
             guard()
-        if not root.exists() and version is None:
+        existing = root.exists()
+        if command and not existing:
+            raise InputError("patch_identity", "Missing preview")
+        settings = self.project.inquiry
+        if not existing and version is None and (settings is None or not writable):
             return EngineeringPanel(stage="ready", demo=self.project.demo, writable=writable)
         report = verified(runtime, cid, run)
-        if not root.exists():
-            if command:
-                raise InputError("patch_identity", "Missing preview")
+        inquiry = None
+        assessed = None
+        # Never require live Git access to reject or withdraw a previous approval.
+        if not existing or (
+            settings and writable and (not command or command.decision == "approve")
+        ):
             manifest = runtime.bench.verified_path(d.case.revisions[-1])
             context = prepare_launch(
                 manifest,
@@ -248,25 +269,43 @@ class Engineering:
                 self.parser,
                 run_id=run,
             )
-            advice = advise(context)
+            if (
+                context.evidence.input_sha256 != report.snapshot.input_sha256
+                or context.evidence.recording_sha256 != report.snapshot.recording_sha256
+            ):
+                raise InputError("patch_identity", "Launch context differs from the investigation")
+            assessed, result = investigate_source(
+                context,
+                settings or InquirySettings(),
+                self.repository,
+                self.git,
+                self.project.sources,
+                self.planner,
+            )
+            inquiry = result if settings else None
+        if not existing:
+            if not assessed:
+                raise InputError("patch_gate", "Missing investigation")
+            plan = assessed
+            advice = plan.advice
             if not advice.proposal:
                 if advice.status == "offline_candidate":
                     raise InputError("patch_gate", "Missing proposal")
                 return EngineeringPanel(
-                    stage=advice.status, demo=self.project.demo, writable=writable
+                    stage=advice.status, demo=self.project.demo, writable=writable, inquiry=inquiry
                 )
-            plan = plan_repair(
-                advice, self.repository, self.git, self.project.sources, self.planner
-            )
             if not plan.target:
                 return EngineeringPanel(
                     stage="planner_failed" if plan.status == "planner_failed" else "request_source",
+                    inquiry=inquiry,
                     demo=self.project.demo,
                     writable=writable,
                 )
+            if version is None:
+                return EngineeringPanel(
+                    stage="ready", demo=self.project.demo, writable=writable, inquiry=inquiry
+                )
             bundle = prepare_patch(plan, self.repository, self.git)
-            if context.evidence.input_sha256 != report.snapshot.input_sha256:
-                raise InputError("patch_identity", "Launch context differs from the investigation")
             guard()
             self.output.mkdir(mode=0o700, exist_ok=True)
             self.store.create(root, bundle, self.render(bundle))
@@ -286,13 +325,28 @@ class Engineering:
             <= {e.evidence_id for e in report.snapshot.evidence}
         ):
             raise InputError("patch_identity", "Patch belongs to different investigation evidence")
+        superseded = (
+            assessed is not None
+            and (
+                plan.advice != assessed.advice
+                or plan.target != assessed.target
+                or plan.index != assessed.index
+            )
+        ) or (
+            writable
+            and assessed is None
+            and (
+                isinstance(plan.advice.basis, RuntimeReview) or bool(settings and settings.readback)
+            )
+        )
         if command:
             if self.project.demo and command.decision == "approve":
                 raise InputError("patch_clock", "Demo cannot certify an acquisition clock")
             if fingerprint(status) != command.state:
                 raise InputError("patch_changed", "Reload the latest review")
             if command.decision == "approve" and (
-                plan.launch.inputs.launch != self.project.launch
+                superseded
+                or plan.launch.inputs.launch != self.project.launch
                 or not plan.index
                 or {file.path for file in plan.index.files} != set(self.project.sources)
             ):
@@ -324,7 +378,13 @@ class Engineering:
             timeout_ns=event.timeout_ns,
             candidate_sha256=status.preview.candidate_sha256,
         )
-        link = _linked(status, self.catalog, self.project.demo) if self.catalog else "absent"
+        link = (
+            "mismatch"
+            if superseded
+            else _linked(status, self.catalog, self.project.demo)
+            if self.catalog
+            else "absent"
+        )
         versions = (
             tuple(
                 GateCard(
@@ -343,6 +403,8 @@ class Engineering:
         )
         return EngineeringPanel(
             stage="patch",
+            inquiry=inquiry,
+            superseded=superseded,
             patch=card,
             demo=self.project.demo,
             writable=writable,

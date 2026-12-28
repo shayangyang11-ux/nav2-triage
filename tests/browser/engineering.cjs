@@ -78,6 +78,33 @@ async function run() {
       .click();
     await click("修复与回归");
     await page.waitForSelector(".eng");
+    await page.getByText("发现时间戳复用候选", { exact: true }).waitFor();
+    await page
+      .locator(".sr-panel")
+      .screenshot({ path: path.join(dir, "inquiry.png") });
+    await click("加入冲突读回");
+    await page.getByText("部署声明冲突", { exact: true }).waitFor();
+    assert.equal(
+      await page.getByRole("button", { name: "生成隔离补丁" }).count(),
+      0,
+    );
+    assert.equal(await page.locator(".eng-review").count(), 0);
+    await page
+      .locator(".sr-panel")
+      .screenshot({ path: path.join(dir, "conflict.png") });
+    await click("返回工单证据");
+    await click("带入人工复核");
+    assert.match(
+      await page.getByLabel("复核理由").inputValue(),
+      /585 ms.*同步采集/,
+    );
+    assert.equal(await page.getByLabel("处理意见").inputValue(), "");
+    assert.match(
+      await page.getByLabel("依据记录").inputValue(),
+      /^[a-f0-9]{64}$/,
+    );
+    await click("修复与回归");
+    await page.locator(".sr-panel").waitFor();
     const prepare = page.getByRole("button", { name: "生成隔离补丁" });
     if (await prepare.isVisible()) await prepare.click();
     await page.getByRole("button", { name: /retime_v2/ }).click();
@@ -113,6 +140,8 @@ async function run() {
     await click("修复与回归");
     await page.locator(".eng-trials").waitFor();
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByText("核对帧戳、来源与调查记录").click();
+    await page.locator(".sr-frames").waitFor();
     await page.screenshot({
       path: path.join(dir, "mobile.png"),
       fullPage: true,

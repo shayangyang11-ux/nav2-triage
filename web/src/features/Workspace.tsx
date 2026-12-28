@@ -416,6 +416,7 @@ export function Workspace({
           d={d}
           run={run}
           evidence={params.get("evidence") || ""}
+          draft={params.get("draft") || ""}
           busy={!!running || paused}
           offline={!!query.error}
         />

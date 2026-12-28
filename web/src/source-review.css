@@ -1,0 +1,134 @@
+.sr-panel {
+  --tone: var(--teal);
+  --tint: #eaf6f3;
+  overflow-wrap: anywhere;
+}
+.sr-block {
+  --tone: #995010;
+  --tint: #fff5e6;
+}
+.sr-switch {
+  display: flex;
+  background: var(--soft);
+  padding: 3px;
+  border-radius: 8px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.sr-switch button {
+  border: 1px solid transparent;
+  background: none;
+  font-size: 12px;
+  min-height: 30px;
+  padding: 4px 12px;
+}
+.sr-switch button[aria-pressed="true"] {
+  background: white;
+  color: var(--tone);
+  border-color: var(--line);
+  box-shadow: 0 1px 3px #14364412;
+  font-weight: 600;
+}
+.sr-band {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  border-block: 1px solid var(--line);
+  margin: 16px 0;
+  padding: 16px 0;
+  gap: 18px;
+}
+.sr-band > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+}
+.sr-band > div {
+  min-width: 0;
+}
+.sr-band strong {
+  display: block;
+  font-size: 16px;
+  margin: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+.sr-band strong span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.sr-band p,
+.sr-next p {
+  margin: 4px 0;
+}
+.sr-band code {
+  font-size: 12px;
+}
+.sr-band button.link {
+  padding: 0;
+  min-height: 24px;
+  font-size: 12px;
+}
+.sr-band > div:last-child strong,
+.sr-block .sr-band > div:nth-child(2) strong {
+  color: var(--tone);
+}
+.sr-next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--tone);
+  font-size: 13px;
+}
+.sr-next div {
+  flex: 1;
+}
+.sr-next p {
+  margin-bottom: 0;
+}
+.sr-panel details {
+  margin-top: 12px;
+}
+.sr-panel summary {
+  color: #435d72;
+  cursor: pointer;
+}
+.sr-panel a {
+  color: var(--teal);
+  font-size: 13px;
+}
+.sr-frames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 8px;
+  margin: 14px 0;
+}
+.sr-frames button {
+  display: grid;
+  text-align: left;
+  justify-content: start;
+  gap: 2px;
+  font-size: 12px;
+  white-space: normal;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 930px) {
+  .sr-band {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .sr-band > div + div {
+    border-left: 0;
+    border-top: 1px dashed var(--line);
+    padding: 10px 0 0;
+  }
+  .sr-next {
+    flex-wrap: wrap;
+  }
+  .sr-next div {
+    flex: 1 0 75%;
+  }
+}

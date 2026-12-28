@@ -4,11 +4,13 @@
 
 [MIT](LICENSE) · [架构](docs/architecture.md) · [开发路线](docs/roadmap.md) · [贡献指南](CONTRIBUTING.md) · [CI 配置模板（尚未启用）](docs/ci.yml)
 
-**开发预览版 · 0.1.0.dev64**　机器人在导航中突然停车，工程师需要判断哪一段最先改变了速度指令，停车保护是否正常，以及修复会不会引入新的风险。Nav2 Triage 把 ROS 2 MCAP、监控参数、Git 源码和仿真回执放在同一张工单里。受限 Agent 提出调查步骤，宿主核对工具权限、预算和证据引用，工程师审核隔离补丁。
+**开发预览版 · 0.1.0.dev65**　机器人在导航中突然停车，工程师需要判断哪一段最先改变了速度指令，停车保护是否正常，以及修复会不会引入新的风险。Nav2 Triage 把 ROS 2 MCAP、监控参数、Git 源码和仿真回执放在同一张工单里。受限 Agent 提出调查步骤，宿主核对工具权限、预算和证据引用，工程师审核隔离补丁。
 
 ![过期帧回归对照。左侧比较两次采样的帧龄与停车阈值，右侧列出速度、监控动作和录制摘要](docs/engineering-regression.png)
 
 **一个会被门禁拦下的修复**　发布节点重写时间戳后，过期帧看起来只有 285 ms，低于 500 ms 的停车阈值。仿真中机器人仍以 0.2 m/s 行驶。该版本通过 12 项检查中的 10 项，两个过期帧场景都失败了。[复核这组证据](docs/version-gate.md)
+
+**从同一张工单核对两种解释**　[EA-019 工单演示](docs/case-rehearsal.md)将事件帧、部署读回、发布端源码和隔离回归关联。可在加入冲突读回后查看调查为何暂停，也可以将下一项核查带入人工复核。
 
 ## 从源码试用
 
@@ -24,14 +26,16 @@ npm --prefix web run typegen
 npm --prefix web run build
 ~~~
 
-Windows 双击 [start-engineering.cmd](start-engineering.cmd)。Linux 或 macOS 可在项目根目录执行以下命令，首次运行时创建演示目录。
+Windows 双击 [start-investigation.cmd](start-investigation.cmd)。旧演示仍可通过 [start-engineering.cmd](start-engineering.cmd) 打开。Linux 或 macOS 可在项目根目录执行以下命令，首次运行时创建演示目录。
 
 ~~~sh
-uv run --locked python -m scripts.engineering_catalog --demo --output runs/engineering-demo
-NAV2_TRIAGE_ENGINEERING=runs/engineering-demo/project.json uv run --locked nav2-triage serve --db runs/engineering-demo/desk.sqlite --port 8766
+uv run --locked python -m scripts.engineering_catalog --demo --output runs/source-review
+NAV2_TRIAGE_ENGINEERING=runs/source-review/project.json uv run --locked nav2-triage serve --db runs/source-review/desk.sqlite --port 8766
 ~~~
 
-打开终端给出的本地地址，输入一次性启动码，选择 AMR-01 工单中的「修复与回归」。生成隔离补丁后，选中 `retime_v2` 并勾选「只看未通过」。[完整演示步骤](docs/engineering-workbench.md)
+打开终端给出的本地地址，输入一次性启动码，选择 AMR-01 工单中的「修复与回归」。点击「加入冲突读回」核对两份提交声明。返回工单证据，生成隔离补丁后，选中 `retime_v2` 并勾选「只看未通过」。[完整演示步骤](docs/case-rehearsal.md)
+
+![同一停车事件加入冲突读回后，工作台保留录制证据并停止源码追踪](docs/source-conflict.png)
 
 **验证范围**　已在本机完成三个预登记发布节点共 36 组隔离仿真。示例使用合成输入与单刚体模型。独立跨机复跑、现场工程补丁和实车验收仍待完成。工作台不自动合并代码或部署到设备。
 

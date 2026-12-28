@@ -182,6 +182,13 @@ def review_readback(
         sample = load_document(path, MonitorReadback)
     except InputError as exc:
         raise InputError("invalid_readback", "Expected a valid monitor-readback/v1 file") from exc
+    return review_sample(context, sample, same_clock=same_clock)
+
+
+def review_sample(
+    context: LaunchContext, sample: MonitorReadback, *, same_clock: bool = False
+) -> RuntimeReview:
+    """Apply identical identity and clock checks to file and registered samples."""
     manifest, trace = context.manifest, context.trace
     deployment = manifest.deployment
     if not deployment or not deployment.parameter_binding or sample.node != trace.inputs.node:

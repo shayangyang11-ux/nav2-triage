@@ -1,4 +1,210 @@
 {
+  "$defs": {
+    "BoundSample": {
+      "additionalProperties": false,
+      "properties": {
+        "input_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Input Sha256",
+          "type": "string"
+        },
+        "sample": {
+          "$ref": "#/$defs/MonitorReadback"
+        },
+        "same_clock": {
+          "default": false,
+          "title": "Same Clock",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "input_sha256",
+        "sample"
+      ],
+      "title": "BoundSample",
+      "type": "object"
+    },
+    "Commit": {
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+      "type": "string"
+    },
+    "InquirySettings": {
+      "additionalProperties": false,
+      "properties": {
+        "readback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BoundSample"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "modules": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Modules"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "demo_comparison": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MonitorReadback"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "InquirySettings",
+      "type": "object"
+    },
+    "Modules": {
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "title": "Root",
+          "type": "string"
+        },
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Names",
+          "type": "array"
+        }
+      },
+      "required": [
+        "root",
+        "names"
+      ],
+      "title": "Modules",
+      "type": "object"
+    },
+    "MonitorReadback": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "monitor-readback/v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "device_id": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$",
+          "title": "Device Id",
+          "type": "string"
+        },
+        "node": {
+          "maxLength": 256,
+          "pattern": "^(/[A-Za-z_][A-Za-z0-9_]*)+$",
+          "title": "Node",
+          "type": "string"
+        },
+        "ros_distro": {
+          "const": "jazzy",
+          "title": "Ros Distro",
+          "type": "string"
+        },
+        "domain_id": {
+          "maximum": 232,
+          "minimum": 0,
+          "title": "Domain Id",
+          "type": "integer"
+        },
+        "start_unix_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Start Unix Ns",
+          "type": "string"
+        },
+        "end_unix_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "End Unix Ns",
+          "type": "string"
+        },
+        "software_version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Version"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deployment_commit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Commit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "values": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Scalar"
+              },
+              {
+                "items": {
+                  "maxLength": 96,
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          },
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "schema_version",
+        "device_id",
+        "node",
+        "ros_distro",
+        "domain_id",
+        "start_unix_ns",
+        "end_unix_ns",
+        "software_version",
+        "deployment_commit",
+        "values"
+      ],
+      "title": "MonitorReadback",
+      "type": "object"
+    },
+    "Scalar": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "Version": {
+      "pattern": "^[a-zA-Z0-9_.+/-]{1,96}$",
+      "type": "string"
+    }
+  },
   "additionalProperties": false,
   "properties": {
     "repository": {
@@ -42,6 +248,17 @@
       "default": false,
       "title": "Demo",
       "type": "boolean"
+    },
+    "inquiry": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/InquirySettings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [
