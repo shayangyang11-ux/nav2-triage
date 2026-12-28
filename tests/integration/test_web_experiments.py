@@ -72,6 +72,8 @@ def test_operator_approval_run_receipt_and_restart(tmp_path, monkeypatch):
             assert job == await admit("approve-01") and job["status"] == "queued"
             url = base + "/" + job["experiment_id"]
             pending = (await client.get(url)).json()
+            assert pending["operations"] == ["run", "cancel"]
+            assert pending["attempt_limit"] == 2
             assert (
                 pending["feedback"] is None
                 and pending["navigation"] is None
@@ -90,6 +92,7 @@ def test_operator_approval_run_receipt_and_restart(tmp_path, monkeypatch):
             assert result["status"] == "completed" and result["result"]["ticks"] == 41
             assert (await client.post(url + "/run", headers=control)).status_code == 412
             panel = (await client.get(url)).json()
+            assert panel["operations"] == []
             assert panel["review"]["stage"] == "receipt"
             assert panel["comparison"]["baseline"] == result["result"]
             assert panel["comparison"]["blackout"]["stale_ticks"] == 15
@@ -139,6 +142,7 @@ def test_operator_approval_run_receipt_and_restart(tmp_path, monkeypatch):
                 (await client.post(orphan + "/recover", headers=stale)).raise_for_status().json()
             )
             assert recovered["status"] == "interrupted" and recovered["attempts"] == 1
+            assert (await client.get(orphan)).json()["operations"] == ["resume", "cancel"]
             assert (await client.post(orphan + "/resume", headers=stale)).status_code == 412
             resumed = (
                 (await client.post(orphan + "/resume", headers=control | {"If-Match": '"3"'}))
@@ -161,7 +165,9 @@ def test_operator_approval_run_receipt_and_restart(tmp_path, monkeypatch):
             target = base + "/" + (await admit("approve-02"))["experiment_id"]
             task = asyncio.create_task(client.post(target + "/run", headers=control))
             assert await asyncio.to_thread(entered.wait, 3)
-            assert (await client.get(target)).json()["experiment"]["status"] == "running"
+            running = (await client.get(target)).json()
+            assert running["experiment"]["status"] == "running"
+            assert running["operations"] == ["recover", "cancel"]
             live = control | {"If-Match": '"2"'}
             assert (await client.post(target + "/recover", headers=live)).status_code == 503
             assert (await client.post(target + "/cancel", headers=live)).json()[

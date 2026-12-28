@@ -5,7 +5,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol
 from uuid import uuid4
 
 from nav2_triage.application.experiments.contracts import (
@@ -67,7 +67,26 @@ def _move(
     )
 
 
-def _check_sequence(job: Experiment, expected: int | None) -> None:
+Operation = Literal["run", "resume", "cancel", "recover"]
+
+
+def available_operations(job: Experiment) -> tuple[Operation, ...]:
+    """Actions for this receipt. Recovery still needs the exclusive owner lock."""
+    if job.status == "queued":
+        return ("run", "cancel")
+    if job.status == "interrupted":
+        return ("resume", "cancel") if job.attempts < MAX_ATTEMPTS else ("cancel",)
+    if job.status == "running":
+        return ("recover", "cancel")
+    if job.status == "cancelling":
+        return ("recover",)
+    return ()
+
+
+def _check_observation(job: Experiment, expected: int | None, digest: str | None) -> None:
+    # Both values are checked against the row held by ledger.change, not an earlier read.
+    if digest is not None and job.plan_sha256 != digest:
+        raise InputError("plan_changed", "Check the approved plan")
     if expected is not None and len(job.events) != expected:
         raise InputError("stale_experiment", "Experiment status changed. Refresh before acting")
 
@@ -94,43 +113,65 @@ class Experiments:
     def status(self, identity: str) -> Experiment:
         return self.ledger.read(identity)[0]
 
-    def cancel(self, identity: str, *, expected: int | None = None) -> Experiment:
+    def act(
+        self, identity: str, operation: Operation, *, sequence: int | None, digest: str | None
+    ) -> Experiment:
+        """HTTP always pins both fields. Local CLI scripts can opt in as a pair."""
+        if (sequence is None) != (digest is None):
+            raise InputError("usage", "Supply both the observed event count and plan SHA256")
+        if operation == "cancel":
+            return self.cancel(identity, expected=sequence, digest=digest)
+        if operation == "recover":
+            return self.recover(identity, expected=sequence, digest=digest)
+        if operation not in ("run", "resume"):
+            raise InputError("invalid_operation", "Unknown experiment operation")
+        return self.run(identity, resume=operation == "resume", expected=sequence, digest=digest)
+
+    def cancel(
+        self, identity: str, *, expected: int | None = None, digest: str | None = None
+    ) -> Experiment:
         def update(job: Experiment) -> Experiment:
-            _check_sequence(job, expected)
-            if job.status in ("queued", "interrupted"):
-                return _move(job, "cancelled")
-            if job.status == "running":
-                return _move(job, "cancelling")
-            return job
+            _check_observation(job, expected, digest)
+            if "cancel" not in available_operations(job):
+                return job
+            return _move(job, "cancelling" if job.status == "running" else "cancelled")
 
         return self.ledger.change(identity, update)
 
-    def recover(self, identity: str, *, expected: int | None = None) -> Experiment:
+    def recover(
+        self, identity: str, *, expected: int | None = None, digest: str | None = None
+    ) -> Experiment:
         def reconcile(job: Experiment) -> Experiment:
-            _check_sequence(job, expected)
+            _check_observation(job, expected, digest)
+            if "recover" not in available_operations(job):
+                return job
             if job.status == "cancelling":
                 return _move(job, "cancelled")
-            if job.status == "running":
-                return _move(job, "interrupted", "owner_lost")
-            return job
+            return _move(job, "interrupted", "owner_lost")
 
         with self.ledger.owner():
             return self.ledger.change(identity, reconcile)
 
     def run(
-        self, identity: str, *, resume: bool = False, expected: int | None = None
+        self,
+        identity: str,
+        *,
+        resume: bool = False,
+        expected: int | None = None,
+        digest: str | None = None,
     ) -> Experiment:
         def claim(job: Experiment) -> Experiment:
-            _check_sequence(job, expected)
-            if job.status in ("running", "cancelling"):
+            _check_observation(job, expected, digest)
+            actions = available_operations(job)
+            if not actions:
+                return job
+            if "recover" in actions:
                 raise InputError("recovery_required", "Recover the interrupted execution first")
             if job.status == "interrupted" and not resume:
                 raise InputError("resume_required", "Explicit resume required for this experiment")
             if job.status == "queued" and resume:
                 raise InputError("not_interrupted", "Use run for queued experiments")
-            if job.status not in ("queued", "interrupted"):
-                return job
-            if job.attempts >= MAX_ATTEMPTS:
+            if resume and "resume" not in actions:
                 raise InputError("attempt_limit", "No remaining execution attempts")
             try:
                 current_engine = self.runner.engine()

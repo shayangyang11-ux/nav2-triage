@@ -9,7 +9,7 @@ from typing import Annotated
 import typer
 
 from nav2_triage.application.experiments.comparison import compare as compare_timing
-from nav2_triage.application.experiments.contracts import Experiment, ExperimentRequest
+from nav2_triage.application.experiments.contracts import Experiment, ExperimentRequest, Frozen
 from nav2_triage.application.experiments.feedback import analyze
 from nav2_triage.application.experiments.patterns import patterns as timing_patterns
 from nav2_triage.application.experiments.prepare import prepare
@@ -29,6 +29,10 @@ LedgerPath = Annotated[
     Path, typer.Option("--ledger", help="Dedicated local experiment SQLite file.")
 ]
 Json = Annotated[bool, typer.Option("--json")]
+ExpectedPlan = Annotated[str | None, typer.Option("--expect-plan", help="Approved plan SHA256.")]
+ExpectedSequence = Annotated[
+    int | None, typer.Option("--expect-sequence", min=1, help="Observed event count from status.")
+]
 
 
 def show(job: Experiment, as_json: bool) -> int:
@@ -39,6 +43,7 @@ def show(job: Experiment, as_json: bool) -> int:
             f"{job.experiment_id} | {job.status} | {job.plan.request.template} | attempts {job.attempts}"
         )
         typer.echo(f"Plan SHA256: {job.plan_sha256}")
+        typer.echo(f"Event sequence: {len(job.events)}")
         if issue := job.events[-1].issue:
             typer.echo(f"Issue: {issue}")
         if result := job.result:
@@ -131,18 +136,20 @@ def commands(
             typer.echo(check.engine.model_dump_json(indent=2))
         return 0 if check.verified else 3
 
-    @app.command()
-    def preview(
-        request: Path, db: Annotated[Path, typer.Option("--db")], as_json: Json = False
-    ) -> None:
-        """Inspect a bounded proposal without queuing or executing it."""
-        data = prepare(
+    def freeze(request: Path, db: Path) -> Frozen:
+        return prepare(
             load_document(request, ExperimentRequest),
             workspace(db),
             archive(db),
             factory.runner.engine(),
         )
-        _summary(review(data), as_json)
+
+    @app.command()
+    def preview(
+        request: Path, db: Annotated[Path, typer.Option("--db")], as_json: Json = False
+    ) -> None:
+        """Inspect a bounded proposal without queuing or executing it."""
+        _summary(review(freeze(request, db)), as_json)
 
     @app.command()
     def brief(experiment_id: str, ledger: LedgerPath, as_json: Json = False) -> None:
@@ -207,19 +214,14 @@ def commands(
         db: Annotated[Path, typer.Option("--db")],
         ledger: LedgerPath,
         key: Annotated[str, typer.Option("--key")],
-        expected_plan: Annotated[str | None, typer.Option("--expect-plan")] = None,
+        expected_plan: ExpectedPlan = None,
         as_json: Json = False,
     ) -> int:
         """Verify the selected case and queue an immutable experiment."""
         if db.resolve() == ledger.resolve():
             raise InputError("invalid_database", "Use separate case and experiment databases")
         runtime = factory(ledger)
-        data = prepare(
-            load_document(request, ExperimentRequest),
-            workspace(db),
-            archive(db),
-            runtime.runner.engine(),
-        )
+        data = freeze(request, db)
         return show(runtime.submit(key, data, expected_plan=expected_plan), as_json)
 
     @app.command()
@@ -228,9 +230,17 @@ def commands(
         ledger: LedgerPath,
         as_json: Json = False,
         resume: Annotated[bool, typer.Option("--resume")] = False,
+        expected_plan: ExpectedPlan = None,
+        expected_sequence: ExpectedSequence = None,
     ) -> int:
         """Dispatch a queued experiment or explicitly retry an interrupted one."""
-        return show(factory(ledger).run(experiment_id, resume=resume), as_json)
+        job = factory(ledger).act(
+            experiment_id,
+            "resume" if resume else "run",
+            sequence=expected_sequence,
+            digest=expected_plan,
+        )
+        return show(job, as_json)
 
     @app.command()
     def status(experiment_id: str, ledger: LedgerPath, as_json: Json = False) -> int:
@@ -250,13 +260,31 @@ def commands(
         return show(job, as_json)
 
     @app.command()
-    def cancel(experiment_id: str, ledger: LedgerPath, as_json: Json = False) -> int:
+    def cancel(
+        experiment_id: str,
+        ledger: LedgerPath,
+        as_json: Json = False,
+        expected_plan: ExpectedPlan = None,
+        expected_sequence: ExpectedSequence = None,
+    ) -> int:
         """Request cancellation, retaining any prior terminal result."""
-        return show(factory(ledger).cancel(experiment_id), as_json)
+        job = factory(ledger).act(
+            experiment_id, "cancel", sequence=expected_sequence, digest=expected_plan
+        )
+        return show(job, as_json)
 
     @app.command()
-    def recover(experiment_id: str, ledger: LedgerPath, as_json: Json = False) -> int:
+    def recover(
+        experiment_id: str,
+        ledger: LedgerPath,
+        as_json: Json = False,
+        expected_plan: ExpectedPlan = None,
+        expected_sequence: ExpectedSequence = None,
+    ) -> int:
         """Reconcile a lost owner without dispatching any work."""
-        return show(factory(ledger).recover(experiment_id), as_json)
+        job = factory(ledger).act(
+            experiment_id, "recover", sequence=expected_sequence, digest=expected_plan
+        )
+        return show(job, as_json)
 
     return app

@@ -4,6 +4,7 @@ from typing import Literal
 
 from nav2_triage.application.experiments.comparison import TimingComparison
 from nav2_triage.application.experiments.contracts import (
+    MAX_ATTEMPTS,
     Experiment,
     ExperimentRequest,
     Frozen,
@@ -14,13 +15,12 @@ from nav2_triage.application.experiments.navigation import MissionPlan, propose
 from nav2_triage.application.experiments.patterns import TimingPatterns
 from nav2_triage.application.experiments.prepare import prepare
 from nav2_triage.application.experiments.review import ExperimentReview, review, review_panel
-from nav2_triage.application.experiments.runtime import Experiments
+from nav2_triage.application.experiments.runtime import Experiments, Operation, available_operations
 from nav2_triage.application.ports import InputError
 from nav2_triage.application.workbench.contracts import Contract, Digest
 from nav2_triage.application.workbench.jobs import Runtime
 
 Tick = Literal[10, 20, 50]
-Operation = Literal["run", "resume", "cancel", "recover"]
 
 
 class Approval(Contract):
@@ -39,6 +39,8 @@ class ExperimentHistory(Contract):
 
 class ExperimentPanel(Contract):
     experiment: Experiment
+    operations: tuple[Operation, ...]
+    attempt_limit: int
     review: ExperimentReview
     comparison: TimingComparison | None
     patterns: TimingPatterns | None
@@ -94,6 +96,8 @@ class ExperimentDesk:
         snapshot, analysis = review_panel(data, job)
         return ExperimentPanel(
             experiment=job,
+            operations=available_operations(job),
+            attempt_limit=MAX_ATTEMPTS,
             review=snapshot,
             comparison=analysis.comparison if analysis else None,
             patterns=analysis.profile if analysis else None,
@@ -104,12 +108,5 @@ class ExperimentDesk:
     def act(
         self, cid: str, rid: str, identity: str, operation: Operation, sequence: int, digest: str
     ) -> Experiment:
-        job, _ = self.read(cid, rid, identity)
-        if job.plan_sha256 != digest:
-            raise InputError("plan_changed", "Check the approved plan")
-        # Each state-changing action atomically consumes one observed event sequence.
-        if operation == "cancel":
-            return self.jobs.cancel(identity, expected=sequence)
-        if operation == "recover":
-            return self.jobs.recover(identity, expected=sequence)
-        return self.jobs.run(identity, resume=operation == "resume", expected=sequence)
+        self.read(cid, rid, identity)
+        return self.jobs.act(identity, operation, sequence=sequence, digest=digest)

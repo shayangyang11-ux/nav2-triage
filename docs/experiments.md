@@ -118,6 +118,26 @@ nav2-triage experiment report ID --ledger runs/timing-demo/workbench.sqlite.expe
 - 取消用 `experiment cancel ID --ledger ...`。执行中先记 cancelling，工作进程回收后记 cancelled。取消先提交则丢弃迟到结果。Ctrl+C 可将任务标记为 interrupted。异常退出时在确认原执行者已退出后用 `experiment recover ID --ledger ...` 核对状态。它只处置失去执行者的任务，不能抢占存活执行者。仅对 interrupted 使用 `experiment run ID --resume --ledger ...` 从冻结输入重新计算，累计最多两次尝试。超时和失败为终态。重试须重新提交新键。
 - 返回码 0 表示命令正常，仍需读取状态。1 表示取消中、已取消或中断，2 表示输入错误，3 表示执行、超时或存储失败。工单库和实验库应使用不同本地文件。台账含时间数据与关联编号，分享前请审查。
 
+## 网页和脚本同时操作一个实验
+
+例如脚本读到了排队中的实验，工程师随后在网页中取消了它。脚本可以在启动时携带已审核的计划摘要和事件数。服务在台账写事务内同时检查这两项。旧请求会收到 `stale_experiment`，不会启动执行器。
+
+下面的 PowerShell 示例只对仍在排队的实验执行一次启动。请把 `ID` 替换为已批准的实验编号。
+
+~~~powershell
+$ledger = "runs/timing-demo/workbench.sqlite.experiments.sqlite"
+$experimentId = "ID"
+$json = nav2-triage experiment status $experimentId --ledger $ledger --json
+if ($LASTEXITCODE -ne 0) { throw "请先核对实验编号与台账状态" }
+$observed = $json | ConvertFrom-Json
+if ($observed.status -ne "queued") { throw "该实验已不在队列中" }
+nav2-triage experiment run $experimentId --ledger $ledger --expect-plan $observed.plan_sha256 --expect-sequence $observed.events.Count --json
+~~~
+
+- `run`、`run --resume`、`recover` 和 `cancel` 可同时传入这两个选项。都省略时保留原命令行为，单独传入一项会返回 `usage`。提交新计划的 `submit --expect-plan` 用法不变。
+- `--expect-sequence` 取该实验的事件总数，和工单版本、执行次数无关。计划摘要不一致返回 `plan_changed`。两种冲突的命令行退出码均为 2。遇到冲突先复核最新回执，避免自动刷新后重发。
+- 网页始终携带这两项。实验详情返回 `operations` 和 `attempt_limit`，界面按服务端返回值显示操作。中断后用尽尝试次数时仅可取消。核对中断仍需取得执行锁。
+
 ## 计算和执行边界
 
 按左闭右开事件窗采样。每个检查点先纳入同时刻到达的扫描，再用当前时刻减去最近消息的头时间戳。严格大于阈值才算超时。若距最近录制到达也超过同一阈值，计入 arrival_gap_ticks，否则计入 recent_arrival_stale_ticks。计数按检查点统计，不等于丢包数或独立故障次数。主进程按到达区间重新计算计数、峰值和首次超时，核对后才发布结果。

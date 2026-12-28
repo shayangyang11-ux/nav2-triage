@@ -6,14 +6,13 @@ from fastapi import APIRouter, Header, Query, Response
 from fastapi.responses import HTMLResponse
 
 from nav2_triage.application.experiments.contracts import Experiment
-from nav2_triage.application.experiments.runtime import Experiments
+from nav2_triage.application.experiments.runtime import Experiments, Operation
 from nav2_triage.application.workbench.contracts import Digest, RunId
 from nav2_triage.application.workbench.experiments import (
     Approval,
     ExperimentDesk,
     ExperimentHistory,
     ExperimentPanel,
-    Operation,
     Proposal,
     Tick,
 )

@@ -1105,6 +1105,10 @@ export interface components {
         /** ExperimentPanel */
         ExperimentPanel: {
             experiment: components["schemas"]["Experiment"];
+            /** Operations */
+            operations: ("run" | "resume" | "cancel" | "recover")[];
+            /** Attempt Limit */
+            attempt_limit: number;
             review: components["schemas"]["ExperimentReview"];
             comparison: components["schemas"]["TimingComparison"] | null;
             patterns: components["schemas"]["TimingPatterns"] | null;

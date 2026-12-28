@@ -28,11 +28,15 @@ from nav2_triage.application.experiments.review import (
     experiment_registry,
     review,
 )
-from nav2_triage.application.experiments.runtime import Experiments, WorkerFailure
+from nav2_triage.application.experiments.runtime import (
+    Experiments,
+    WorkerFailure,
+    available_operations,
+)
 from nav2_triage.application.inspect import load_document
 from nav2_triage.application.ports import InputError
 from nav2_triage.application.storage import StoreError
-from nav2_triage.bootstrap import local_runtime
+from nav2_triage.bootstrap import local_runtime, main
 from nav2_triage.domain.collector import fingerprint
 from nav2_triage.domain.incident import Window
 from nav2_triage.harness.policy import Halt
@@ -319,6 +323,62 @@ def test_repeat_controls(frozen, runtime, pairs, end, finding, remaining):
     assert control.candidate.stale_ticks == remaining
     assert control.blackout.stale_ticks == (4 if end == 161 else 0)
     assert control.candidate.arrival_gap_ticks == control.baseline.arrival_gap_ticks
+
+
+def test_cli_control_uses_the_reviewed_receipt(runtime, frozen, monkeypatch, capsys):
+    job = runtime.submit("cli", frozen)
+    capsys.readouterr()
+
+    def invoke(operation, *options):
+        argv = [
+            "nav2-triage",
+            "experiment",
+            operation,
+            job.experiment_id,
+            "--ledger",
+            str(runtime.ledger.path),
+            "--json",
+            *options,
+        ]
+        monkeypatch.setattr(sys, "argv", argv)
+        code = main()
+        output = capsys.readouterr()
+        assert not output.err
+        return code, json.loads(output.out)
+
+    _, snapshot = invoke("status")
+    plan = ("--expect-plan", snapshot["plan_sha256"])
+    sequence = ("--expect-sequence", str(len(snapshot["events"])))
+    assert invoke("run", *sequence)[1]["code"] == "usage"
+    for op in ("cancel", "recover", "run"):
+        code, failure = invoke(op, "--expect-plan", "0" * 64, *sequence)
+        assert code == 2 and failure["code"] == "plan_changed"
+        code, failure = invoke(op, *plan, "--expect-sequence", "2")
+        assert code == 2 and failure["code"] == "stale_experiment"
+    assert runtime.status(job.experiment_id) == job
+    assert invoke("cancel", *plan, *sequence)[1]["status"] == "cancelled"
+    assert invoke("run", *plan, *sequence)[1]["code"] == "stale_experiment"
+    assert invoke("run")[1]["attempts"] == 0
+
+
+def test_interrupted_at_limit_only_offers_cancel(runtime, frozen, monkeypatch):
+    job = runtime.submit("attempts", frozen)
+
+    def interrupt(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(runtime.runner, "execute", interrupt)
+    for operation in ("run", "resume"):
+        assert operation in available_operations(job)
+        job = runtime.act(
+            job.experiment_id, operation, sequence=len(job.events), digest=job.plan_sha256
+        )
+        assert job.status == "interrupted"
+    assert available_operations(job) == ("cancel",)
+    with pytest.raises(InputError) as rejected:
+        runtime.run(job.experiment_id, resume=True)
+    assert rejected.value.code == "attempt_limit"
+    assert not available_operations(runtime.cancel(job.experiment_id))
 
 
 def test_reconcile_does_not_dispatch_or_steal_live_owner(runtime, frozen, monkeypatch):

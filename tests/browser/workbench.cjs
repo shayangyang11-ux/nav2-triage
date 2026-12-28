@@ -318,7 +318,8 @@ async function render() {
       assert.equal(await p.locator(".xp-comparison tbody tr").count(), 4);
       assert.match(await p.locator(".xp-interpretation").innerText(), /减少 49 个超时检查点/);
       await p.screenshot({ path: out + "/experiment.png", fullPage:true });
-      assert.match(await p.locator(".xp-feedback").innerText(), /585 ms → 85 ms/);
+      const feedback = p.getByRole("region", { name: "假设复核" });
+      assert.match(await feedback.innerText(), /585 ms → 85 ms/);
       await press("查看监控事件");
       await p.waitForSelector(".inspector .kv");
       assert.match(await p.locator(".stamp").innerText(), /1995 ms/);
@@ -330,7 +331,7 @@ async function render() {
       await press("进入人工复核");
       await p.waitForSelector(".fieldCompare.agrees");
       await p.goBack();
-      await p.waitForSelector(".xp-feedback");
+      await feedback.waitFor();
       await press("新建实验");
       await press("20 ms");
       await press("批准并入队");
