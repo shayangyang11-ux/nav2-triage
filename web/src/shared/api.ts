@@ -29,6 +29,7 @@ const messages: Record<string, string> = {
   invalid_decision: "模型选择或证据引用未通过校验，已停止执行。",
   planner_error: "规划器未返回有效结果，已停止执行。",
   decision_unsettled: "服务中断，无法确认上次模型请求是否已计费，未自动重试。",
+  request_unsettled: "模型请求缺少结算记录，调查已停止。请先核对服务商用量，系统不会自动重发。",
   provider_timeout: "模型请求超时，未重试。",
   provider_protocol: "模型响应或用量记录未通过校验。",
   provider_auth: "请核对本机模型凭据。",

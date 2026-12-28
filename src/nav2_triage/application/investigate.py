@@ -12,7 +12,7 @@ from nav2_triage.application.planning import EvidencePlanner, validate_guidance
 from nav2_triage.application.ports import RecordingReader
 from nav2_triage.application.preflight import preflight
 from nav2_triage.application.tools import Checks, cache_scope, recording_id, snapshot_scope
-from nav2_triage.application.verify import Review
+from nav2_triage.application.verify import Review, references_match
 from nav2_triage.domain.evidence import Digest, Preflight
 from nav2_triage.domain.incident import Contract
 from nav2_triage.domain.verdict import Decision, Rules
@@ -87,6 +87,8 @@ class Investigator:
         registry = Checks(report, rules).registry()
         guided = bool(report.deployment and (report.deployment.investigation or report.parameters))
         if checkpoint:
+            if not references_match(report, checkpoint.receipts):
+                raise ValueError("Checkpoint references foreign evidence")
             validate_guidance(checkpoint)
             # A legacy open run keeps its original context protocol until terminal.
             requests = [e for e in checkpoint.events if e.kind == "request"]
@@ -106,7 +108,7 @@ class Investigator:
             verify=Review(report),
             planner=EvidencePlanner(registry.specs) if guided else None,
             allow=authorize,
-            limits=limits or Limits(),
+            limits=limits or (checkpoint.limits if checkpoint else Limits()),
             clock=clock,
             cancelled=cancelled,
             persist=persist,

@@ -63,16 +63,9 @@ class Saved(Contract):
         if j.scope.recording_id != recording_id(j.run_id, self.input_sha256):
             raise ValueError("Checkpoint scope mismatch")
         if self.progress:
-            if not j.events or j.events[-1].kind not in (
-                "started",
-                "intent",
-                "redispatch",
-                "receipt",
-                "cache_hit",
-                "rejected",
-            ):
-                raise ValueError("Not a checkpoint boundary")
-            j.cancelled()  # Check the prefix against the normal event and receipt invariants.
+            if j.accounting != "offline_bytes":
+                raise ValueError("Persistent investigations require offline accounting")
+            j.validate_checkpoint()
         if self.result and (
             self.input_sha256 != self.result.input_sha256
             or self.incident_id != self.result.incident_id

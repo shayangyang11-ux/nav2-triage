@@ -13,6 +13,23 @@ FULL = BASE | {"trace_velocity_chain", "inspect_navigation", "inspect_observatio
 INVALID_SOURCE = {"invalid_source_unresolved", "invalid_source_with_stale_scan"}
 
 
+def references_match(report: Preflight, receipts: tuple[Receipt, ...]) -> bool:
+    """Bind even the last receipt to this snapshot before exposing it to a model."""
+    evidence = {e.evidence_id: e for e in report.evidence}
+    for receipt in receipts:
+        for ref in receipt.result.evidence_ids:
+            row = evidence.get(ref)
+            if (
+                row is None
+                or row.run_id != report.run_id
+                or row.input_sha256 != report.input_sha256
+                or row.recording_sha256 != report.recording_sha256
+                or row.incident_id != report.incident_id
+            ):
+                return False
+    return True
+
+
 @dataclass(frozen=True, slots=True)
 class Review:
     report: Preflight
@@ -21,18 +38,8 @@ class Review:
         by_tool = {r.tool: r.result for r in receipts if not r.cached_from}
         if not BASE <= by_tool.keys():
             return Rejection(code="missing_preflight")
-        evidence = {e.evidence_id: e for e in self.report.evidence}
-        for result in by_tool.values():
-            for ref in result.evidence_ids:
-                row = evidence.get(ref)
-                if (
-                    row is None
-                    or row.run_id != self.report.run_id
-                    or row.input_sha256 != self.report.input_sha256
-                    or row.recording_sha256 != self.report.recording_sha256
-                    or row.incident_id != self.report.incident_id
-                ):
-                    return Rejection(code="foreign_evidence")
+        if not references_match(self.report, receipts):
+            return Rejection(code="foreign_evidence")
         # Re-evaluate the immutable source. Never trust model summaries or its chosen reason.
         baseline = diagnose(self.report)
         expected = baseline.decision

@@ -124,6 +124,11 @@ class Run[T]:
                     guidance=context.guidance,
                 )
             )
+            # A crash during a billable request leaves an explicit uncertain outcome.
+            # Only a confirmed NotSent in this live process permits another attempt.
+            if self.persist is not None and self.model.accounting == "provider_tokens":
+                self._checkpoint()
+                self._check_grants()
             timeout = min(self.budget.limits.model_ms, self.budget.remaining())
             started_us = self.budget.elapsed_us()
             try:
@@ -191,17 +196,17 @@ class Run[T]:
             raise Halt("invalid_pending_call")
         if cached is None:
             self.budget.tool()
-        self._record(
-            Event(
-                **self._stamp(),
-                kind="redispatch" if retry else "intent",
-                tool=action.tool,
-                call_id=call_id,
-                query_sha256=key,
-            )
+        intent = Event(
+            **self._stamp(),
+            kind="redispatch" if retry else "intent",
+            tool=action.tool,
+            call_id=call_id,
+            query_sha256=key,
         )
         if cached is None:
+            self._record(intent)
             self._checkpoint()
+            self._check_grants()
         started_us = self.budget.elapsed_us()
         if cached is None:
 
@@ -234,6 +239,9 @@ class Run[T]:
         if cached is None:
             self.cache[key] = receipt
         else:
+            # A cache read never dispatches. Publish its intent and hit together,
+            # even when permission was revoked between lookup and commit.
+            self._record(intent)
             self.reused.add(key)
         self.receipts.append(receipt)
         self._record(
@@ -258,6 +266,8 @@ class Run[T]:
         self._checkpoint()
 
     def _investigate(self) -> tuple[Final, T]:
+        if self.events[-1].kind == "request":
+            raise Halt("request_unsettled")
         if self.events[-1].kind in ("intent", "redispatch"):
             pending = self.events[-1]
             offered = self.registry.available(self.scope, tuple(self.receipts), self.allow)
@@ -323,10 +333,14 @@ class Run[T]:
             or checkpoint.accounting != self.model.accounting
         ):
             raise ValueError("Run context changed")
-        checkpoint.cancelled()  # Validate the durable prefix with the same trace invariants.
+        checkpoint.validate_checkpoint()
         last = checkpoint.events[-1]
-        if last.kind not in ("started", "intent", "redispatch", "receipt", "cache_hit", "rejected"):
-            raise ValueError("Not a recoverable checkpoint")
+        if (
+            checkpoint.accounting == "provider_tokens"
+            and last.kind != "request"
+            and self.persist is None
+        ):
+            raise ValueError("Resuming a metered run requires a checkpoint writer")
         self.events.extend(checkpoint.events)
         self.receipts.extend(checkpoint.receipts)
         self.cache = {r.query_sha256: r for r in self.receipts if not r.cached_from}
@@ -383,7 +397,7 @@ class Run[T]:
             rejected=self.rejected,
             elapsed_ms=self.budget.elapsed(),
             usage=self.budget.usage,
-            usage_known=self.budget.known,
+            usage_known=self.budget.known and self.events[-1].kind != "request",
         )
         return Journal(
             cache_scope=self.cache_scope,

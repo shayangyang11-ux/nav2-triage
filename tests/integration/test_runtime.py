@@ -17,6 +17,7 @@ from nav2_triage.application.tools import Checks, cache_scope, snapshot_scope
 from nav2_triage.diagnostics.velocity_chain import trace_velocity_chain
 from nav2_triage.domain.verdict import Rules
 from nav2_triage.harness.events import Limits
+from nav2_triage.harness.executor import supervise
 from nav2_triage.harness.policy import query_key
 from nav2_triage.harness.protocol import Inspect, ToolSpec
 from nav2_triage.interfaces.cli import execute
@@ -56,6 +57,51 @@ def test_scope_and_resumption():
     )
     with pytest.raises(ValueError, match="Run context changed"):
         SERVICE.run_snapshot(snap, checkpoint=bad)
+
+
+def test_resume_checks_latest_evidence_before_next_model_call():
+    snap = preflight(P, READER)
+    states = []
+    SERVICE.run_snapshot(snap, persist=states.append)
+    checkpoint = next(j for j in states if j.receipts)
+    receipt = checkpoint.receipts[0]
+    result = receipt.result.model_copy(update={"evidence_ids": ("0" * 64,)})
+    bad = checkpoint.model_copy(
+        update={"receipts": (receipt.model_copy(update={"result": result}),)}
+    )
+    with patch.object(ScriptedModel, "respond") as respond:
+        with pytest.raises(ValueError, match="foreign evidence"):
+            SERVICE.run_snapshot(snap, checkpoint=bad)
+        respond.assert_not_called()
+
+
+def test_resume_preserves_non_default_tool_allowance():
+    snap = preflight(P, READER)
+    states = []
+    limits = Limits(tools=1)
+    SERVICE.run_snapshot(snap, limits=limits, persist=states.append)
+    checkpoint = next(j for j in states if j.receipts)
+    resumed = SERVICE.run_snapshot(snap, checkpoint=checkpoint)
+    assert resumed.trace.limits == limits and resumed.trace.metrics.executions == 1
+    with pytest.raises(ValueError, match="Run context changed"):
+        SERVICE.run_snapshot(snap, checkpoint=checkpoint, limits=Limits())
+
+
+def test_revoke_prior_evidence_during_next_tool_checkpoint_blocks_handler():
+    snap = preflight(P, READER)
+    revoked = set()
+
+    def persist(journal):
+        if journal.events[-1].kind == "intent" and journal.receipts:
+            revoked.add(journal.receipts[0].tool)
+
+    with patch("nav2_triage.harness.loop.supervise", wraps=supervise) as dispatch:
+        outcome = SERVICE.run_snapshot(
+            snap, persist=persist, allow=lambda name, scope: name not in revoked
+        )
+    assert revoked and outcome.trace.reason == "permission_revoked"
+    assert sum(call.args[-1] == "tool" for call in dispatch.call_args_list) == 1
+    assert len(outcome.trace.receipts) == 1
 
 
 def test_computation_reused_only_inside_frozen_registry():

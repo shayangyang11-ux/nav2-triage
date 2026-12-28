@@ -4,72 +4,24 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
+from nav2_triage.harness.budget import Limits as Limits
 from nav2_triage.harness.context import build_context, fingerprint
+from nav2_triage.harness.executor import validate_result
 from nav2_triage.harness.policy import Halt, query_key
 from nav2_triage.harness.protocol import (
     CacheScope,
-    CallId,
     Count,
-    Digest,
     Final,
-    Guidance,
     Inspect,
     Name,
-    Quote,
     Receipt,
     Scope,
     ToolSpec,
     Usage,
     Wire,
 )
-
-
-class Limits(Wire):
-    steps: int = Field(default=8, ge=1, le=8)
-    tools: int = Field(default=6, ge=0, le=6)
-    wall_ms: int = Field(default=120000, ge=1, le=120000)
-    model_ms: int = Field(default=30000, ge=1, le=30000)
-    tokens: int = Field(default=60000, ge=1, le=60000)
-    output_tokens: int = Field(default=4096, ge=1, le=4096)
-    context_bytes: int = Field(default=16384, ge=1, le=16384)
-    cost_microusd: int = Field(default=0, ge=0)
-    cost_microcny: Count = Field(default=0, exclude_if=lambda v: v == 0)
-
-
-class Event(Wire):
-    duration_us: Count | None = Field(default=None, exclude_if=lambda v: v is None)
-    schema_version: Literal["1"] = "1"
-    seq: int
-    step: Count
-    elapsed_ms: Count
-    kind: Literal[
-        "started",
-        "request",
-        "response",
-        "retry",
-        "rejected",
-        "intent",
-        "redispatch",
-        "receipt",
-        "cache_hit",
-        "validating",
-        "completed",
-        "failed",
-        "cancelled",
-    ]
-    attempt: int | None = None
-    offered: tuple[Name, ...] | None = None
-    context_sha256: Digest | None = None
-    guidance: Guidance | None = Field(default=None, exclude_if=lambda v: v is None)
-    reservation: Quote | None = None
-    tool: Name | None = None
-    call_id: CallId | None = None
-    query_sha256: Digest | None = None
-    code: Name | None = None
-    usage: Usage | None = None
-    returned_model: str | None = Field(
-        default=None, pattern=r"^[a-zA-Z0-9._-]{1,96}$", exclude_if=lambda v: v is None
-    )
+from nav2_triage.harness.transitions import Event as Event
+from nav2_triage.harness.transitions import validate_flow
 
 
 class Metrics(Wire):
@@ -110,6 +62,27 @@ class Journal(Wire):
     metrics: Metrics
     events: tuple[Event, ...]
     receipts: tuple[Receipt, ...]
+
+    def validate_checkpoint(self) -> None:
+        """Only settled boundaries and a pending provider intent can be restored."""
+        if not self.events:
+            raise ValueError("Missing checkpoint events")
+        last = self.events[-1]
+        if last.kind == "request" and self.accounting == "provider_tokens":
+            if self.metrics.usage_known:
+                raise ValueError("Pending request cannot have known usage")
+        elif last.kind not in (
+            "started",
+            "intent",
+            "redispatch",
+            "receipt",
+            "cache_hit",
+            "rejected",
+        ):
+            raise ValueError("Not a checkpoint boundary")
+        elif not self.metrics.usage_known:
+            raise ValueError("Checkpoint has unsettled usage")
+        self.cancelled()
 
     def cancelled(self) -> "Trace":
         end = Event(
@@ -161,19 +134,12 @@ class Trace(Journal):
             for e in self.events
         ):
             raise ValueError("Unexpected provider model")
-        charges = [e.usage for e in self.events if e.kind == "response" and e.usage is not None]
+        charges = validate_flow(self.events, self.limits)
         if any(e.usage is not None and e.kind != "response" for e in self.events):
             raise ValueError("Usage outside a response")
-        if self.metrics.usage_known and any(
-            e.kind == "response" and e.usage is None for e in self.events
-        ):
+        if self.metrics.usage_known and not charges.known:
             raise ValueError("Missing response usage")
-        if self.metrics.usage != Usage(
-            input_tokens=sum(u.input_tokens for u in charges),
-            output_tokens=sum(u.output_tokens for u in charges),
-            cost_microusd=sum(u.cost_microusd for u in charges),
-            cost_microcny=sum(u.cost_microcny for u in charges),
-        ):
+        if self.metrics.usage != charges.usage:
             raise ValueError("Charge mismatch")
         if self.status == "completed" and (
             not self.metrics.usage_known
@@ -191,7 +157,7 @@ class Trace(Journal):
             or self.metrics.steps > self.limits.steps
             or (
                 self.metrics.executions > self.limits.tools
-                or self.metrics.attempts != sum(e.kind == "request" for e in self.events)
+                or self.metrics.attempts != charges.attempts
                 or self.metrics.cache_hits != sum(e.kind == "cache_hit" for e in self.events)
                 or self.metrics.rejected != sum(e.kind == "rejected" for e in self.events)
                 or self.metrics.executions
@@ -208,6 +174,8 @@ class Trace(Journal):
         offers: dict[int, tuple[str, ...]] = {}
         pending: dict[str, Event] = {}
         committed: dict[str, Receipt] = {}
+        originals: set[str] = set()
+        reused: set[str] = set()
         feedback = None
         attempt: Event | None = None
         previous = self.events[0]
@@ -232,7 +200,13 @@ class Trace(Journal):
                 feedback = event.code
             if event.kind == "request":
                 names = event.offered or ()
-                if not set(names) <= specs.keys() or event.reservation is None:
+                done = {r.tool for r in committed.values()}
+                if (
+                    event.offered is None
+                    or len(names) != len(set(names))
+                    or not set(names) <= specs.keys()
+                    or any(not set(specs[name].requires) <= done for name in names)
+                ):
                     raise ValueError("Invalid tool snapshot or reservation")
                 if event.attempt != (2 if previous.kind == "retry" else 1) or attempt is not None:
                     raise ValueError("Invalid attempt sequence")
@@ -281,6 +255,10 @@ class Trace(Journal):
                 request = Inspect(kind="inspect", tool=event.tool, arguments=self.scope)
                 if query_key(request, specs[event.tool], self.cache_scope) != event.query_sha256:
                     raise ValueError("Invalid pending query key")
+                if event.query_sha256 in reused or (
+                    event.query_sha256 in originals and self.events[event.seq].kind != "cache_hit"
+                ):
+                    raise ValueError("Repeated dispatch of an already committed query")
                 if key in pending:
                     raise ValueError("Duplicate intent")
                 pending[key] = event
@@ -313,6 +291,10 @@ class Trace(Journal):
                 raise ValueError("Cache source missing or unexpected")
             if event.duration_us is not None and event.duration_us // 1000 != r.elapsed_ms:
                 raise ValueError("Receipt duration mismatch")
+            try:
+                validate_result(r.result, specs[r.tool])
+            except Halt as exc:
+                raise ValueError("Invalid recorded tool output") from exc
             if r.cached_from:
                 source = committed.get(r.cached_from)
                 if (
@@ -322,6 +304,9 @@ class Trace(Journal):
                     or source.result != r.result
                 ):
                     raise ValueError("Invalid cache source")
+                reused.add(r.query_sha256)
+            else:
+                originals.add(r.query_sha256)
             committed[key] = r
         if len(committed) != len(self.receipts) or (
             (pending or attempt) and self.status == "completed"

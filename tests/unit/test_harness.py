@@ -4,8 +4,9 @@ from threading import Event
 
 import pytest
 
-from nav2_triage.harness.events import Limits
-from nav2_triage.harness.loop import Run
+from nav2_triage.harness.events import Journal, Limits
+from nav2_triage.harness.ledger import ledger
+from nav2_triage.harness.loop import CheckpointError, Run
 from nav2_triage.harness.policy import Registry, Tool
 from nav2_triage.harness.protocol import (
     Citation,
@@ -70,6 +71,144 @@ def runtime(
         limits=limits or Limits(),
         **kwargs,
     )
+
+
+def test_crash_during_metered_request_stops_without_reissuing_or_losing_charges():
+    saved, calls = [], []
+
+    class Interrupted(Stub):
+        def respond(self, context, *, timeout_ms):
+            calls.append("model")
+            assert saved[-1].events[-1].kind == "request"
+            assert not saved[-1].metrics.usage_known
+            if context.receipts:
+                raise SystemExit(91)
+            return super().respond(context, timeout_ms=timeout_ms)
+
+    def read(scope):
+        calls.append("tool")
+        return OK
+
+    with pytest.raises(SystemExit):
+        runtime(Interrupted(), read, persist=saved.append).run()
+    assert [j.events[-1].kind for j in saved] == [
+        "started",
+        "request",
+        "intent",
+        "receipt",
+        "request",
+    ]
+    pending = Journal.model_validate_json(saved[-1].model_dump_json())
+    trace, decision = runtime(Interrupted(), read).run(pending)
+    assert calls == ["model", "tool", "model"]
+    assert trace.status == "failed" and trace.reason == "request_unsettled"
+    assert decision is trace.accepted is None
+    assert trace.receipts == saved[-2].receipts
+    assert not trace.metrics.usage_known and trace.metrics.attempts == 2
+    assert trace.metrics.executions == 1 and trace.metrics.usage.input_tokens == 50
+    last = ledger(trace).steps[-1]
+    assert last.cost_microcny is last.cost_microusd is None
+
+
+def test_failed_request_checkpoint_blocks_dispatch():
+    def persist(journal):
+        if journal.events[-1].kind == "request":
+            raise OSError("write failed")
+
+    class Unreachable(Stub):
+        def respond(self, context, *, timeout_ms):
+            pytest.fail("request dispatched without durable intent")
+
+    with pytest.raises(CheckpointError):
+        runtime(Unreachable(), persist=persist).run()
+
+
+def test_retry_intent_is_persisted_and_only_confirmed_not_sent_is_retryable():
+    saved = []
+
+    class Unsent(Stub):
+        def respond(self, context, *, timeout_ms):
+            raise NotSent()
+
+    trace, _ = runtime(Unsent(), persist=saved.append).run()
+    assert trace.reason == "transport_unavailable"
+    assert [j.events[-1].attempt for j in saved] == [None, 1, 2]
+    pending = saved[-1]
+    assert runtime().run(pending)[0].reason == "request_unsettled"
+    retry = pending.events[-2].model_copy(update={"code": "timeout"})
+    forged = pending.model_copy(
+        update={"events": (*pending.events[:-2], retry, pending.events[-1])}
+    )
+    with pytest.raises(ValueError, match="confirmed unsent"):
+        runtime().run(forged)
+
+
+def test_metered_resume_inherits_settlement_and_skips_committed_tool():
+    saved = []
+    runtime(persist=saved.append).run()
+    checkpoint = next(j for j in saved if j.events[-1].kind == "receipt")
+    with pytest.raises(ValueError, match="checkpoint writer"):
+        runtime().run(checkpoint)
+    trace, decision = runtime(
+        handler=lambda scope: pytest.fail("replayed tool"), persist=saved.append
+    ).run(checkpoint)
+    assert decision == "approved" and trace.metrics.executions == 1
+    assert trace.metrics.attempts == 2 and trace.metrics.usage.input_tokens == 100
+
+
+@pytest.mark.parametrize(
+    ("quoted", "reason"), [(49, "invalid settlement"), (60000, "remaining budget")]
+)
+def test_recovery_rechecks_individual_reservation_even_if_totals_match(quoted, reason):
+    saved = []
+    runtime(persist=saved.append).run()
+    j = next(j for j in saved if j.events[-1].kind == "receipt")
+    events = list(j.events)
+    events[1] = events[1].model_copy(
+        update={"reservation": Quote(input_tokens=quoted, cost_microusd=0)}
+    )
+    with pytest.raises(ValueError, match=reason):
+        runtime(persist=saved.append).run(j.model_copy(update={"events": tuple(events)}))
+
+
+def test_recovery_rejects_step_gap_and_duplicate_facts_in_latest_receipt():
+    saved = []
+    runtime(persist=saved.append).run()
+    j = next(j for j in saved if j.events[-1].kind == "receipt")
+    events = list(j.events)
+    events[1] = events[1].model_copy(update={"step": 2})
+    with pytest.raises(ValueError, match="Invalid investigation step"):
+        j.model_copy(update={"events": tuple(events)}).validate_checkpoint()
+    receipt = j.receipts[0].model_copy(
+        update={"result": OK.model_copy(update={"facts": OK.facts * 2})}
+    )
+    with pytest.raises(ValueError, match="Invalid recorded tool output"):
+        j.model_copy(update={"receipts": (receipt,)}).validate_checkpoint()
+
+
+def test_cache_revocation_does_not_leave_a_phantom_dispatch(monkeypatch):
+    revoked = Event()
+    resolve = Registry.resolve
+    resolved = []
+
+    def revoke_after_lookup(*args):
+        tool = resolve(*args)
+        resolved.append(tool)
+        if len(resolved) == 2:
+            revoked.set()
+        return tool
+
+    class Repeat(Stub):
+        def respond(self, context, *, timeout_ms):
+            return super().respond(
+                context.model_copy(update={"receipts": ()}), timeout_ms=timeout_ms
+            )
+
+    monkeypatch.setattr(Registry, "resolve", revoke_after_lookup)
+    trace, decision = runtime(Repeat(), allow=lambda name, scope: not revoked.is_set()).run()
+    assert trace.reason == "permission_revoked" and decision is None
+    assert len(trace.receipts) == trace.metrics.executions == 1
+    assert sum(e.kind == "intent" for e in trace.events) == 1
 
 
 def test_run_is_single_use_and_state_isolated():
