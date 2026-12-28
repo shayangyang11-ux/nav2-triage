@@ -2,13 +2,70 @@
 
 import argparse
 import json
+import re
 from hashlib import sha256
 from html import escape
 from pathlib import Path
 from string import Template
 from zipfile import ZipFile
 
-from build_preview import verify
+if __package__:
+    from scripts.build_preview import verify
+else:
+    from build_preview import verify
+
+REHEARSAL = "demo/validation/rehearsal.json"
+
+
+def rehearsal_summary(bundle: ZipFile, build: str) -> str:
+    """Check the synthetic case, independently of the workbench recovery drills."""
+    wheels = [n for n in bundle.namelist() if "/" not in n and n.endswith(".whl")]
+    if wheels and wheels != [f"nav2_triage-{build}-py3-none-any.whl"]:
+        raise ValueError("Acceptance version does not match the packaged wheel")
+    if REHEARSAL not in bundle.namelist():
+        legacy = re.fullmatch(r"0\.1\.0\.dev(\d+)", build)
+        if wheels and not (legacy and int(legacy[1]) < 66):
+            raise ValueError("Missing case rehearsal receipt")
+        return "此归档未附工程调查回执。无法核对部署冲突和版本回归。"
+    data = json.loads(bundle.read(REHEARSAL))
+    a, b = (data["inquiry"][key] for key in ("primary", "comparison"))
+    event = a["event"]
+    failures = data["failed_checks"]
+    if (
+        data["protocol"] != "case-rehearsal/v1"
+        or data["scope"] != "synthetic_offline"
+        or data["conflict_blocked"] is not True
+        or not all(
+            a[key] and a[key] == b[key]
+            for key in ("input_sha256", "recording_sha256", "commit", "event")
+        )
+        or a["next_check"] != "pair_input_output"
+        or not a["site"]
+        or a["site"]["file"]["path"] != "src/scan_bridge.py"
+        or a["site"]["stamp_line"] != 17
+        or b["commit_match"] != "conflict"
+        or not b["observed_commit"]
+        or b["observed_commit"] == b["commit"]
+        or b["next_check"] != "confirm_deployment"
+        or b["tools"] != []
+        or b["path"] != []
+        or b["site"] is not None
+        or event["age_ns"] != "585000000"
+        or event["timeout_ns"] != "500000000"
+        or failures != {"relay_v2": 0, "freeze_v2": 6, "retime_v2": 2}
+        or any(type(n) is not int for n in failures.values())
+    ):
+        raise ValueError("Unexpected case rehearsal evidence")
+    return (
+        "帧龄 585 ms 超过 500 ms 阈值。静态候选位于 "
+        f"{a['site']['file']['path']} 第 {a['site']['stamp_line']} 行。仍需对照发布前后的帧。"
+        "冲突的部署读回阻止了源码追查和补丁准备。"
+        "本次构建复核了三个版本的历史回执。"
+        + "、".join(
+            f"{key} 有 {failures[key]} 项未通过" for key in ("relay_v2", "freeze_v2", "retime_v2")
+        )
+        + "。未重新运行仿真。"
+    )
 
 
 def render(path: Path) -> str:
@@ -17,8 +74,8 @@ def render(path: Path) -> str:
         source = "validation/acceptance.json"
         if source not in bundle.namelist():
             source = "demo/" + source
-        raw = bundle.read(source)
-    record = json.loads(raw)
+        record = json.loads(bundle.read(source))
+        rehearsal = rehearsal_summary(bundle, record["build"])
     required = {
         "v2_rollback",
         "v3_rollback",
@@ -84,6 +141,7 @@ def render(path: Path) -> str:
     ):
         raise ValueError("Missing verification evidence")
     values = {
+        "rehearsal": rehearsal,
         "count": len(required),
         "field": (
             f"合成证据包共 {field['messages']} 条消息。里程计在 {int(field['onset_ns']) // 1000000} ms 记录停车。回放样例计入实车验收 0 项。"

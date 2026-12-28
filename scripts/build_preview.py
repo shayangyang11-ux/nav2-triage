@@ -1,4 +1,4 @@
-"""Build an internal trial from the installed wheel and public synthetic inputs only."""
+"""Build a developer preview from the installed wheel and public synthetic inputs only."""
 
 import os
 import subprocess
@@ -232,6 +232,31 @@ FILES = (
     ),
     "uv.lock",
     "README.md",
+    "CONTRIBUTING.md",
+    "docs/architecture.md",
+    "docs/ci.yml",
+    "docs/usage.md",
+    "docs/quickstart.md",
+    "docs/cloud.md",
+    "docs/delivery.md",
+    "docs/diagnosis.md",
+    "docs/diagnostic-contract.md",
+    "docs/evaluation.md",
+    "docs/inspection.md",
+    "docs/investigation.md",
+    "docs/navigation-replay.md",
+    "docs/preflight.md",
+    "docs/report-overview.png",
+    "docs/report.md",
+    "docs/research/harness.md",
+    "examples/incidents/protection.diagnosis.json",
+    "examples/incidents/stale.cloud-comparison.json",
+    "examples/incidents/stale.diagnosis.json",
+    "examples/incidents/stale.investigation.json",
+    "examples/incidents/stale.report.html",
+    "examples/incidents/uncertain.diagnosis.json",
+    "examples/stop/manifest.json",
+    "examples/stop/preflight.json",
     "scripts/make_incidents.py",
     "scripts/make_chain_examples.py",
     "scripts/make_investigation_examples.py",
@@ -495,6 +520,7 @@ def main() -> None:
             z.extractall(work)
         trial(work, wheel.name)
         with ZipFile(pack, "a", ZIP_DEFLATED) as z:
+            z.write(work / "check/rehearsal.json", "demo/validation/rehearsal.json")
             for file in sorted((work / "demo").rglob("*")):
                 if file.is_file() and file.suffix in (".json", ".mcap", ".html"):
                     z.write(file, file.relative_to(work).as_posix())

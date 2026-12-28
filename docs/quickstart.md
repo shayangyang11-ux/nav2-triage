@@ -1,4 +1,8 @@
-# Nav2 Triage · 内部试用包
+# Nav2 Triage · 开发预览版
+
+只看报告时，解压后打开 `demo/index.html` 即可。要操作工单，请先按下方「从空目录重跑」安装 wheel。首次安装依赖需要联网或已有本地缓存。本次发布只提供轻量包。
+
+包内 `demo/validation/rehearsal.json` 记录合成工单的源码候选、冲突拦截和三个版本的回归结果。它用于核对历史回执，不包含工作区数据库。重新演练见[工单说明](case-rehearsal.md)。
 
 安装当前 wheel 并确认 Git 可用后，双击 `start-investigation.cmd`，按[工单演示](case-rehearsal.md)核对源码候选和部署冲突。
 
@@ -12,7 +16,7 @@
 
 双击 `start-regression.cmd` 可在本机运行[扫描时效回归](regression.md)，无需启动工作台。
 
-本包为轻量版。已安装 wheel 后，双击 `start-demo.cmd` 可打开带两次调查的独立演示工单。双击 `check-workbench.cmd` 可在临时目录复跑故障检查。详见[离线验收](acceptance.md)。构建时的检查结果位于 `demo/validation/acceptance.json`。需要完全免安装时使用单独的 Windows x64 包。
+已安装 wheel 后，双击 `start-demo.cmd` 可打开带两次调查的独立演示工单。双击 `check-workbench.cmd` 可在临时目录复跑故障检查。详见[离线验收](acceptance.md)。构建时的检查结果位于 `demo/validation/acceptance.json`。
 
 解压全部文件后直接打开 `demo/index.html`。选择 A01 的调查报告，确认上游指令断流、下游停车和录制丢包提示。再查看 U01，平滑通道完全缺失时应提示补采。两者均使用合成 MCAP。整个浏览过程无需联网。
 
@@ -38,7 +42,7 @@
 
 ~~~sh
 uv sync --locked --python 3.12 --no-dev --no-install-project
-uv pip install --no-deps nav2_triage-0.1.0.dev65-py3-none-any.whl
+uv pip install --no-deps nav2_triage-0.1.0.dev66-py3-none-any.whl
 uv pip check
 uv run --no-sync python -m evals --output trial --followups
 uv run --no-sync python scripts/demo_case.py --output trial-case
