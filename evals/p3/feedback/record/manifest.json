@@ -1,0 +1,97 @@
+{
+  "approval": "afbabad778cdf26dbfb47ef924df7316297d4f2c8396e6434cd9b0c25594b958",
+  "channels": [
+    "grid",
+    "raw",
+    "grid_update",
+    "raw_update"
+  ],
+  "counts": {
+    "early": {
+      "delta": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "initial": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "resize": [
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    "late": {
+      "delta": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "initial": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "resize": [
+        1,
+        1,
+        0,
+        0
+      ]
+    }
+  },
+  "endpoint": "https://api.deepseek.com/chat/completions",
+  "first_requests": [
+    "b6dabbcdb6d737e23632e7e790de3661bd7d82767e142b4fe18cf4ab19ba359f",
+    "07789a60b55ac07b642f4624986bfe29e36b46fb76d096df398178cb9503247e",
+    "9d7cfcf0474f9012db1e4dcb0b20f92be2b3b1cd082caf2b0506f10a1705f447",
+    "f0bc11b6d4c9ad31c3640eb49507ffe93f75df2bbb0aaa82c66dead50ec147f2"
+  ],
+  "max_ops": 16,
+  "max_requests": 8,
+  "model": "deepseek-flash",
+  "ops": [
+    "join",
+    "publish",
+    "edit",
+    "resize",
+    "expect_grid",
+    "absent_grid",
+    "expect_raw",
+    "absent_raw",
+    "expect_grid_update",
+    "absent_grid_update",
+    "expect_raw_update",
+    "absent_raw_update"
+  ],
+  "order": [
+    [
+      "general",
+      false
+    ],
+    [
+      "general",
+      true
+    ],
+    [
+      "investigator",
+      true
+    ],
+    [
+      "investigator",
+      false
+    ]
+  ],
+  "protocol": "k7-revision/1",
+  "reserved_microcny": 163840,
+  "rounds": 2,
+  "trace": "ce29ef6ade34e01fc9dde01ad53c9bdb4ad608f14fab3753b5e3d68055e55d3c"
+}

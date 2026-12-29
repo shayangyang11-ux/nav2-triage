@@ -18,7 +18,7 @@
 
 [下载已发布的 dev78 试用包、校验文件和验收报告](https://github.com/shayangyang11-ux/nav2-triage/releases/tag/v0.1.0.dev78)。解压试用包后直接打开 `demo/p2/index.html` 查看阶段报告。要操作工单，按 `START-HERE.md` 安装随包提供的 wheel，再启动工作台。首次安装依赖可能需要联网。另见[源码不可用时的审核流程](docs/engineering-workbench.md)和[实验脚本的过期请求保护](docs/experiments.md#网页和脚本同时操作一个实验)。
 
-**执行反馈与自我修正**　[配对复审](docs/costmap-feedback.md)从两份错误方案出发，分别检查模型能否指出错误、保留原有检查并通过独立验收。
+**执行反馈与自我修正**　[配对复审](docs/costmap-feedback.md)从两份失败方案出发。四条路径都消除了对正确修复的误报，带反馈的两条路径仍漏检故障。附逐轮请求摘要和离线复核命令。
 
 **实验设计对照**　[同一工单上的增强规则与两组 DeepSeek Flash 方案](docs/costmap-design.md)都可离线复查。两组模型在首次发布就检查增量，误拒了正确修复。增强规则在这一组件场景通过。
 

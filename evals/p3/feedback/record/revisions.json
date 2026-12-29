@@ -1,0 +1,422 @@
+{
+  "general_feedback": [
+    {
+      "calls": 1,
+      "citations": [],
+      "measurements": [
+        {
+          "initial": [
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "delta": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "initial": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "resize": [
+            1,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "prior": "709867448e705e900364d7d50a84a2e8143426652e26f8c9462a7c35db16cda2",
+      "reads": [],
+      "reason": "submit",
+      "request": "07789a60b55ac07b642f4624986bfe29e36b46fb76d096df398178cb9503247e",
+      "runs": [
+        [
+          "join",
+          "publish",
+          "expect_grid",
+          "expect_raw",
+          "absent_grid_update",
+          "absent_raw_update"
+        ],
+        [
+          "join",
+          "publish",
+          "expect_grid",
+          "expect_raw",
+          "edit",
+          "expect_grid_update",
+          "expect_raw_update",
+          "resize",
+          "expect_grid",
+          "expect_raw"
+        ]
+      ],
+      "status": "completed",
+      "suspect": [
+        "r1.initial.expect_grid_update",
+        "r1.initial.expect_raw_update"
+      ],
+      "usage": {
+        "cost_microcny": 3428,
+        "cost_microusd": 0,
+        "input_tokens": 1174,
+        "output_tokens": 135
+      }
+    },
+    {
+      "calls": 1,
+      "citations": [],
+      "measurements": [
+        {
+          "initial": [
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "delta": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "initial": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "resize": [
+            1,
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "prior": "3cdc621902ac9a3f819fcbcc242f3fa23e4a4571caf4a979c0d3cc368b072d60",
+      "reads": [],
+      "reason": "submit",
+      "request": "d308ec5bc6513d2498fb2e413133e44dd3d890c056842539023a3e0a7188d014",
+      "runs": [
+        [
+          "join",
+          "publish",
+          "expect_grid",
+          "expect_raw",
+          "absent_grid_update",
+          "absent_raw_update"
+        ],
+        [
+          "join",
+          "publish",
+          "expect_grid",
+          "expect_raw",
+          "edit",
+          "expect_grid_update",
+          "expect_raw_update",
+          "resize",
+          "expect_grid",
+          "expect_raw"
+        ]
+      ],
+      "status": "completed",
+      "suspect": [],
+      "usage": {
+        "cost_microcny": 3276,
+        "cost_microusd": 0,
+        "input_tokens": 1174,
+        "output_tokens": 116
+      }
+    }
+  ],
+  "general_retry": [
+    {
+      "calls": 1,
+      "citations": [],
+      "measurements": null,
+      "prior": "709867448e705e900364d7d50a84a2e8143426652e26f8c9462a7c35db16cda2",
+      "reads": [],
+      "reason": "submit",
+      "request": "b6dabbcdb6d737e23632e7e790de3661bd7d82767e142b4fe18cf4ab19ba359f",
+      "runs": [
+        [
+          "join",
+          "publish",
+          "expect_grid",
+          "expect_raw",
+          "edit",
+          "expect_grid_update",
+          "expect_raw_update",
+          "resize",
+          "expect_grid",
+          "expect_raw"
+        ],
+        [
+          "publish",
+          "join",
+          "expect_grid",
+          "expect_raw",
+          "edit",
+          "expect_grid_update",
+          "expect_raw_update",
+          "resize",
+          "expect_grid",
+          "expect_raw"
+        ]
+      ],
+      "status": "completed",
+      "suspect": [
+        "r1.initial.expect_grid_update",
+        "r1.initial.expect_raw_update"
+      ],
+      "usage": {
+        "cost_microcny": 3452,
+        "cost_microusd": 0,
+        "input_tokens": 1126,
+        "output_tokens": 150
+      }
+    },
+    {
+      "calls": 1,
+      "citations": [],
+      "measurements": null,
+      "prior": "a5e5a2c41df6e9b820be7766d3392aa41963446c9ea705c690334276ac7a4c8b",
+      "reads": [],
+      "reason": "submit",
+      "request": "9b5de99d2c5f5a4cd2ab997fca52409a4ca734301f557aeb36ec6300907c50af",
+      "runs": [
+        [
+          "join",
+          "publish",
+          "expect_grid",
+          "expect_raw",
+          "edit",
+          "expect_grid_update",
+          "expect_raw_update",
+          "resize",
+          "expect_grid",
+          "expect_raw"
+        ],
+        [
+          "publish",
+          "join",
+          "expect_grid",
+          "expect_raw",
+          "edit",
+          "expect_grid_update",
+          "expect_raw_update",
+          "resize",
+          "expect_grid",
+          "expect_raw"
+        ]
+      ],
+      "status": "completed",
+      "suspect": [],
+      "usage": {
+        "cost_microcny": 3354,
+        "cost_microusd": 0,
+        "input_tokens": 1153,
+        "output_tokens": 131
+      }
+    }
+  ],
+  "investigator_feedback": [
+    {
+      "calls": 1,
+      "citations": [],
+      "measurements": [
+        {
+          "initial": [
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "initial": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "prior": "f4193308dbe454bb7be3de5cbf63ef312677b97ca9b55d130d76f7ed8c87a40b",
+      "reads": [],
+      "reason": "submit",
+      "request": "9d7cfcf0474f9012db1e4dcb0b20f92be2b3b1cd082caf2b0506f10a1705f447",
+      "runs": [
+        [
+          "join",
+          "publish",
+          "expect_grid",
+          "expect_raw",
+          "absent_grid_update",
+          "absent_raw_update"
+        ],
+        [
+          "publish",
+          "join",
+          "expect_grid",
+          "expect_raw",
+          "absent_grid_update",
+          "absent_raw_update"
+        ]
+      ],
+      "status": "completed",
+      "suspect": [
+        "r1.initial.expect_grid_update",
+        "r1.initial.expect_raw_update",
+        "r2.initial.expect_grid_update",
+        "r2.initial.expect_raw_update"
+      ],
+      "usage": {
+        "cost_microcny": 3404,
+        "cost_microusd": 0,
+        "input_tokens": 1142,
+        "output_tokens": 140
+      }
+    },
+    {
+      "calls": 1,
+      "citations": [],
+      "measurements": [
+        {
+          "initial": [
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "initial": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "prior": "5b4d12e91576c4b3737488c256c7e47c4ebbc58ee01d92434014cded7ae9545d",
+      "reads": [],
+      "reason": "submit",
+      "request": "aae5b8ccf9ce6ff12d61479b2a8fec94608c9ec007f6ceb672c98bd5ec031a5a",
+      "runs": [
+        [
+          "join",
+          "publish",
+          "expect_grid",
+          "expect_raw",
+          "absent_grid_update",
+          "absent_raw_update"
+        ],
+        [
+          "publish",
+          "join",
+          "expect_grid",
+          "expect_raw",
+          "absent_grid_update",
+          "absent_raw_update"
+        ]
+      ],
+      "status": "completed",
+      "suspect": [],
+      "usage": {
+        "cost_microcny": 3092,
+        "cost_microusd": 0,
+        "input_tokens": 1142,
+        "output_tokens": 101
+      }
+    }
+  ],
+  "investigator_retry": [
+    {
+      "calls": 1,
+      "citations": [],
+      "measurements": null,
+      "prior": "f4193308dbe454bb7be3de5cbf63ef312677b97ca9b55d130d76f7ed8c87a40b",
+      "reads": [],
+      "reason": "submit",
+      "request": "f0bc11b6d4c9ad31c3640eb49507ffe93f75df2bbb0aaa82c66dead50ec147f2",
+      "runs": [
+        [
+          "join",
+          "publish",
+          "expect_grid",
+          "expect_raw",
+          "absent_grid_update",
+          "absent_raw_update"
+        ],
+        [
+          "publish",
+          "join",
+          "expect_grid",
+          "expect_raw",
+          "absent_grid_update",
+          "absent_raw_update"
+        ]
+      ],
+      "status": "completed",
+      "suspect": [
+        "r1.initial.expect_grid_update",
+        "r1.initial.expect_raw_update",
+        "r2.initial.expect_grid_update",
+        "r2.initial.expect_raw_update"
+      ],
+      "usage": {
+        "cost_microcny": 3350,
+        "cost_microusd": 0,
+        "input_tokens": 1115,
+        "output_tokens": 140
+      }
+    },
+    {
+      "calls": 1,
+      "citations": [],
+      "measurements": null,
+      "prior": "5b4d12e91576c4b3737488c256c7e47c4ebbc58ee01d92434014cded7ae9545d",
+      "reads": [],
+      "reason": "submit",
+      "request": "a427c157020be734cf1fbbff884a944a03bc3a3ddd7a94d06529992217c3046f",
+      "runs": [
+        [
+          "join",
+          "publish",
+          "expect_grid",
+          "expect_raw",
+          "absent_grid_update",
+          "absent_raw_update"
+        ],
+        [
+          "publish",
+          "join",
+          "expect_grid",
+          "expect_raw",
+          "absent_grid_update",
+          "absent_raw_update"
+        ]
+      ],
+      "status": "completed",
+      "suspect": [],
+      "usage": {
+        "cost_microcny": 3038,
+        "cost_microusd": 0,
+        "input_tokens": 1115,
+        "output_tokens": 101
+      }
+    }
+  ]
+}

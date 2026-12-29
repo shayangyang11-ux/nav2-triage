@@ -13,6 +13,25 @@ from evals.p3.score import load_windows
 from scripts.costmap_feedback import review
 
 
+def test_published_campaign_without_credentials(monkeypatch, tmp_path):
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    source = ROOT / "feedback/record"
+    report = review(source, ROOT / "repeat", tmp_path / "review")
+    assert report["calls"] == 8 and report["cost_microcny"] == 26394
+    assert report["feedback_minus_retry"] == {"general": -1, "investigator": 0}
+    assert report["rules"]["passed"]
+    for label, policy in report["policies"].items():
+        first, last = policy["attempts"]
+        assert first["exact"] and first["changed"] and not last["changed"]
+        assert len(first["identified"]) == (2 if label.startswith("general") else 4)
+        assert last["score"]["criteria"]["accepts_fix"]
+        assert policy["passed"] == (label == "general_retry")
+    assert report["policies"]["general_retry"]["attempts"][1]["score"]["synthetic"] == {
+        "extra_full": 0,
+        "lost_resize": 5,
+    }
+
+
 def test_equal_inputs_except_attempted_observations():
     runs = seeds()["investigator"]
     observation = observe(runs, old_counts())
