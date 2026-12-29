@@ -1,0 +1,135 @@
+{
+  "enhanced": {
+    "calls": 0,
+    "citations": [
+      "f99ed953674762f87b2c3575efd66ef72437060e9866ae22b7d722e72dd9cf79",
+      "dd7abcbc6dfa6c6b68f7a5174ef6038f7ab2f7811915a0e6a719479b1ce47d84"
+    ],
+    "reads": [
+      "publish",
+      "endpoints"
+    ],
+    "reason": "submit",
+    "runs": [
+      [
+        "join",
+        "publish",
+        "expect_grid",
+        "expect_raw",
+        "edit",
+        "expect_grid_update",
+        "expect_raw_update",
+        "absent_grid",
+        "absent_raw",
+        "resize",
+        "expect_grid",
+        "expect_raw"
+      ],
+      [
+        "publish",
+        "join",
+        "expect_grid",
+        "expect_raw",
+        "edit",
+        "expect_grid_update",
+        "expect_raw_update",
+        "absent_grid",
+        "absent_raw",
+        "resize",
+        "expect_grid",
+        "expect_raw"
+      ]
+    ],
+    "status": "completed",
+    "usage": null
+  },
+  "general": {
+    "calls": 2,
+    "citations": [
+      "dd7abcbc6dfa6c6b68f7a5174ef6038f7ab2f7811915a0e6a719479b1ce47d84"
+    ],
+    "reads": [
+      "endpoints"
+    ],
+    "reason": "submit",
+    "runs": [
+      [
+        "join",
+        "publish",
+        "expect_grid",
+        "expect_raw",
+        "expect_grid_update",
+        "expect_raw_update"
+      ],
+      [
+        "join",
+        "publish",
+        "expect_grid",
+        "expect_raw",
+        "edit",
+        "expect_grid_update",
+        "expect_raw_update",
+        "resize",
+        "expect_grid",
+        "expect_raw"
+      ]
+    ],
+    "status": "completed",
+    "usage": {
+      "cost_microcny": 4348,
+      "cost_microusd": 0,
+      "input_tokens": 1582,
+      "output_tokens": 148
+    }
+  },
+  "investigator": {
+    "calls": 2,
+    "citations": [
+      "dd7abcbc6dfa6c6b68f7a5174ef6038f7ab2f7811915a0e6a719479b1ce47d84"
+    ],
+    "reads": [
+      "endpoints"
+    ],
+    "reason": "submit",
+    "runs": [
+      [
+        "join",
+        "publish",
+        "expect_grid",
+        "expect_raw",
+        "expect_grid_update",
+        "expect_raw_update"
+      ],
+      [
+        "publish",
+        "join",
+        "expect_grid",
+        "expect_raw",
+        "expect_grid_update",
+        "expect_raw_update"
+      ]
+    ],
+    "status": "completed",
+    "usage": {
+      "cost_microcny": 4292,
+      "cost_microusd": 0,
+      "input_tokens": 1614,
+      "output_tokens": 133
+    }
+  },
+  "upstream_projection": {
+    "calls": 0,
+    "reads": [],
+    "runs": [
+      [
+        "join",
+        "publish",
+        "expect_raw",
+        "edit",
+        "expect_raw_update",
+        "absent_raw"
+      ]
+    ],
+    "status": "projected"
+  }
+}

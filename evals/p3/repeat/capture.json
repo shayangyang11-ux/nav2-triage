@@ -1,0 +1,45 @@
+{
+  "schema": "k7-capture/1",
+  "revisions": {
+    "before": "c92ea2fd9008f50c0ec8447610800214b2a0dafb",
+    "after": "08b6f48129c60ddf3e8e3e270dd6ddb4ca063f6b"
+  },
+  "sources": {
+    "before": {
+      "nav2_costmap_2d/include/nav2_costmap_2d/costmap_2d_publisher.hpp": "a35ad5b798eceeca4f797453d12efa611a618b6bf52e7c108416a28b043be315",
+      "nav2_costmap_2d/src/costmap_2d_publisher.cpp": "2e090a228515ecd3795a31e2706be23c682e6d04e270ab4fab7d1952f31eb343"
+    },
+    "after": {
+      "nav2_costmap_2d/include/nav2_costmap_2d/costmap_2d_publisher.hpp": "5e6faec6426c26d74c9178b10c3d81ae53adeed42d69f6c425d408667a61f191",
+      "nav2_costmap_2d/src/costmap_2d_publisher.cpp": "b5cc627ab7f33ef54ab003471b6dbb43bb26f59cf0aa76e0ed950cb6dd0d7122"
+    }
+  },
+  "runner": {
+    "capture.py": "50772d44314529940e44595202ec0a455da1de1e6b8f6464aaa29c1307d74bd0",
+    "protocol.py": "71c5a881bced3012bff5911897aed9e39ebd4ab421c0a4557e7093630089d731",
+    "probe.cpp": "7ab183d318ebc5a0517a31be55fd13399369617deda2963dc6417cfe0ae6ec3c",
+    "CMakeLists.txt": "7e2a5a73ed6a7277b17c4a0369c66e49c1e0627f28618175de8d20ea6701c08b",
+    "worker.py": "e9d27f930b9c14f9516a4d3578307b6d41f02f0897dc57a1f57eaa9b5bd526e0",
+    "launch.sh": "a0d9f9900fd387b4b465b4e51cdc12b6f1943ec808f9ab709d5e4a9937b56c45"
+  },
+  "implementations": {
+    "before": "2e090a228515ecd3795a31e2706be23c682e6d04e270ab4fab7d1952f31eb343",
+    "after": "b5cc627ab7f33ef54ab003471b6dbb43bb26f59cf0aa76e0ed950cb6dd0d7122",
+    "grid_only": "9e6159f644bb7fcb205ae0e8e43836afd1ca44b8219cad9b1a640a3bb7d89304",
+    "full_only": "412dbf5e23764a513e56c5e5185893da9ff87943dc2d41691077dedb094b89d3"
+  },
+  "binaries": {
+    "before": "5406258eec0006c1a3a09b80b66542ed84470d95f5840eaa599d31011d7e2bd6",
+    "after": "81c3cb9c74bcfc43444ea8caa8f4bf3488c20899275c62547cd9f368354171c1",
+    "grid_only": "46ef24e4074803ec178e87e5cdcb89982a3a5ad012abb10fcc0920d154af1223",
+    "full_only": "00bde6a7545a9560ac29e3bad4135d74746f7300d3dd9080893313a972c09fcb"
+  },
+  "jazzy": {
+    "nav2_costmap_2d": "1.3.14",
+    "nav2_util": "1.3.14",
+    "rclcpp": "28.1.24",
+    "rmw_fastrtps_cpp": "8.4.6",
+    "rclpy": "7.1.13"
+  },
+  "trials": "ce8928862acc12d559786c33fcecfa58bcf61959a156f11b056754fe22bdf513"
+}
