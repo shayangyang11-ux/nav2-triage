@@ -28,28 +28,30 @@ KEY = {
 }
 
 
+def measure_location(search, target, anchors, pair, windows, choice):
+    i, line = choice or (None, None)
+    path = search.paths[i] if i is not None else None
+    delta = min(abs(line - n) for n in anchors) if path == target else None
+    return dict(
+        files=[search.paths[k] for k in pair],
+        shown_lines=sum(len(w.lines) for w in windows),
+        retrieved=search.paths.index(target) in pair,
+        visible=any(w.contains(search.paths.index(target), n) for n in anchors for w in windows),
+        file=path,
+        line=line,
+        excerpt=search.lines[i][line - 1].strip() if path else None,
+        correct_file=path == target,
+        exact=delta == 0,
+        nearby=delta is not None and delta <= 3,
+    )
+
+
 def score(search, rev, turns):
     fix, target, anchors, title = KEY[rev]
     methods = {}
 
     def measure(name, pair, windows, choice):
-        i, line = choice or (None, None)
-        path = search.paths[i] if i is not None else None
-        delta = min(abs(line - n) for n in anchors) if path == target else None
-        methods[name] = dict(
-            files=[search.paths[k] for k in pair],
-            shown_lines=sum(len(w.lines) for w in windows),
-            retrieved=search.paths.index(target) in pair,
-            visible=any(
-                w.contains(search.paths.index(target), n) for n in anchors for w in windows
-            ),
-            file=path,
-            line=line,
-            excerpt=search.lines[i][line - 1].strip() if path else None,
-            correct_file=path == target,
-            exact=delta == 0,
-            nearby=delta is not None and delta <= 3,
-        )
+        methods[name] = measure_location(search, target, anchors, pair, windows, choice)
 
     pair = search.choose()
     windows = search.inspect(pair)
