@@ -4,7 +4,7 @@
 
 [MIT](LICENSE) · [架构](docs/architecture.md) · [开发路线](docs/roadmap.md) · [贡献指南](CONTRIBUTING.md) · [CI 配置模板（尚未启用）](docs/ci.yml)
 
-**开发源码 · 0.1.0.dev80**　机器人在导航中突然停车，工程师需要判断哪一段最先改变了速度指令，停车保护是否正常，以及修复会不会引入新的风险。Nav2 Triage 把 ROS 2 MCAP、监控参数、Git 源码和仿真回执放在同一张工单里。受限 Agent 提出调查步骤，宿主核对工具权限、预算和证据引用，工程师审核隔离补丁。
+**开发源码 · 0.1.0.dev81**　机器人在导航中突然停车，工程师需要判断哪一段最先改变了速度指令，停车保护是否正常，以及修复会不会引入新的风险。Nav2 Triage 把 ROS 2 MCAP、监控参数、Git 源码和仿真回执放在同一张工单里。受限 Agent 提出调查步骤，宿主核对工具权限、预算和证据引用，工程师审核隔离补丁。
 
 ![过期帧回归对照。左侧比较两次采样的帧龄与停车阈值，右侧列出速度、监控动作和录制摘要](docs/engineering-regression.png)
 
@@ -17,6 +17,8 @@
 [dev78 阶段验收说明](docs/p2-acceptance.md)列出离线试用包与维护者原始资料各能复核哪些内容。源码开发环境可运行 `python -m scripts.accept_p2 --output runs/trial-p2`，打开输出目录中的 `index.html`。
 
 [下载已发布的 dev78 试用包、校验文件和验收报告](https://github.com/shayangyang11-ux/nav2-triage/releases/tag/v0.1.0.dev78)。解压试用包后直接打开 `demo/p2/index.html` 查看阶段报告。要操作工单，按 `START-HERE.md` 安装随包提供的 wheel，再启动工作台。首次安装依赖可能需要联网。另见[源码不可用时的审核流程](docs/engineering-workbench.md)和[实验脚本的过期请求保护](docs/experiments.md#网页和脚本同时操作一个实验)。
+
+**执行反馈与自我修正**　[配对复审](docs/costmap-feedback.md)从两份错误方案出发，分别检查模型能否指出错误、保留原有检查并通过独立验收。
 
 **实验设计对照**　[同一工单上的增强规则与两组 DeepSeek Flash 方案](docs/costmap-design.md)都可离线复查。两组模型在首次发布就检查增量，误拒了正确修复。增强规则在这一组件场景通过。
 

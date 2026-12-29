@@ -124,8 +124,15 @@ class Flash:
     def quote(self, context):
         return Quote(input_tokens=8192, cost_microcny=RESERVE, cost_microusd=0)
 
+    def request(self, context):
+        return payload(self.role, seen(context))
+
+    def interpret(self, context, text):
+        candidate = validated(text)
+        return candidate, action(self, context, candidate)
+
     def respond(self, context, *, timeout_ms):
-        raw = payload(self.role, seen(context))
+        raw = self.request(context)
         key = digest(raw.decode())
         if key not in self.allowed or context.step != self.calls + 1 or context.step > STEPS:
             raise ValueError("Outside approved request set")
@@ -140,8 +147,7 @@ class Flash:
 
             def decode(text):
                 nonlocal decision
-                candidate = validated(text)
-                wire = action(self, context, candidate)
+                candidate, wire = self.interpret(context, text)
                 decision = candidate
                 return wire.model_dump_json()
 
@@ -191,7 +197,8 @@ class Flash:
             raise ValueError("Invalid model or usage")
         content = ""
         if turn.decision is not None:
-            content = action(self, context, validated(json.dumps(turn.decision))).model_dump_json()
+            _, wire = self.interpret(context, json.dumps(turn.decision))
+            content = wire.model_dump_json()
         return Reply(
             content=content,
             usage=usage,

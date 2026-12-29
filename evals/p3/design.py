@@ -77,8 +77,9 @@ class Rules(ScriptedModel):
         return action(self, context, dict(action="submit", runs=search(source)))
 
 
-def design(model):
-    scope = Scope(recording_id=digest(TICKET, READS), start_ns="0", end_ns="1")
+def design(model, *, revision_id=None):
+    steps = 1 if revision_id else STEPS
+    scope = Scope(recording_id=revision_id or digest(TICKET, READS), start_ns="0", end_ns="1")
 
     def tool(name):
         return Tool(ToolSpec(name=name), lambda _: receipt(name))
@@ -101,16 +102,16 @@ def design(model):
         scope=scope,
         model=model,
         registry=Registry(
-            tuple(tool(t) for t in READS),
+            () if revision_id else tuple(tool(t) for t in READS),
             eligible=lambda name, rs: len(rs) < MAX_READS and all(r.tool != name for r in rs),
         ),
         allow=lambda name, s: s == scope and name in READS,
         verify=verify,
         limits=Limits(
-            steps=STEPS,
+            steps=steps,
             tools=MAX_READS,
             output_tokens=512 if cloud else 1024,
-            cost_microcny=STEPS * RESERVE if cloud else 0,
+            cost_microcny=steps * RESERVE if cloud else 0,
         ),
     ).run()
     return dict(
