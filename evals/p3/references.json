@@ -1,0 +1,50 @@
+{
+  "repository": "https://github.com/ros-navigation/navigation2",
+  "cases": {
+    "k7": {
+      "role": "primary",
+      "issue": 6267,
+      "reported": "Jazzy 1.3.12 / CycloneDDS",
+      "branch": "jazzy",
+      "pull": 6331,
+      "before": "c92ea2fd9008f50c0ec8447610800214b2a0dafb",
+      "after": "08b6f48129c60ddf3e8e3e270dd6ddb4ca063f6b",
+      "changed": [
+        "nav2_costmap_2d/include/nav2_costmap_2d/costmap_2d_publisher.hpp",
+        "nav2_costmap_2d/src/costmap_2d_publisher.cpp"
+      ]
+    },
+    "m4": {
+      "role": "calibration",
+      "issue": 6563,
+      "reported": "Jazzy 1.3.13 / Fast DDS",
+      "branch": "main",
+      "pull": 6822,
+      "before": "cdc521d411e8a35fb3ef0b87a5065640400f39e2",
+      "after": "c9c10a3091b55191b2aeb02491816036005de768",
+      "changed": [
+        "nav2_velocity_smoother/src/velocity_smoother.cpp",
+        "nav2_velocity_smoother/test/test_velocity_smoother.cpp"
+      ],
+      "archive": {
+        "url": "https://raw.githubusercontent.com/Yuhx141/ros2-upstream-issue-reproducers/e023752eda33bb14fd8a30631c12ccba9dc0c068/navigation2/NAV-V1-dynamic-scale-velocities/evidence/summary.json",
+        "sha256": "3c998d667f1979aa154f0bf8011cdd18b219b3fc65f582c1f4ff088eae555d74",
+        "bytes": 60395,
+        "repetitions": 3
+      }
+    },
+    "r2": {
+      "role": "stress",
+      "issue": 5437,
+      "reported": "Jazzy Docker / Fast DDS",
+      "branch": "jazzy",
+      "pull": 5448,
+      "before": "3109c3af2e6e4d1d38cb9c9598155bd6dc04945e",
+      "after": "f54791445279ca48be060e6c8990fed9151361f2",
+      "changed": [
+        "nav2_util/include/nav2_util/lifecycle_service_client.hpp",
+        "nav2_util/include/nav2_util/service_client.hpp"
+      ]
+    }
+  }
+}

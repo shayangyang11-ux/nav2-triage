@@ -16,7 +16,9 @@
 
 当前 dev78 的[阶段验收说明](docs/p2-acceptance.md)列出离线试用包与维护者原始资料各能复核哪些内容。源码开发环境可运行 `python -m scripts.accept_p2 --output runs/trial-p2`，打开输出目录中的 `index.html`。
 
-[下载已发布的 dev66 试用包、校验文件和验收报告](https://github.com/shayangyang11-ux/nav2-triage/releases/tag/v0.1.0.dev66)。解压试用包后直接打开 `demo/index.html` 查看离线报告。要操作工单，按 `START-HERE.md` 安装随包提供的 wheel，再启动工作台。首次安装依赖可能需要联网。体验[源码不可用时的审核流程](docs/engineering-workbench.md)和[实验脚本的过期请求保护](docs/experiments.md#网页和脚本同时操作一个实验)请从当前源码运行。
+[下载已发布的 dev78 试用包、校验文件和验收报告](https://github.com/shayangyang11-ux/nav2-triage/releases/tag/v0.1.0.dev78)。解压试用包后直接打开 `demo/p2/index.html` 查看阶段报告。要操作工单，按 `START-HERE.md` 安装随包提供的 wheel，再启动工作台。首次安装依赖可能需要联网。另见[源码不可用时的审核流程](docs/engineering-workbench.md)和[实验脚本的过期请求保护](docs/experiments.md#网页和脚本同时操作一个实验)。
+
+预览版之后的[三份上游故障选题与复核方法](docs/p3-case-selection.md)随开发源码维护。首例关注提前录制如何影响代价地图故障的复现。
 
 包内的 `demo/validation/rehearsal.json` 可以核对同一事件在两种部署声明下的调查分支。若提交声明冲突，工作台保留现场证据并阻止补丁准备。
 
