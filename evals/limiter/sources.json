@@ -1,0 +1,44 @@
+{
+  "axis": {
+    "pull": 671,
+    "paths": [
+      "control_toolbox/include/control_toolbox/rate_limiter.hpp",
+      "control_toolbox/test/rate_limiter.cpp"
+    ],
+    "before": {
+      "revision": "8ed1a83042af0837ba93f1810caecc55b8b9c625",
+      "files": {
+        "rate_limiter.cpp": "72075b253c2a7aa3ece05de17b024999bbe58ad7830f9ec2a2fd07c244a0ef15",
+        "rate_limiter.hpp": "f5179d5fe1a6930916e8bdbbadea4645ae32dcb652c02ecc38d350702ac1d018"
+      }
+    },
+    "after": {
+      "revision": "4881ee94e518dea71827e09c0765a896512ade9a",
+      "files": {
+        "rate_limiter.cpp": "8a227286645fa392a857c931b9b87e2a94215becce5ca6c6b8049da6ed42cb9d",
+        "rate_limiter.hpp": "528ae0087e4587f00a7091e05677e52f53c0564cb02f58622ba285b59d019670"
+      }
+    }
+  },
+  "ramp": {
+    "pull": 240,
+    "paths": [
+      "include/control_toolbox/rate_limiter.hpp",
+      "test/rate_limiter.cpp"
+    ],
+    "before": {
+      "revision": "eaee71860bef7786a23c0cf1858070ee4ae525ce",
+      "files": {
+        "rate_limiter.cpp": "facbdbfc9ecc9f497f1150cc3c325a993598ae80744cb8b7d23e77c17cdb2ce3",
+        "rate_limiter.hpp": "eadcd0f9b1df8c91fc1374e3ea6afea139f762e2c346b1324d032a9f9cfb3876"
+      }
+    },
+    "after": {
+      "revision": "3a3e36e255cb5d97eb4b310872a63744d6ccb689",
+      "files": {
+        "rate_limiter.cpp": "31ba1115c107bbec17a9cdc7a6660159c35bb5826590fac51572c732937818a1",
+        "rate_limiter.hpp": "fad342f3c3d986d60aa6117d70096ca714af6c88d3e9f420327daf660b35e8b4"
+      }
+    }
+  }
+}

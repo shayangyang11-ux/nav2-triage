@@ -15,18 +15,18 @@ from nav2_triage.harness.protocol import (
     ToolSpec,
 )
 
-from .program import MAX_READS, READS, RESERVE, STEPS, TICKET, compile_plan
+from .program import MAX_READS, READS, RESERVE, TICKET, compile_plan
 
 
-def receipt(name):
-    return Result(status="ok", facts=(), evidence_ids=(digest(name, READS[name]),))
+def receipt(name, reads=READS):
+    return Result(status="ok", facts=(), evidence_ids=(digest(name, reads[name]),))
 
 
 def seen(context):
     return {r.tool: READS[r.tool] for r in context.receipts}
 
 
-def action(model, context, decision):
+def action(model, context, decision, validate=compile_plan):
     name = decision["action"]
     if name != "submit":
         if set(decision) != {"action"} or name not in [t.name for t in context.tools]:
@@ -35,7 +35,7 @@ def action(model, context, decision):
     if set(decision) != {"action", "runs"}:
         raise ValueError("Invalid submission")
     plan = decision["runs"]
-    compile_plan(plan)
+    validate(plan)
     model.plan = plan
     refs = tuple(
         Citation(call_id=r.call_id, evidence_ids=r.result.evidence_ids) for r in context.receipts
@@ -77,15 +77,23 @@ class Rules(ScriptedModel):
         return action(self, context, dict(action="submit", runs=search(source)))
 
 
-def design(model, *, revision_id=None):
-    steps = 1 if revision_id else STEPS
-    scope = Scope(recording_id=revision_id or digest(TICKET, READS), start_ns="0", end_ns="1")
+def design(
+    model,
+    *,
+    revision_id=None,
+    ticket=TICKET,
+    reads=READS,
+    max_reads=MAX_READS,
+    validate=compile_plan,
+):
+    steps = 1 if revision_id else max_reads + 1
+    scope = Scope(recording_id=revision_id or digest(ticket, reads), start_ns="0", end_ns="1")
 
     def tool(name):
-        return Tool(ToolSpec(name=name), lambda _: receipt(name))
+        return Tool(ToolSpec(name=name), lambda _: receipt(name, reads))
 
     def verify(proposal, receipts):
-        if any(r.result != receipt(r.tool) for r in receipts):
+        if any(r.result != receipt(r.tool, reads) for r in receipts):
             return Rejection(code="invalid_evidence")
         if (
             not isinstance(proposal, Submit)
@@ -93,7 +101,7 @@ def design(model, *, revision_id=None):
             or proposal.verdict != "p" + digest(model.plan)[:63]
         ):
             return Rejection(code="invalid_program")
-        compile_plan(model.plan)
+        validate(model.plan)
         return model.plan
 
     cloud = model.accounting == "provider_tokens"
@@ -102,14 +110,14 @@ def design(model, *, revision_id=None):
         scope=scope,
         model=model,
         registry=Registry(
-            () if revision_id else tuple(tool(t) for t in READS),
-            eligible=lambda name, rs: len(rs) < MAX_READS and all(r.tool != name for r in rs),
+            () if revision_id else tuple(tool(t) for t in reads),
+            eligible=lambda name, rs: len(rs) < max_reads and all(r.tool != name for r in rs),
         ),
-        allow=lambda name, s: s == scope and name in READS,
+        allow=lambda name, s: s == scope and name in reads,
         verify=verify,
         limits=Limits(
             steps=steps,
-            tools=MAX_READS,
+            tools=max_reads,
             output_tokens=512 if cloud else 1024,
             cost_microcny=steps * RESERVE if cloud else 0,
         ),

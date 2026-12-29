@@ -209,7 +209,10 @@ class Flash:
 
 
 def campaign(folder, approval=None, transport=post):
-    manifest = disclosure()
+    return dispatch(folder, approval, transport, disclosure(), Flash, design)
+
+
+def dispatch(folder, approval, transport, manifest, planner, investigate):
     client = None
     if approval is not None:
         if approval != manifest["approval"]:
@@ -223,9 +226,9 @@ def campaign(folder, approval=None, transport=post):
     elif (folder / "approval.txt").read_bytes() != (manifest["approval"] + "\n").encode():
         raise ValueError("Unbound campaign")
     rows = {}
-    for role in ROLES:
-        model = Flash(role, folder, manifest["requests"][role], client)
-        row = design(model)
+    for role in manifest["requests"]:
+        model = planner(role, folder, manifest["requests"][role], client)
+        row = investigate(model)
         if row["calls"] != model.calls or not model.calls or row["reason"] == "model_error":
             raise ValueError("Unverified request")
         rows[role] = row

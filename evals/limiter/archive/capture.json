@@ -1,0 +1,157 @@
+{
+  "sources": {
+    "axis": {
+      "pull": 671,
+      "paths": [
+        "control_toolbox/include/control_toolbox/rate_limiter.hpp",
+        "control_toolbox/test/rate_limiter.cpp"
+      ],
+      "before": {
+        "revision": "8ed1a83042af0837ba93f1810caecc55b8b9c625",
+        "files": {
+          "rate_limiter.cpp": "72075b253c2a7aa3ece05de17b024999bbe58ad7830f9ec2a2fd07c244a0ef15",
+          "rate_limiter.hpp": "f5179d5fe1a6930916e8bdbbadea4645ae32dcb652c02ecc38d350702ac1d018"
+        }
+      },
+      "after": {
+        "revision": "4881ee94e518dea71827e09c0765a896512ade9a",
+        "files": {
+          "rate_limiter.cpp": "8a227286645fa392a857c931b9b87e2a94215becce5ca6c6b8049da6ed42cb9d",
+          "rate_limiter.hpp": "528ae0087e4587f00a7091e05677e52f53c0564cb02f58622ba285b59d019670"
+        }
+      }
+    },
+    "ramp": {
+      "pull": 240,
+      "paths": [
+        "include/control_toolbox/rate_limiter.hpp",
+        "test/rate_limiter.cpp"
+      ],
+      "before": {
+        "revision": "eaee71860bef7786a23c0cf1858070ee4ae525ce",
+        "files": {
+          "rate_limiter.cpp": "facbdbfc9ecc9f497f1150cc3c325a993598ae80744cb8b7d23e77c17cdb2ce3",
+          "rate_limiter.hpp": "eadcd0f9b1df8c91fc1374e3ea6afea139f762e2c346b1324d032a9f9cfb3876"
+        }
+      },
+      "after": {
+        "revision": "3a3e36e255cb5d97eb4b310872a63744d6ccb689",
+        "files": {
+          "rate_limiter.cpp": "31ba1115c107bbec17a9cdc7a6660159c35bb5826590fac51572c732937818a1",
+          "rate_limiter.hpp": "fad342f3c3d986d60aa6117d70096ca714af6c88d3e9f420327daf660b35e8b4"
+        }
+      }
+    }
+  },
+  "compiler": "13.3.0",
+  "runner": {
+    "capture.py": "9e528f628678ff2c9b9cef72cd37c743913e06ae9b6071061b7870a53a1924dc",
+    "inputs.py": "3aa0bf74216db7a776b894145f21f950768f87bd87686f489f9ad96abdcc1330",
+    "launch.sh": "ce1ba75ac3a01d54157b10861705dab1b94c4d0a2b895b7b97dcfcefa04b41a9",
+    "probe.cpp": "3d663491eb91274928af6186ba58bd144224173c3f070d32c7c42cdb55ebc839"
+  },
+  "cases": {
+    "axis": {
+      "before": {
+        "tests": {
+          "before": {
+            "testWrongParams": true,
+            "testNoLimits": true,
+            "testValueLimits": true,
+            "testValueNoLimits": true,
+            "testFirstDerivativeLimits": true,
+            "testFirstDerivativeLimitsAsymmetric": true,
+            "testSecondDerivativeLimits": true
+          },
+          "after": {
+            "testWrongParams": true,
+            "testNoLimits": true,
+            "testValueLimits": true,
+            "testValueNoLimits": true,
+            "testFirstDerivativeLimits": true,
+            "testFirstDerivativeLimitsAsymmetric": true,
+            "testFirstDerivativeLimitsAsymmetricDefaults": false,
+            "testSecondDerivativeLimits": true
+          }
+        },
+        "values": "4137b576639f13c4515de3fbfa8694d3ee1210b9a2f002e3e4ac6b53f38bf1bd",
+        "binary": "97d4e65014f8c4a1a6dbffc8943fb755e0f7f61a39f4ca99da65acee4dc4df0c"
+      },
+      "after": {
+        "tests": {
+          "before": {
+            "testWrongParams": true,
+            "testNoLimits": true,
+            "testValueLimits": true,
+            "testValueNoLimits": true,
+            "testFirstDerivativeLimits": true,
+            "testFirstDerivativeLimitsAsymmetric": true,
+            "testSecondDerivativeLimits": true
+          },
+          "after": {
+            "testWrongParams": true,
+            "testNoLimits": true,
+            "testValueLimits": true,
+            "testValueNoLimits": true,
+            "testFirstDerivativeLimits": true,
+            "testFirstDerivativeLimitsAsymmetric": true,
+            "testFirstDerivativeLimitsAsymmetricDefaults": true,
+            "testSecondDerivativeLimits": true
+          }
+        },
+        "values": "627e3177a9899bf24934b82dc9fcec54c375ee55c7549db5c968cf6fbac839e5",
+        "binary": "a3c4fee42a8b67b98060fea644ab9c1ae808949158bf10c7b416b74f03d30486"
+      }
+    },
+    "ramp": {
+      "before": {
+        "tests": {
+          "before": {
+            "testWrongParams": true,
+            "testNoLimits": true,
+            "testValueLimits": true,
+            "testValueNoLimits": true,
+            "testFirstDerivativeLimits": true,
+            "testFirstDerivativeLimitsAsymmetric": true,
+            "testSecondDerivativeLimits": true
+          },
+          "after": {
+            "testWrongParams": true,
+            "testNoLimits": true,
+            "testValueLimits": true,
+            "testValueNoLimits": false,
+            "testFirstDerivativeLimits": true,
+            "testFirstDerivativeLimitsAsymmetric": true,
+            "testSecondDerivativeLimits": false
+          }
+        },
+        "values": "d5a81cd61a734a9cbb068387e4430f94a8941fabf604e5a5da3aa4e7bd31e086",
+        "binary": "cd11dac78f76039b920846ffc18e89ad7ec74d25133ac335a4121fbf5afd47ef"
+      },
+      "after": {
+        "tests": {
+          "before": {
+            "testWrongParams": true,
+            "testNoLimits": true,
+            "testValueLimits": false,
+            "testValueNoLimits": false,
+            "testFirstDerivativeLimits": false,
+            "testFirstDerivativeLimitsAsymmetric": true,
+            "testSecondDerivativeLimits": false
+          },
+          "after": {
+            "testWrongParams": true,
+            "testNoLimits": true,
+            "testValueLimits": true,
+            "testValueNoLimits": true,
+            "testFirstDerivativeLimits": true,
+            "testFirstDerivativeLimitsAsymmetric": true,
+            "testSecondDerivativeLimits": true
+          }
+        },
+        "values": "506b18c385b4f9ff021f61bda8738caa9245ae400c9e078c86e204b74d4187f3",
+        "binary": "2608463b95b31b7c8335cee292493d578af148dd727840d7bdded8156826ea34"
+      }
+    }
+  }
+}
