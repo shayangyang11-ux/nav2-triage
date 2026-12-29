@@ -355,7 +355,7 @@ wheels = [
 
 [[package]]
 name = "nav2-triage"
-version = "0.1.0.dev76"
+version = "0.1.0.dev77"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
