@@ -15,14 +15,7 @@ from evals.smoother_archive import attachment
 from evals.smoother_review import trace_review
 from nav2_triage.adapters.recording.mcap import McapReader
 from nav2_triage.application.preflight import preflight
-from scripts.make_incidents import HEADER, TWIST, VECTOR, nested
-
-SCHEMA = (
-    "std_msgs/Header header\ngeometry_msgs/Twist twist\n"
-    + HEADER
-    + nested("geometry_msgs/Twist", TWIST)
-    + VECTOR
-)
+from scripts.make_incidents import STAMPED_TWIST
 
 
 def replay(cache: Path, folder: Path) -> None:
@@ -33,7 +26,7 @@ def replay(cache: Path, folder: Path) -> None:
     topic = "/replay/synthetic_order/cmd_vel"
     with recording.open("xb") as stream:
         writer = Writer(stream)
-        schema = writer.register_msgdef("geometry_msgs/msg/TwistStamped", SCHEMA)
+        schema = writer.register_msgdef("geometry_msgs/msg/TwistStamped", STAMPED_TWIST)
         for i, message in enumerate(yaml.safe_load_all(raw), 1):
             if message is not None:
                 tick = i * 1_000_000

@@ -16,11 +16,13 @@ from nav2_triage.application.preflight import preflight
 from nav2_triage.application.tools import Checks, cache_scope, snapshot_scope
 from nav2_triage.diagnostics.baseline import diagnose
 from nav2_triage.diagnostics.capabilities import device_plan
+from nav2_triage.diagnostics.stamp_trace import trace_stamps
 from nav2_triage.domain.cases import CaptureOrigin
 from nav2_triage.domain.device import DevicePlan
 from nav2_triage.domain.evidence import Preflight, observation_id
 from nav2_triage.domain.field import FieldCheck
 from nav2_triage.domain.incident import Contract
+from nav2_triage.domain.stamp_trace import StampTrace
 from nav2_triage.domain.transforms import TransformReview
 from nav2_triage.domain.verdict import Decision, Diagnosis, Rules
 from nav2_triage.harness.ledger import Ledger, ledger
@@ -32,7 +34,15 @@ def _transform_attachment(snapshot: Preflight, run: Investigation) -> TransformR
     return None
 
 
+def _stamp_attachment(snapshot: Preflight, run: Investigation) -> StampTrace | None:
+    # Old clock receipts did not request this projection. Keep archived reports readable.
+    if any(r.tool == "inspect_clock" and r.result.get("stamp_result") for r in run.trace.receipts):
+        return trace_stamps(snapshot, run.rules)
+    return None
+
+
 class Report(Contract):
+    stamp_trace: StampTrace | None = Field(default=None, exclude_if=lambda v: v is None)
     field_check: FieldCheck | None = Field(default=None, exclude_if=lambda v: v is None)
     capture: CaptureOrigin | None = Field(default=None, exclude_if=lambda v: v is None)
     runtime: Ledger | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -143,6 +153,12 @@ class Report(Contract):
             or self.diagnosis != diagnose(snapshot, run.rules)
         ):
             raise ValueError("Findings differ from the verified decision")
+        if self.stamp_trace != _stamp_attachment(snapshot, run):
+            raise ValueError("Stamp trace differs from replayed evidence")
+        if self.stamp_trace:
+            expected = Checks(snapshot, run.rules).clock()
+            if any(r.result != expected for r in run.trace.receipts if r.tool == "inspect_clock"):
+                raise ValueError("Clock receipt differs from replayed evidence")
         if self.hypotheses != findings(snapshot, run):
             raise ValueError("Hypotheses differ from replayed evidence")
         if self.transform_review != _transform_attachment(snapshot, run):
@@ -159,6 +175,7 @@ def cloud_report(snapshot: Preflight, result: Investigation, audit: CloudRun) ->
     return Report(
         runtime=ledger(result.trace) if result.trace.cache_scope else None,
         capture_plan=capture_plan(snapshot, result),
+        stamp_trace=_stamp_attachment(snapshot, result),
         transform_review=_transform_attachment(snapshot, result),
         hypotheses=findings(snapshot, result),
         plan=device_plan(snapshot),
@@ -188,6 +205,7 @@ def build_report(
             field_check=check_field(capture, snapshot, diagnosis),
             runtime=ledger(result.trace) if result.trace.cache_scope else None,
             capture_plan=capture_plan(snapshot, result, from_capture=capture is not None),
+            stamp_trace=_stamp_attachment(snapshot, result),
             transform_review=_transform_attachment(snapshot, result),
             hypotheses=findings(snapshot, result),
             plan=device_plan(snapshot),

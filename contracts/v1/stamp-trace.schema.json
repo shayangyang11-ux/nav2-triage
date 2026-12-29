@@ -1,0 +1,258 @@
+{
+  "$defs": {
+    "CommandFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_id": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "ordinal": {
+          "minimum": 0,
+          "title": "Ordinal",
+          "type": "integer"
+        },
+        "log_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "Log Ns",
+          "type": "string"
+        },
+        "header_ns": {
+          "anyOf": [
+            {
+              "pattern": "^-?(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Header Ns"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "ordinal",
+        "log_ns",
+        "header_ns"
+      ],
+      "title": "CommandFrame",
+      "type": "object"
+    },
+    "Role": {
+      "enum": [
+        "rosout",
+        "tf",
+        "tf_static",
+        "upstream",
+        "smoothed",
+        "arbiter",
+        "output",
+        "odometry",
+        "observation",
+        "navigation",
+        "monitor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "StagePair": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "first": {
+          "$ref": "#/$defs/CommandFrame"
+        },
+        "second": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CommandFrame"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "motion_changed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Motion Changed"
+        }
+      },
+      "required": [
+        "role",
+        "first",
+        "second",
+        "motion_changed"
+      ],
+      "title": "StagePair",
+      "type": "object"
+    },
+    "StampPath": {
+      "additionalProperties": false,
+      "properties": {
+        "signal": {
+          "$ref": "#/$defs/Role"
+        },
+        "trigger": {
+          "enum": [
+            "unknown",
+            "changed",
+            "repeated",
+            "header_regression",
+            "log_conflict",
+            "log_regression",
+            "publish_regression"
+          ],
+          "title": "Trigger",
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "input_repeat",
+            "downstream_repeat",
+            "single_input",
+            "different_stamp",
+            "clock_blocked",
+            "missing_stage",
+            "missing_header",
+            "unverified_header_clock",
+            "insufficient_history",
+            "ambiguous_order",
+            "multiple_inputs",
+            "sample_gap",
+            "invalid_motion",
+            "future_header"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "checked_role": {
+          "$ref": "#/$defs/Role"
+        },
+        "divergence": {
+          "anyOf": [
+            {
+              "enum": [
+                "upstream_to_smoothed",
+                "upstream_to_arbiter",
+                "upstream_to_output",
+                "smoothed_to_arbiter",
+                "arbiter_to_smoothed",
+                "smoothed_to_output",
+                "arbiter_to_output",
+                "output_to_odometry"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Divergence"
+        },
+        "count": {
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "stages": {
+          "items": {
+            "$ref": "#/$defs/StagePair"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Stages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "signal",
+        "trigger",
+        "outcome",
+        "checked_role",
+        "divergence",
+        "count",
+        "stages"
+      ],
+      "title": "StampPath",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "stamp-trace/v1",
+      "default": "stamp-trace/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scope": {
+      "const": "recorded_order_only",
+      "default": "recorded_order_only",
+      "title": "Scope",
+      "type": "string"
+    },
+    "run_id": {
+      "pattern": "^[a-f0-9]{32}$",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "input_sha256": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Input Sha256",
+      "type": "string"
+    },
+    "comparable": {
+      "title": "Comparable",
+      "type": "boolean"
+    },
+    "blockers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Blockers",
+      "type": "array"
+    },
+    "max_gap_ns": {
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "title": "Max Gap Ns",
+      "type": "string"
+    },
+    "command_roles": {
+      "items": {
+        "$ref": "#/$defs/Role"
+      },
+      "title": "Command Roles",
+      "type": "array"
+    },
+    "paths": {
+      "items": {
+        "$ref": "#/$defs/StampPath"
+      },
+      "title": "Paths",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "input_sha256",
+    "comparable",
+    "blockers",
+    "max_gap_ns",
+    "command_roles",
+    "paths"
+  ],
+  "title": "StampTrace",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

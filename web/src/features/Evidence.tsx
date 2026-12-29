@@ -14,6 +14,7 @@ import { api, type S } from "../shared/api";
 import { roles, ms, words } from "../shared/labels";
 import { CopyButton, ErrorBox, KV, Loading, go, Empty } from "../shared/ui";
 import Chart from "./Chart";
+import StampTrace from "./StampTrace";
 import StampReview from "./StampReview";
 
 function Inspector({
@@ -218,6 +219,12 @@ export default function Evidence({
             点击轨道定位最近采样 · 左侧显示游标时刻及之前的最近值
           </div>
         </section>
+        <StampTrace
+          key={run}
+          trace={data.stamp_trace}
+          pick={pick}
+          selected={selected?.evidence_id}
+        />
         <StampReview
           links={data.stamp_links}
           selected={selected?.evidence_id}

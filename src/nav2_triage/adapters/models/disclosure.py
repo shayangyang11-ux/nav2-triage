@@ -71,7 +71,30 @@ FACTS = (
     "configuration",
     "active_source_count",
     "timeout_source_count",
+    "stamp_result",
+    "stamp_signal",
+    "stamp_checked",
+    "stamp_trigger",
+    "stamp_group_count",
+    "stamp_edge",
 )
+STAMP_VALUES = {
+    "stamp_result": frozenset(
+        """input_repeat downstream_repeat single_input different_stamp
+        clock_blocked missing_stage missing_header unverified_header_clock insufficient_history
+        ambiguous_order multiple_inputs sample_gap invalid_motion future_header""".split()
+    ),
+    "stamp_edge": frozenset(
+        """upstream_to_smoothed upstream_to_arbiter upstream_to_output
+        smoothed_to_arbiter arbiter_to_smoothed smoothed_to_output arbiter_to_output""".split()
+    ),
+    "stamp_signal": frozenset(MOTION[:-1]),
+    "stamp_checked": frozenset(MOTION[:-1]),
+    "stamp_trigger": frozenset(
+        """changed repeated unknown header_regression log_conflict
+        log_regression publish_regression""".split()
+    ),
+}
 VALUES = frozenset(
     """yes no unknown d01_v1 resolved unmapped absent ambiguous shared_topic wrong_type
     moving stopped missing incomplete blocked upstream_to_smoothed smoothed_to_output
@@ -116,6 +139,13 @@ def _project(index: int, receipt: Receipt) -> dict[str, object]:
     for fact in result.facts:
         if fact.name.endswith("_onset_ns") or fact.name == "tf_review_sha256":
             continue  # Absolute recording times remain local.
+        if fact.name == "stamp_group_count" and receipt.tool != "inspect_clock":
+            raise ValueError("Unapproved stamp count")
+        if fact.name in STAMP_VALUES:
+            if receipt.tool != "inspect_clock" or fact.value not in STAMP_VALUES[fact.name]:
+                raise ValueError("Unapproved stamp telemetry")
+            facts[fact.name] = fact.value
+            continue
         numeric = fact.name.endswith(("_ns", "_count"))
         if fact.name not in FACTS or not (
             fact.value == "unknown"

@@ -6,10 +6,12 @@ from nav2_triage.application.compatibility import require_d01
 from nav2_triage.application.ports import InputError, RecordingReader
 from nav2_triage.application.preflight import preflight
 from nav2_triage.diagnostics.baseline import diagnose
+from nav2_triage.diagnostics.stamp_trace import trace_stamps
 from nav2_triage.domain.contracts import Contract
 from nav2_triage.domain.evidence import Digest, RunId
 from nav2_triage.domain.parameters import ConfigurationReview, ParameterSnapshot
-from nav2_triage.domain.verdict import Decision, Diagnosis
+from nav2_triage.domain.stamp_trace import StampTrace
+from nav2_triage.domain.verdict import Decision, Diagnosis, Rules
 
 
 class ParameterCheck(Contract):
@@ -40,6 +42,12 @@ def check_parameters(path: Path, reader: RecordingReader) -> ParameterCheck:
         decision=result.decision,
         evidence_ids=result.observation.evidence_ids,
     )
+
+
+def stamp_trace(path: Path, reader: RecordingReader) -> StampTrace:
+    snapshot = preflight(path, reader)
+    require_d01(snapshot)
+    return trace_stamps(snapshot, Rules())
 
 
 def diagnose_incident(

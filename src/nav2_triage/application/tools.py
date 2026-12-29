@@ -11,6 +11,7 @@ from nav2_triage.diagnostics.configuration import effective_timeout, review_para
 from nav2_triage.diagnostics.followup import inspect_followup
 from nav2_triage.diagnostics.navigation import inspect_navigation
 from nav2_triage.diagnostics.observation import inspect_observation
+from nav2_triage.diagnostics.stamp_trace import trace_stamps
 from nav2_triage.diagnostics.transforms import review_transforms
 from nav2_triage.diagnostics.velocity_chain import interruption, localize, trace_velocity_chain
 from nav2_triage.domain.evidence import Preflight
@@ -152,11 +153,33 @@ class Checks:
             examples.setdefault(e.role, e.evidence_id)
         flags = list(dict.fromkeys(code.split(":")[0] for code in check.blockers))
         refs: list[str] = []
+        facts = [_fact("comparable", "yes" if check.comparable else "no")]
         if check.stamp_findings:
+            paths = trace_stamps(self.report, self.rules).paths
+            if paths:
+                # Cite one complete comparison, including any missing or ambiguous endpoint.
+                primary = paths[0]
+                facts.extend(
+                    (
+                        _fact("stamp_result", primary.outcome),
+                        _fact("stamp_signal", primary.signal.value),
+                        _fact("stamp_checked", primary.checked_role.value),
+                        _fact("stamp_trigger", primary.trigger),
+                        _fact("stamp_group_count", len(paths)),
+                    )
+                )
+                if primary.divergence:
+                    facts.append(_fact("stamp_edge", primary.divergence))
+                refs.extend(
+                    frame.evidence_id
+                    for stage in primary.stages
+                    for frame in (stage.first, stage.second)
+                    if frame is not None
+                )
             ids = {
                 (e.role.value, str(e.sample.ordinal)): e.evidence_id for e in self.report.evidence
             }
-            # Reserve the first slots for complete pairs that block causal ordering.
+            # Use remaining slots for complete conflict pairs before routine examples.
             for f in sorted(
                 check.stamp_findings,
                 key=lambda x: (
@@ -174,7 +197,7 @@ class Checks:
                     refs = list(dict.fromkeys(refs + pair))
         return Result(
             status="ok" if check.comparable else "partial",
-            facts=(_fact("comparable", "yes" if check.comparable else "no"),),
+            facts=tuple(facts),
             quality_flags=tuple(dict.fromkeys(flags)),
             evidence_ids=tuple(dict.fromkeys([*refs, *examples.values()]))[:16],
         )

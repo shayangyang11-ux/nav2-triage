@@ -28,6 +28,12 @@ TIME = nested("builtin_interfaces/Time", "int32 sec\nuint32 nanosec")
 HEADER = nested("std_msgs/Header", "builtin_interfaces/Time stamp\nstring frame_id") + TIME
 VECTOR = nested("geometry_msgs/Vector3", "float64 x\nfloat64 y\nfloat64 z")
 TWIST = "geometry_msgs/Vector3 linear\ngeometry_msgs/Vector3 angular\n"
+STAMPED_TWIST = (
+    "std_msgs/Header header\ngeometry_msgs/Twist twist\n"
+    + HEADER
+    + nested("geometry_msgs/Twist", TWIST)
+    + VECTOR
+)
 ODOM = (
     "std_msgs/Header header\nstring child_frame_id\ngeometry_msgs/PoseWithCovariance pose\n"
     "geometry_msgs/TwistWithCovariance twist\n"

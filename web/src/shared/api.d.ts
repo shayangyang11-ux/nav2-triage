@@ -881,6 +881,17 @@ export interface components {
              */
             header_on_log_clock: boolean;
         };
+        /** CommandFrame */
+        CommandFrame: {
+            /** Evidence Id */
+            evidence_id: string;
+            /** Ordinal */
+            ordinal: number;
+            /** Log Ns */
+            log_ns: string;
+            /** Header Ns */
+            header_ns: string | null;
+        };
         Commit: string;
         /** Create */
         Create: {
@@ -2332,6 +2343,14 @@ export interface components {
             primary: components["schemas"]["SourceResult"];
             comparison?: components["schemas"]["SourceResult"] | null;
         };
+        /** StagePair */
+        StagePair: {
+            role: components["schemas"]["Role"];
+            first: components["schemas"]["CommandFrame"];
+            second: components["schemas"]["CommandFrame"] | null;
+            /** Motion Changed */
+            motion_changed: boolean | null;
+        };
         /** StampCheck */
         StampCheck: {
             /**
@@ -2391,6 +2410,27 @@ export interface components {
             /** After Id */
             after_id: string;
         };
+        /** StampPath */
+        StampPath: {
+            signal: components["schemas"]["Role"];
+            /**
+             * Trigger
+             * @enum {string}
+             */
+            trigger: "unknown" | "changed" | "repeated" | "header_regression" | "log_conflict" | "log_regression" | "publish_regression";
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "input_repeat" | "downstream_repeat" | "single_input" | "different_stamp" | "clock_blocked" | "missing_stage" | "missing_header" | "unverified_header_clock" | "insufficient_history" | "ambiguous_order" | "multiple_inputs" | "sample_gap" | "invalid_motion" | "future_header";
+            checked_role: components["schemas"]["Role"];
+            /** Divergence */
+            divergence: ("upstream_to_smoothed" | "upstream_to_arbiter" | "upstream_to_output" | "smoothed_to_arbiter" | "arbiter_to_smoothed" | "smoothed_to_output" | "arbiter_to_output" | "output_to_odometry") | null;
+            /** Count */
+            count: number;
+            /** Stages */
+            stages: components["schemas"]["StagePair"][];
+        };
         /** StampSite */
         StampSite: {
             file: components["schemas"]["SourceFile"];
@@ -2416,6 +2456,35 @@ export interface components {
             publish_line: number;
             /** Line Sha256 */
             line_sha256: string;
+        };
+        /** StampTrace */
+        StampTrace: {
+            /**
+             * Schema Version
+             * @default stamp-trace/v1
+             * @constant
+             */
+            schema_version: "stamp-trace/v1";
+            /**
+             * Scope
+             * @default recorded_order_only
+             * @constant
+             */
+            scope: "recorded_order_only";
+            /** Run Id */
+            run_id: string;
+            /** Input Sha256 */
+            input_sha256: string;
+            /** Comparable */
+            comparable: boolean;
+            /** Blockers */
+            blockers: string[];
+            /** Max Gap Ns */
+            max_gap_ns: string;
+            /** Command Roles */
+            command_roles: components["schemas"]["Role"][];
+            /** Paths */
+            paths: components["schemas"]["StampPath"][];
         };
         /** StampWitness */
         StampWitness: {
@@ -2504,6 +2573,7 @@ export interface components {
             blockers: string[];
             /** Stamp Links */
             stamp_links: components["schemas"]["StampLink"][];
+            stamp_trace: components["schemas"]["StampTrace"] | null;
             /** Records */
             records: components["schemas"]["Record"][];
             /** Tracks */

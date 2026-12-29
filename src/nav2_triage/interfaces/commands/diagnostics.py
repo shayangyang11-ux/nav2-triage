@@ -5,7 +5,7 @@ from typing import Annotated
 
 import typer
 
-from nav2_triage.application.diagnose import check_parameters, diagnose_incident
+from nav2_triage.application.diagnose import check_parameters, diagnose_incident, stamp_trace
 from nav2_triage.application.parameter_diff import compare_parameters
 from nav2_triage.application.ports import (
     Evidence,
@@ -90,6 +90,29 @@ def register(app: typer.Typer, reader: RecordingReader) -> None:
         """Resolve roles, check clock comparability and extract local observations."""
         report = preflight(manifest, reader)
         typer.echo(report.model_dump_json() if as_json else render_preflight(report))
+
+    @app.command("stamp-trace")
+    def stamp_trace_command(manifest: Path, as_json: JsonOption = False) -> None:
+        """Trace repeated command stamps over recorded edges, without asserting causality."""
+        trace = stamp_trace(manifest, reader)
+        if as_json:
+            typer.echo(trace.model_dump_json())
+            return
+        typer.echo(f"Recorded order only | run_id={trace.run_id} | max_gap_ns={trace.max_gap_ns}")
+        if trace.blockers:
+            typer.echo("Clock blockers: " + ", ".join(trace.blockers))
+        if not trace.paths:
+            typer.echo("No qualifying event pairs in the recorded command channels.")
+        for path in trace.paths:
+            typer.echo(
+                f"{path.signal.value} {path.trigger} x{path.count} | {path.outcome} | check {path.checked_role.value} | edge {path.divergence or '-'}"
+            )
+            for stage in path.stages:
+                for frame in (stage.first, stage.second):
+                    if frame:
+                        typer.echo(
+                            f"  {stage.role.value} #{frame.ordinal} log={frame.log_ns} header={frame.header_ns} {frame.evidence_id}"
+                        )
 
     @app.command("locate")
     def locate_command(

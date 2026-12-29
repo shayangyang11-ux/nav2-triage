@@ -10,6 +10,7 @@ from nav2_triage.domain.control_chain import DEFAULT_CHAIN, Role
 from nav2_triage.domain.evidence import Digest, Evidence, RunId
 from nav2_triage.domain.incident import Nanoseconds, Window
 from nav2_triage.domain.stamp_integrity import StampFinding
+from nav2_triage.domain.stamp_trace import StampTrace
 
 Metric = Literal["linear_x", "linear_y", "angular_z", "steering"]
 
@@ -44,6 +45,7 @@ class Timeline(Contract):
     comparable: bool
     blockers: tuple[str, ...]
     stamp_links: tuple[StampLink, ...]
+    stamp_trace: StampTrace | None
     records: tuple[Record, ...]
     tracks: tuple[Track, ...]
     focus_id: Digest | None
@@ -167,6 +169,7 @@ def timeline(runtime: Runtime, run_id: str, metric: Metric, pixels: int) -> Time
     )
     return Timeline(
         stamp_links=links,
+        stamp_trace=report.stamp_trace,
         run_id=run_id,
         revision_id=snapshot.revision_id,
         window=diag.window,

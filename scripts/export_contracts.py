@@ -69,6 +69,7 @@ from nav2_triage.domain.motion import MotionProfile
 from nav2_triage.domain.motion_review import MotionReview
 from nav2_triage.domain.quality import CollectorQuality
 from nav2_triage.domain.retention import WindowConfig
+from nav2_triage.domain.stamp_trace import StampTrace
 from nav2_triage.domain.verdict import Diagnosis
 from nav2_triage.harness.ledger import Ledger
 from nav2_triage.harness.protocol import ACTIONS
@@ -82,6 +83,7 @@ def artifacts():
         ("manifest", Manifest),
         ("intake-review", IntakeReview),
         ("motion-review", MotionReview),
+        ("stamp-trace", StampTrace),
         ("project-diff", ProjectDiff),
         ("launch-trace", LaunchTrace),
         ("monitor-readback", MonitorReadback),
