@@ -37,7 +37,7 @@ def _trial(search, pair, policy, turns=()):
     return pair, windows, choice, metrics
 
 
-def case(search, revision, replay):
+def case(search, revision, replay, *, labels=KEY):
     trials = {}
     proposal = None
     for name in ("plain", "enhanced"):
@@ -55,7 +55,7 @@ def case(search, revision, replay):
             action = replay[1].action
             proposal = dict(mechanism=action.mechanism, probe=action.probe)
     # No label, post-fix source or full-index location rank is passed into a policy.
-    fix, target, anchors, title = KEY[revision]
+    fix, target, anchors, title = labels[revision]
     results = {}
     for name, (pair, windows, choice, metrics) in trials.items():
         row = measure_location(search, target, anchors, pair, windows, choice)
@@ -94,10 +94,14 @@ def paired(cases, reference, other):
 def evaluate(cache, record=None):
     # campaign with no approval is the pinned, offline receipt verifier.
     turns = nav2_agent.campaign(cache, record) if record is not None else None
+    return compare(nav2_agent.load(cache), INCIDENTS, KEY, turns)
+
+
+def compare(items, revisions, labels, turns):
     cases = []
-    for i, (rev, search) in enumerate(zip(INCIDENTS, nav2_agent.load(cache), strict=True)):
+    for i, (rev, search) in enumerate(zip(revisions, items, strict=True)):
         replay = [t for j, t in turns if i == j] if turns is not None else None
-        cases.append(case(search, rev, replay))
+        cases.append(case(search, rev, replay, labels=labels))
     summary = {}
     for method in cases[0]["methods"]:
         rows = [c["methods"][method] for c in cases]

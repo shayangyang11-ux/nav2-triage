@@ -92,16 +92,16 @@ def bounds(search):
     }
 
 
-def disclosure(items):
+def disclosure(items, *, pins=PINS):
     details = dict(
         protocol="nav2-blind/v1",
         endpoint=PROFILE.endpoint,
         model=PROFILE.model,
-        max_requests=6,
-        reserved_microcny=3 * (sum(LIMITS) * 2 + 1024 * 8),
+        max_requests=2 * len(items),
+        reserved_microcny=len(items) * (sum(LIMITS) * 2 + 1024 * 8),
         select=SELECT,
         locate=LOCATE,
-        inputs=PINS,
+        inputs=pins,
         requests=[dict(first=digest(body(s).decode()), second=bounds(s)) for s in items],
     )
     return dict(**details, approval=digest(details))
@@ -159,8 +159,20 @@ def query(client, raw, search, pair, expected):
 
 
 def campaign(cache, folder, *, approval=None, transport=post):
-    items = load(cache)
-    preview = disclosure(items)
+    return _run(load(cache), PINS, folder, approval, transport)
+
+
+def smoother_campaign(cache, folder, *, approval=None, transport=post):
+    from evals.smoother_archive import load as load_smoother
+
+    items, pins = load_smoother(cache)
+    return _run(items, pins, folder, approval, transport)
+
+
+def _run(items, pins, folder, approval, transport):
+    if not items or len(items) != len(pins):
+        raise ValueError("Invalid campaign size")
+    preview = disclosure(items, pins=pins)
     verify = approval is None
     if not verify:
         if approval != preview["approval"]:

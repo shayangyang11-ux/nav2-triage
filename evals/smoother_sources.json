@@ -1,0 +1,58 @@
+[
+  {
+    "revision": "817ba0d0c48467fffb08ea602f686e8aa5c34a71",
+    "symptom": "After velocity command updates stop, the smoother publishes zero right at the timeout instead of ramping down under the deceleration limit. Open loop, 20 Hz, timeout 0.5 s, max_decel x -1.0.",
+    "files": {
+      "nav2_velocity_smoother/src/velocity_smoother.cpp": "17c9ee718d1bef5da8785e48018215e2333ca0f9",
+      "nav2_velocity_smoother/include/nav2_velocity_smoother/velocity_smoother.hpp": "c3e7835c6b8d0fe018c2fcd90decd27d85147c74",
+      "nav2_velocity_smoother/src/main.cpp": "aa3af41c01567ccde97ac38d17d0f47104f87ac1",
+      "nav2_controller/src/controller_server.cpp": "05bd9da04b5f8e16c2034e6e6c613ea22c6e4cfa",
+      "nav2_controller/include/nav2_controller/controller_server.hpp": "d2e70d67d32932d67d940050c0e9022061fc7c65",
+      "nav2_util/src/odometry_utils.cpp": "9bf585bdfe28b5fc9cdcc6e1b7fcf143d3dae161",
+      "nav2_util/include/nav2_util/odometry_utils.hpp": "185a86d147158307ea7cd2314cbbdd2103e90491"
+    },
+    "pin": "85857143686566cb13d6d2f8236676fe8482b7b28864b291d19ccfca0df55223"
+  },
+  {
+    "revision": "ff4fd54076c64f6782b821c60319686413f2551b",
+    "symptom": "The velocity smoother ramps correctly when driving forward. In reverse, acceleration and deceleration limits appear swapped, including angular motion. Open loop, scale_velocities false, max_accel x 0.1 and max_decel x -0.5.",
+    "files": {
+      "nav2_velocity_smoother/src/velocity_smoother.cpp": "1c42ff44fb277063f14299b268f1702bed558060",
+      "nav2_velocity_smoother/include/nav2_velocity_smoother/velocity_smoother.hpp": "c3e7835c6b8d0fe018c2fcd90decd27d85147c74",
+      "nav2_velocity_smoother/src/main.cpp": "aa3af41c01567ccde97ac38d17d0f47104f87ac1",
+      "nav2_controller/src/controller_server.cpp": "05bd9da04b5f8e16c2034e6e6c613ea22c6e4cfa",
+      "nav2_controller/include/nav2_controller/controller_server.hpp": "d2e70d67d32932d67d940050c0e9022061fc7c65",
+      "nav2_util/src/odometry_utils.cpp": "9bf585bdfe28b5fc9cdcc6e1b7fcf143d3dae161",
+      "nav2_util/include/nav2_util/odometry_utils.hpp": "185a86d147158307ea7cd2314cbbdd2103e90491"
+    },
+    "pin": "ba04f1e5ba68f84b95b39ed42b92082471066963ff74ad75a0d8165c53ec796a"
+  },
+  {
+    "revision": "09eef5ccae64fa5fdefc9b6a5d2b79c4608cb402",
+    "symptom": "With deadband_velocity x set to 0.25, a steady linear x command of 0.5 at 20 Hz leaves the smoothed output stuck at zero instead of accelerating. Humble 1.1.8, previously working on 1.1.6.",
+    "files": {
+      "nav2_velocity_smoother/src/velocity_smoother.cpp": "0f7ee04f1424afdfa1da94d17b6b8d7b394b9781",
+      "nav2_velocity_smoother/include/nav2_velocity_smoother/velocity_smoother.hpp": "a059e74076c3e7088f28921331faa82ef3c07aaf",
+      "nav2_velocity_smoother/src/main.cpp": "aa3af41c01567ccde97ac38d17d0f47104f87ac1",
+      "nav2_controller/src/controller_server.cpp": "c76f9f86ccd3c8667281f2618ccade154083bf5a",
+      "nav2_controller/include/nav2_controller/controller_server.hpp": "544155ebb3f9133680fedae9710ec05b389e9e99",
+      "nav2_util/src/odometry_utils.cpp": "9bf585bdfe28b5fc9cdcc6e1b7fcf143d3dae161",
+      "nav2_util/include/nav2_util/odometry_utils.hpp": "185a86d147158307ea7cd2314cbbdd2103e90491"
+    },
+    "pin": "d5d6e26df9b64ed9e667ff06e217b042b37a6a3d9ec8fe9918354cf7b7006c06"
+  },
+  {
+    "revision": "943d330bbdc9d55f161eaeb21718f8d6cc8c1b32",
+    "symptom": "With stamped velocity commands enabled, the smoothed TwistStamped output repeats timestamps across multiple messages. The controller sends commands more slowly than the smoothing frequency. Motion is jerky in simulation and on the robot.",
+    "files": {
+      "nav2_velocity_smoother/src/velocity_smoother.cpp": "3e2fb782c81e40be106805b5ab3f5bc0ecfdd0a2",
+      "nav2_velocity_smoother/include/nav2_velocity_smoother/velocity_smoother.hpp": "f69a827a7db2679083970bcc4ec2fb8fba447174",
+      "nav2_velocity_smoother/src/main.cpp": "aa3af41c01567ccde97ac38d17d0f47104f87ac1",
+      "nav2_controller/src/controller_server.cpp": "82557b1da1d39232368b988cf6d7fdf26d9d2950",
+      "nav2_controller/include/nav2_controller/controller_server.hpp": "e2d3fd497a1697799832b8f3b093718aec6b86e4",
+      "nav2_util/src/odometry_utils.cpp": "9bf585bdfe28b5fc9cdcc6e1b7fcf143d3dae161",
+      "nav2_util/include/nav2_util/odometry_utils.hpp": "185a86d147158307ea7cd2314cbbdd2103e90491"
+    },
+    "pin": "c85d9c936950816d8596ba9ae8cc00497edaed37f9312905a7d64b6133f2fc75"
+  }
+]

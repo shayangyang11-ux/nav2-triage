@@ -25,7 +25,8 @@ aside p{margin:4px 0}.miss{color:#a64c20}header{border-left:4px solid #096c63;pa
 def cite(case, path, line):
     if not path:
         return "未提交有效位置"
-    url = f"{BASE}/blob/{case['revision']}/nav2_collision_monitor/{path}#L{line}"
+    root = case.get("source_prefix", "nav2_collision_monitor/")
+    url = f"{BASE}/blob/{case['revision']}/{root}{path}#L{line}"
     return f'<a href="{escape(url, quote=True)}">{escape(path.rsplit("/", 1)[-1])} · L{line}</a>'
 
 

@@ -64,6 +64,8 @@ def _source(source):
                 if not r["retrieved"]
                 else "定位到其他文件"
             )
+            if result == "行号偏离" and r.get("line_distance") is not None:
+                result = f"偏离 {r['line_distance']} 行"
             choice = cite(c, r["file"], r["line"])
             files = "、".join(escape(p.split("/")[-1]) for p in r["files"])
             records.append(

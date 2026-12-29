@@ -40,12 +40,17 @@ def read(folder, oid):
 
 
 def fetch(folder):
-    folder.mkdir(parents=True, exist_ok=True)
     blobs = {
         oid: f"{rev}/nav2_collision_monitor/{path}"
         for rev, files in inventory().items()
         for path, oid in files.items()
     }
+
+    return fetch_blobs(folder, blobs)
+
+
+def fetch_blobs(folder, blobs):
+    folder.mkdir(parents=True, exist_ok=True)
 
     def save(oid):
         target = folder / oid
