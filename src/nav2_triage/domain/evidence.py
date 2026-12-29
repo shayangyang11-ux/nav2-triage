@@ -19,6 +19,7 @@ from nav2_triage.domain.incident import (
     active_roles,
 )
 from nav2_triage.domain.parameters import ParameterSnapshot
+from nav2_triage.domain.stamp_integrity import StampFinding
 from nav2_triage.domain.transforms import StampedPose
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -102,6 +103,7 @@ class Cadence(Contract):
 
 
 class ClockCheck(Contract):
+    stamp_findings: tuple[StampFinding, ...] = Field(default=(), exclude_if=lambda v: not v)
     basis: Literal["log_time"] = "log_time"
     comparable: bool
     blockers: tuple[str, ...]

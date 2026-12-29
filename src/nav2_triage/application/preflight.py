@@ -148,6 +148,9 @@ def build_preflight(
         if entry.phase == "event" and (issue := conflict(entry, motion, rules)):
             warnings.add(f"{issue}:{entry.role.value}")
         warnings.update(f"{flag}:{entry.role.value}" for flag in entry.sample.quality_flags)
+    for finding in clock.stamp_findings:
+        if finding.kind != "repeated":
+            warnings.add(f"stamp_{finding.axis}_{finding.kind}:{finding.signal}")
     if not any(b.event_count for b in bindings):
         status = "no_data"
     elif warnings or not clock.comparable:

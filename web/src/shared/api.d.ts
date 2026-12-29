@@ -2364,6 +2364,33 @@ export interface components {
              */
             result: "repeat_explains_age" | "repeat_insufficient" | "arrival_gap" | "clock_regression" | "missing_anchor" | "no_repeat";
         };
+        /** StampFinding */
+        StampFinding: {
+            /** Signal */
+            signal: string;
+            /**
+             * Axis
+             * @enum {string}
+             */
+            axis: "log" | "publish" | "header";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "repeated" | "changed" | "unknown" | "regression" | "invalid";
+            /** Count */
+            count: number;
+            before: components["schemas"]["StampWitness"] | null;
+            after: components["schemas"]["StampWitness"];
+        };
+        /** StampLink */
+        StampLink: {
+            finding: components["schemas"]["StampFinding"];
+            /** Before Id */
+            before_id: string | null;
+            /** After Id */
+            after_id: string;
+        };
         /** StampSite */
         StampSite: {
             file: components["schemas"]["SourceFile"];
@@ -2389,6 +2416,22 @@ export interface components {
             publish_line: number;
             /** Line Sha256 */
             line_sha256: string;
+        };
+        /** StampWitness */
+        StampWitness: {
+            /** Index */
+            index: string;
+            /** Ns */
+            ns: string | null;
+            /** Values */
+            values: [
+                number,
+                number,
+                number
+            ] | [
+                number,
+                number
+            ] | null;
         };
         /** StampedPose */
         StampedPose: {
@@ -2459,6 +2502,8 @@ export interface components {
             comparable: boolean;
             /** Blockers */
             blockers: string[];
+            /** Stamp Links */
+            stamp_links: components["schemas"]["StampLink"][];
             /** Records */
             records: components["schemas"]["Record"][];
             /** Tracks */

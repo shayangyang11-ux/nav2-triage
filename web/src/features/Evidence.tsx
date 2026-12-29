@@ -14,6 +14,7 @@ import { api, type S } from "../shared/api";
 import { roles, ms, words } from "../shared/labels";
 import { CopyButton, ErrorBox, KV, Loading, go, Empty } from "../shared/ui";
 import Chart from "./Chart";
+import StampReview from "./StampReview";
 
 function Inspector({
   run,
@@ -69,6 +70,9 @@ function Inspector({
             </KV>
             <KV name="录制时间">
               <code>{s.log_ns} ns</code>
+            </KV>
+            <KV name="发布时间">
+              <code>{s.publish_ns} ns</code>
             </KV>
             {s.header_ns && (
               <KV name="消息头">
@@ -162,7 +166,7 @@ export default function Evidence({
     page ?? Math.max(0, Math.floor(rows.findIndex((r) => r === selected) / 8));
   function pick(evidence: string, axis = metric) {
     paginate(null);
-    if (!rows.some((r) => r.evidence_id === evidence)) setFilter("");
+    if (!rows.some((r) => r.evidence_id === evidence)) setFilter(null);
     go(id, { run, evidence, metric: axis }, true);
   }
   const href =
@@ -214,6 +218,11 @@ export default function Evidence({
             点击轨道定位最近采样 · 左侧显示游标时刻及之前的最近值
           </div>
         </section>
+        <StampReview
+          links={data.stamp_links}
+          selected={selected?.evidence_id}
+          pick={pick}
+        />
         <section className="card">
           <div className="line pad">
             <h2>

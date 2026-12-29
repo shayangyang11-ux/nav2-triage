@@ -5,8 +5,10 @@ from pathlib import Path
 
 from nav2_triage.application.ports import InputError
 from nav2_triage.diagnostics.motion_review import transitions
+from nav2_triage.diagnostics.stamp_integrity import Frame, audit, components
 from nav2_triage.domain.motion import ODOMETRY, TWIST_TYPES
 from nav2_triage.domain.motion_review import MotionReview, Recording
+from nav2_triage.domain.stamp_integrity import StampFinding
 from nav2_triage.domain.verdict import Rules
 
 MotionReader = Callable[[Path, str | None, str | None], Recording]
@@ -31,7 +33,17 @@ def review_motion(
     events = transitions(recording.commands, recording.odometry, rules)
     if command is not None and not events:
         limits.append("no_moving_to_quiet_command")
+    findings: list[StampFinding] = []
+    for topic, points in ((command, recording.commands), (odom, recording.odometry)):
+        if topic is None or not points:
+            continue
+        stamped = any(
+            t.topic == topic and t.message_type != TWIST_TYPES[0] for t in recording.tracks
+        )
+        frames = (Frame(p.row, p.ns, p.header_ns, components(p.velocity)) for p in points)
+        findings.extend(audit(topic, frames, ("log", "header") if stamped else ("log",)))
     return MotionReview(
+        stamp_findings=tuple(findings),
         recording_sha256=recording.sha256,
         status="missing_tracks"
         if not count or ODOMETRY not in kinds

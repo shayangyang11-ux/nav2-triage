@@ -1,0 +1,87 @@
+.stamp-review {
+  font-variant-numeric: tabular-nums;
+}
+.stamp-review p,
+.stamp-change {
+  margin: 0 18px 14px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.stamp-review details {
+  border-top: 1px solid var(--line);
+  padding: 0 18px;
+}
+.stamp-review summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.stamp-review summary b {
+  margin-left: 12px;
+  font-weight: 550;
+  color: #9a4909;
+  background: #fff2dc;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.stamp-review summary b.normal {
+  color: #326860;
+  background: #e2f4ef;
+}
+.stamp-review summary span:last-child {
+  float: right;
+  color: var(--muted);
+}
+.stamp-witness {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 10px;
+}
+.stamp-witness button {
+  display: block;
+  text-align: left;
+  white-space: normal;
+  height: auto;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--teal);
+  font-weight: 600;
+}
+.stamp-witness button:hover,
+.stamp-witness button[aria-pressed="true"] {
+  border-color: var(--teal);
+  background: #e6f6f3;
+}
+.stamp-witness code {
+  display: block;
+  margin-top: 4px;
+  color: #183850;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.stamp-review details p,
+.stamp-review .stamp-change {
+  margin: 10px 0 13px;
+}
+.stamp-review .stamp-change {
+  color: #26435c;
+}
+.stamp-diff {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 9em) 1em minmax(0, 9em) 3em;
+  max-width: 360px;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 0;
+}
+.stamp-diff code {
+  text-align: right;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.stamp-diff span:nth-child(3) {
+  color: var(--teal);
+}

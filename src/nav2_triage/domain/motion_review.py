@@ -3,9 +3,12 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from pydantic import Field
+
 from nav2_triage.domain.contracts import Contract
 from nav2_triage.domain.evidence import Digest, Velocity
 from nav2_triage.domain.incident import Nanoseconds
+from nav2_triage.domain.stamp_integrity import StampFinding
 from nav2_triage.domain.verdict import Rules
 
 
@@ -21,6 +24,7 @@ class Point:
     row: int
     ns: int
     velocity: Velocity
+    header_ns: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +65,7 @@ class Transition(Contract):
 
 
 class MotionReview(Contract):
+    stamp_findings: tuple[StampFinding, ...] = Field(default=(), exclude_if=lambda v: not v)
     schema_version: Literal["motion-review/v1"] = "motion-review/v1"
     scope: Literal["recorded_pair_only"] = "recorded_pair_only"
     basis: Literal["recorder_time"] = "recorder_time"

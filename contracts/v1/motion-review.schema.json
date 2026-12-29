@@ -87,6 +87,129 @@
       "title": "SampleRef",
       "type": "object"
     },
+    "StampFinding": {
+      "additionalProperties": false,
+      "properties": {
+        "signal": {
+          "title": "Signal",
+          "type": "string"
+        },
+        "axis": {
+          "enum": [
+            "log",
+            "publish",
+            "header"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "repeated",
+            "changed",
+            "unknown",
+            "regression",
+            "invalid"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "count": {
+          "exclusiveMinimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StampWitness"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "$ref": "#/$defs/StampWitness"
+        }
+      },
+      "required": [
+        "signal",
+        "axis",
+        "kind",
+        "count",
+        "before",
+        "after"
+      ],
+      "title": "StampFinding",
+      "type": "object"
+    },
+    "StampWitness": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "pattern": "^-?(0|[1-9][0-9]{0,19})$",
+          "title": "Index",
+          "type": "string"
+        },
+        "ns": {
+          "anyOf": [
+            {
+              "pattern": "^-?(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ns"
+        },
+        "values": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Values"
+        }
+      },
+      "required": [
+        "index",
+        "ns",
+        "values"
+      ],
+      "title": "StampWitness",
+      "type": "object"
+    },
     "Track": {
       "additionalProperties": false,
       "properties": {
@@ -243,6 +366,14 @@
   },
   "additionalProperties": false,
   "properties": {
+    "stamp_findings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StampFinding"
+      },
+      "title": "Stamp Findings",
+      "type": "array"
+    },
     "schema_version": {
       "const": "motion-review/v1",
       "default": "motion-review/v1",

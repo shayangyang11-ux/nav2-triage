@@ -85,6 +85,7 @@ VALUES = frozenset(
 QUALITY = frozenset(
     """insufficient_event_roles unknown_domain mixed_domains multiple_sources
     nonmonotonic_record_order log_regression invalid_publish invalid_header publish_regression
+    log_value_conflict header_value_change publish_value_change
     header_regression incomplete_chain ambiguous_monitor no_prior_scan ambiguous_scan
     unverified_scan_time scan_order_unclear missing_timeout timeout_disabled scan_recording_gap
     insufficient_scan_history near_timeout_threshold scan_frame_mismatch configuration_unverified""".split()

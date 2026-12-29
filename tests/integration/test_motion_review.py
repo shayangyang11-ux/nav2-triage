@@ -77,6 +77,15 @@ def test_inventory_and_explicit_pair(tmp_path, order, stamped, capsys):
     schema = Path(__file__).resolve().parents[2] / "contracts/v1/motion-review.schema.json"
     Draft202012Validator(json.loads(schema.read_bytes())).validate(body)
     assert "single_command_topic" in body["limitations"] and "no_root_cause" in body["limitations"]
+    stamps = [f for f in body["stamp_findings"] if f["signal"] == "/speed"]
+    if stamped:
+        assert [(f["kind"], f["count"]) for f in stamps] == [("changed", 1), ("repeated", 6)]
+        witness = stamps[0]
+        assert witness["before"]["ns"] == witness["after"]["ns"] == "3000000023"
+        assert witness["before"]["values"][1] == 0.15 and witness["after"]["values"][1] == 0
+        assert [witness[k]["index"] for k in ("before", "after")] == ["1", "4"]
+    else:
+        assert stamps == []
     (event,) = body["events"]
     assert event["outcome"] == "both_transition"
     assert [x["delta_ns"] for x in event["feedback_bracket"]] == [50 * MS, 100 * MS]
@@ -149,3 +158,25 @@ def test_missing_feedback_and_active_bag(tmp_path):
     with pytest.raises(InputError) as exc:
         review_motion(path, read_db3)
     assert exc.value.code == "active_db3"
+
+
+def test_tied_record_at_window_cut_cannot_confirm_transition():
+    cmd = tuple(point(t, t == 0) for t in range(0, 701, 100))
+    odom = tuple(point(t, t < 200) for t in range(0, 701, 50))
+    assert transitions(cmd, odom, Rules())[0].outcome == "both_transition"
+    assert transitions((point(0, False), *cmd), odom, Rules())[0].outcome == "command_gap"
+    assert transitions(cmd, (point(0, False), *odom), Rules())[0].outcome == "feedback_gap"
+
+
+def test_header_regression_does_not_replace_recorder_time(tmp_path):
+    path = tmp_path / "stamped.db3"
+    make_bag(path, stamped=True)
+    with closing(sqlite3.connect(path)) as db, db:
+        data = db.execute("SELECT data FROM messages WHERE id=4").fetchone()[0]
+        db.execute(
+            "UPDATE messages SET data=? WHERE id=4", (data[:4] + struct.pack("<i", 2) + data[8:],)
+        )
+    result = review_motion(path, read_db3, "/speed", "/wheel")
+    (retreat,) = [f for f in result.stamp_findings if f.kind == "regression"]
+    assert (retreat.axis, retreat.before.index, retreat.after.index) == ("header", "1", "4")
+    assert result.basis == "recorder_time" and result.events[0].command_ns == str(100 * MS)

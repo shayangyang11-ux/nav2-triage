@@ -9,6 +9,7 @@ from nav2_triage.domain.contracts import Contract
 from nav2_triage.domain.control_chain import DEFAULT_CHAIN, Role
 from nav2_triage.domain.evidence import Digest, Evidence, RunId
 from nav2_triage.domain.incident import Nanoseconds, Window
+from nav2_triage.domain.stamp_integrity import StampFinding
 
 Metric = Literal["linear_x", "linear_y", "angular_z", "steering"]
 
@@ -30,12 +31,19 @@ class Track(Contract):
     points: tuple[Digest | None, ...]
 
 
+class StampLink(Contract):
+    finding: StampFinding
+    before_id: Digest | None
+    after_id: Digest
+
+
 class Timeline(Contract):
     run_id: RunId
     revision_id: RunId
     window: Window
     comparable: bool
     blockers: tuple[str, ...]
+    stamp_links: tuple[StampLink, ...]
     records: tuple[Record, ...]
     tracks: tuple[Track, ...]
     focus_id: Digest | None
@@ -148,7 +156,17 @@ def timeline(runtime: Runtime, run_id: str, metric: Metric, pixels: int) -> Time
     )
     if focus is None:
         focus = next((r for r in rows if r.phase == "event"), rows[0] if rows else None)
+    ids = {(e.role.value, str(e.sample.ordinal)): e.evidence_id for e in report.snapshot.evidence}
+    links = tuple(
+        StampLink(
+            finding=f,
+            before_id=ids[f.signal, f.before.index] if f.before else None,
+            after_id=ids[f.signal, f.after.index],
+        )
+        for f in report.snapshot.clock.stamp_findings
+    )
     return Timeline(
+        stamp_links=links,
         run_id=run_id,
         revision_id=snapshot.revision_id,
         window=diag.window,

@@ -30,6 +30,11 @@ def register(app: typer.Typer, reader: MotionReader) -> None:
             typer.echo(
                 "Confirm both topics belong to one robot, then supply --command-topic and --odom-topic."
             )
+        for finding in r.stamp_findings:
+            pair = f"#{finding.before.index} -> " if finding.before else ""
+            typer.echo(
+                f"{finding.signal} {finding.axis} {finding.kind} x{finding.count} | rows {pair}#{finding.after.index}"
+            )
         for event in r.events:
             delta = ""
             if event.feedback_bracket:

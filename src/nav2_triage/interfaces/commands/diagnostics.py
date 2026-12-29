@@ -56,6 +56,11 @@ def render_preflight(report: Preflight) -> str:
             else "blocked by " + ", ".join(report.clock.blockers)
         )
     )
+    for finding in report.clock.stamp_findings:
+        pair = f"{finding.before.index} -> " if finding.before else ""
+        lines.append(
+            f"{finding.signal} {finding.axis} {finding.kind} x{finding.count} | ordinal {pair}{finding.after.index}"
+        )
     if report.warnings:
         lines.append("Warnings: " + ", ".join(report.warnings))
     lines.extend(render_evidence(item) for item in report.evidence)

@@ -30,6 +30,7 @@ def _feedback(
         rows = (subset[0].row, subset[-1].row)
     if (
         lo == 0
+        or (lo >= 2 and times[lo - 2] == times[lo - 1])
         or hi <= lo
         or first.ns - slack - subset[0].ns > gap
         or end - subset[-1].ns > gap
@@ -95,7 +96,12 @@ def transitions(
         # A recording dropout long after the review window cannot invalidate the onset.
         stop = bisect_left(command_times, end, i, j)
         # Never infer a command through a subsequent motion request or a recording cut.
-        if any(not 0 < b.ns - a.ns <= gap for a, b in pairwise(commands[i - 1 : stop + 1])):
+        # Check both cuts too: ID order cannot choose a winner at a tied recording time.
+        if (
+            (i >= 2 and commands[i - 2].ns == previous.ns)
+            or (stop + 1 < len(commands) and commands[stop + 1].ns == commands[stop].ns)
+            or any(not 0 < b.ns - a.ns <= gap for a, b in pairwise(commands[i - 1 : stop + 1]))
+        ):
             outcome = "command_gap"
         elif span < hold:
             if j == len(commands):

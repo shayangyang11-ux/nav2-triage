@@ -2,6 +2,7 @@
 
 from itertools import pairwise
 
+from nav2_triage.diagnostics.stamp_integrity import motion_stamps
 from nav2_triage.domain.evidence import (
     Binding,
     Cadence,
@@ -73,7 +74,12 @@ def check_clock(bindings: tuple[Binding, ...], scan: WindowScan) -> ClockCheck:
             if int(value) < last.get(key, 0):
                 blockers.add(f"{label}_regression:{binding.role.value}")
             last[key] = int(value)
+    findings = motion_stamps(bindings, scan)
+    for f in findings:
+        if f.axis == "log" and f.kind in ("changed", "unknown"):
+            blockers.add(f"log_value_conflict:{f.signal}")
     return ClockCheck(
+        stamp_findings=findings,
         comparable=not blockers,
         blockers=tuple(sorted(blockers)),
         roles=tuple(b.role for b in active),

@@ -14,16 +14,19 @@ from nav2_triage.domain.motion import ODOMETRY, TWIST_TYPES
 from nav2_triage.domain.motion_review import Point, Recording, Track
 
 
-def _velocity(data: bytes, kind: str) -> Velocity:
+def _motion(data: bytes, kind: str) -> tuple[Velocity, int | None]:
     """CDR v1. Align relative to the payload, never use the bag's executable type support."""
     if data[:4] not in (b"\x00\x01\x00\x00", b"\x00\x00\x00\x00"):
         raise ValueError("Unsupported encapsulation")
     order = "<" if data[1] else ">"
     payload = memoryview(data)[4:]
     offset = 0
+    header = None
     if kind != TWIST_TYPES[0]:
-        if struct.unpack_from(order + "I", payload, 4)[0] >= 1_000_000_000:
+        sec, ns = struct.unpack_from(order + "iI", payload)
+        if ns >= 1_000_000_000:
             raise ValueError("Invalid stamp")
+        header = sec * 1_000_000_000 + ns
         offset = 8
         for _ in range(2 if kind == ODOMETRY else 1):
             offset = (offset + 3) & ~3
@@ -37,7 +40,7 @@ def _velocity(data: bytes, kind: str) -> Velocity:
     if len(payload) != offset + 48 + (36 * 8 if kind == ODOMETRY else 0):
         raise ValueError("Unexpected motion layout")
     x, y, _, _, _, yaw = struct.unpack_from(order + "6d", payload, offset)
-    return Velocity(linear_x_m_s=x, linear_y_m_s=y, angular_z_rad_s=yaw)
+    return Velocity(linear_x_m_s=x, linear_y_m_s=y, angular_z_rad_s=yaw), header
 
 
 def _tracks(db: sqlite3.Connection) -> dict[int, Track]:
@@ -115,7 +118,7 @@ def _read(db: sqlite3.Connection, digest: str, command: str | None, odom: str | 
                     "recording_clock_regression", "Selected timestamps regress in message ID order"
                 )
             previous, last_time = row, stamp
-            points[key].append(Point(row, stamp, _velocity(data, tracks[key].message_type)))
+            points[key].append(Point(row, stamp, *_motion(data, tracks[key].message_type)))
         if any(len(value) != tracks[k].count for k, value in points.items()):
             raise ValueError("Missing motion data")
     pair = list(points.values())

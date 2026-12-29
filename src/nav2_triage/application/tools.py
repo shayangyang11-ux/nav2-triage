@@ -150,12 +150,33 @@ class Checks:
         examples: dict[Role, str] = {}
         for e in self.report.evidence:
             examples.setdefault(e.role, e.evidence_id)
-        flags = tuple(dict.fromkeys(code.split(":")[0] for code in check.blockers))
+        flags = list(dict.fromkeys(code.split(":")[0] for code in check.blockers))
+        refs: list[str] = []
+        if check.stamp_findings:
+            ids = {
+                (e.role.value, str(e.sample.ordinal)): e.evidence_id for e in self.report.evidence
+            }
+            # Reserve the first slots for complete pairs that block causal ordering.
+            for f in sorted(
+                check.stamp_findings,
+                key=lambda x: (
+                    x.axis != "log",
+                    x.kind not in ("changed", "unknown"),
+                    x.kind == "repeated",
+                ),
+            ):
+                if f.kind == "repeated":
+                    continue
+                if f.kind == "changed" and f.axis != "log":
+                    flags.append(f"{f.axis}_value_change")
+                pair = [ids[f.signal, w.index] for w in (f.before, f.after) if w is not None]
+                if len(set(refs + pair)) <= 16:
+                    refs = list(dict.fromkeys(refs + pair))
         return Result(
             status="ok" if check.comparable else "partial",
             facts=(_fact("comparable", "yes" if check.comparable else "no"),),
-            quality_flags=flags,
-            evidence_ids=tuple(examples.values()),
+            quality_flags=tuple(dict.fromkeys(flags)),
+            evidence_ids=tuple(dict.fromkeys([*refs, *examples.values()]))[:16],
         )
 
     def motion(self) -> Result:
