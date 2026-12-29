@@ -1,5 +1,7 @@
 # Nav2 Triage · 开发预览版
 
+优先体验本阶段功能时，解压后打开 `demo/p2/index.html`。查看[阶段验收矩阵与复跑命令](p2-acceptance.md)，核对时间戳异常、同版本配置冲突和主动取证。浏览本地报告无需 ROS、模型 Key 或网络。
+
 只看报告时，解压后打开 `demo/index.html` 即可。要操作工单，请先按下方「从空目录重跑」安装 wheel。首次安装依赖需要联网或已有本地缓存。本次发布只提供轻量包。
 
 包内 `demo/validation/rehearsal.json` 记录合成工单的源码候选、冲突拦截和三个版本的回归结果。它用于核对历史回执，不包含工作区数据库。重新演练见[工单说明](case-rehearsal.md)。
@@ -42,7 +44,7 @@
 
 ~~~sh
 uv sync --locked --python 3.12 --no-dev --no-install-project
-uv pip install --no-deps nav2_triage-0.1.0.dev77-py3-none-any.whl
+uv pip install --no-deps nav2_triage-0.1.0.dev78-py3-none-any.whl
 uv pip check
 uv run --no-sync python -m evals --output trial --followups
 uv run --no-sync python scripts/demo_case.py --output trial-case

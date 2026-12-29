@@ -10,11 +10,36 @@ from string import Template
 from zipfile import ZipFile
 
 if __package__:
+    from scripts import p2_receipt
     from scripts.build_preview import verify
 else:
+    import p2_receipt
     from build_preview import verify
 
 REHEARSAL = "demo/validation/rehearsal.json"
+
+
+def p2_summary(bundle: ZipFile, build: str) -> str:
+    prefix = "demo/p2/"
+    name = prefix + "receipt.json"
+    if name not in bundle.namelist():
+        legacy = re.fullmatch(r"0\.1\.0\.dev(\d+)", build)
+        if any(n.endswith(".whl") for n in bundle.namelist()) and not (
+            legacy and int(legacy[1]) < 78
+        ):
+            raise ValueError("Missing P2 acceptance receipt")
+        return "此归档未附 P2 离线验收回执。"
+    try:
+        record = json.loads(bundle.read(name))
+        p2_receipt.validate(record, build, lambda path: bundle.read(prefix + path))
+    except (KeyError, TypeError, AttributeError, IndexError) as exc:
+        raise ValueError("Incomplete P2 evidence") from exc
+    return (
+        "MCAP 接入和合成 DB3 配对已复核。同戳变速未丢失。三份相同底盘输出的录制给出三种上游线索。"
+        "两步前瞻验证了 45 个遮挡组合中的 43 个。使用隔离实验摘要的六项调查均通过本地规则复核。"
+        "固定顺序取证 18 次、增强规则 15 次。详见解压后的 demo/p2/index.html。"
+        "本次构建未重跑 ROS、第三方数据或在线模型。"
+    )
 
 
 def rehearsal_summary(bundle: ZipFile, build: str) -> str:
@@ -76,6 +101,7 @@ def render(path: Path) -> str:
             source = "demo/" + source
         record = json.loads(bundle.read(source))
         rehearsal = rehearsal_summary(bundle, record["build"])
+        p2 = p2_summary(bundle, record["build"])
     required = {
         "v2_rollback",
         "v3_rollback",
@@ -141,6 +167,7 @@ def render(path: Path) -> str:
     ):
         raise ValueError("Missing verification evidence")
     values = {
+        "p2": p2,
         "rehearsal": rehearsal,
         "count": len(required),
         "field": (

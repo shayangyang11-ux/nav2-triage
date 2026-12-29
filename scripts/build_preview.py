@@ -1,4 +1,4 @@
-"""Build a developer preview from the installed wheel and public synthetic inputs only."""
+"""Build a preview from the installed wheel, synthetic inputs and public summaries."""
 
 import os
 import subprocess
@@ -131,7 +131,82 @@ SIMULATION_FILES = (
         for arm in ("original", "candidate", "normal", "blackout")
     ),
 )
+P2_FILES = (
+    "scripts/p2_index.html",
+    *(
+        f"docs/{name}.md"
+        for name in (
+            "intake",
+            "motion-review",
+            "agent-value",
+            "upstream-tickets",
+            "stamp-integrity",
+            "stamp-trace",
+            "smoother-bench",
+            "deployment-audit",
+            "p2-acceptance",
+        )
+    ),
+    *(
+        f"contracts/v1/{name}.schema.json"
+        for name in ("intake-review", "motion-review", "stamp-trace")
+    ),
+    "examples/field/turtlebot3-motion.json",
+    *(
+        f"scripts/{name}.py"
+        for name in (
+            "verify_motion",
+            "agent_value",
+            "review_tickets",
+            "replay_stamp_trace",
+            "make_stamp_cases",
+            "make_motion_bag",
+            "deployment_audit",
+            "accept_p2",
+            "p2_receipt",
+        )
+    ),
+    *(
+        f"scripts/smoother_bench/{name}"
+        for name in (
+            "__init__.py",
+            "capture.py",
+            "evaluate.py",
+            "protocol.py",
+            "view.py",
+            "worker.py",
+            "CMakeLists.txt",
+            "launch.sh",
+        )
+    ),
+    "evals/smoother_sources.json",
+    *(
+        f"evals/{name}.py"
+        for name in (
+            "smoother_archive",
+            "smoother_review",
+            "smoother_view",
+            "visible_policy",
+            "location_value",
+            "probe_value",
+            "value_view",
+        )
+    ),
+    *(
+        f"evals/deployment/{name}"
+        for name in (
+            "__init__.py",
+            "cases.py",
+            "flash.py",
+            "inquiry.py",
+            "score.py",
+            "view.py",
+            "measurements.json",
+        )
+    ),
+)
 FILES = (
+    *P2_FILES,
     *SIMULATION_FILES,
     "pyproject.toml",
     "start-workbench.cmd",
@@ -481,6 +556,8 @@ def trial(work: Path, wheel: str) -> None:
 
     run(str(python), "-m", "evals", "--output", "demo", "--followups")
     run(str(python), "scripts/demo_case.py", "--output", "demo/case")
+    run(str(python), "-m", "scripts.accept_p2", "--output", "demo/p2")
+    run(str(python), "-m", "scripts.accept_p2", "--output", "demo/p2", "--verify")
     # Keep the temporary Git repository and SQLite workspace outside packaged demo data.
     run(str(python), "-m", "scripts.rehearse_inquiry", "--output", "check")
     run(str(python), "-m", "scripts.rehearse_inquiry", "--output", "check", "--verify")

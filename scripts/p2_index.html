@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Nav2 Triage · P2 验收</title>
+<style>
+*{box-sizing:border-box}body{background:#f0f4f7;color:#142f43;margin:0;font:16px/1.65 system-ui,sans-serif}
+main{width:min(960px,92%);margin:38px auto}header{background:#103043;color:white;padding:26px;border-radius:14px}
+h1,h2,p{margin:6px 0}h1{font-size:clamp(24px,4vw,32px)}h2{font-size:19px}header small{color:#91e4d5;letter-spacing:1px}
+article,section{background:white;border:1px solid #d8e1e8;border-radius:12px;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:16px}
+.grid,section{margin-top:16px}b{font-size:23px;font-weight:600;color:#116859}a{color:#035e86;text-underline-offset:3px}
+li{padding:9px 0}code,small{overflow-wrap:anywhere}footer{margin:20px 0;color:#476074}a:focus-visible{outline:3px solid #bf6700}
+</style><main>
+<header><small>NAV2 TRIAGE　/　P2　/　离线验收</small><h1>时间戳相同，速度也相同吗？</h1>
+<p>先核对指令在哪一级开始重复，再检查部署设置能否解释录制。包内复跑使用合成录制和隔离实验摘要，不发起模型请求。</p></header>
+<div class="grid">
+<article><h2>01　主动取证</h2><b>43 / 45</b><p>两步前瞻在 45 个遮挡组合中验证了 43 个；贪心选择验证 39 个。组合来自三个仿真版本。</p>
+<a href="strategy/index.html">比较调查路线和留出证据</a></article>
+<article><h2>02　配置生效核查</h2><b>18 → 15 次取证</b><p>两种本地规则均通过六个情境。增强规则遇到明确缺失的资料时提前停止。展开第 04 例检查参数与输出冲突。</p>
+<a href="deployment/index.html">查看逐案证据和复核建议</a></article>
+</div>
+<section><h2>03　相同底盘输出，三种解释</h2><p>可将每行的清单与录制一起导入工作台。三例都缺少里程计，不能确定实车是否停车。</p>
+<ul>
+<li>入口已重复　<a href="at-input/manifest.json">清单</a> · <a href="at-input/motion.mcap">MCAP</a></li>
+<li>平滑器前后出现分歧　<a href="at-smoother/manifest.json">清单</a> · <a href="at-smoother/motion.mcap">MCAP</a></li>
+<li>两次输出仅匹配一条输入　<a href="one-input/manifest.json">清单</a> · <a href="one-input/motion.mcap">MCAP</a></li>
+</ul></section>
+<section><h2>04　模型对照的边界</h2><p>在此前的一轮 DeepSeek Flash 调查中，模型通过 5 个情境，漏掉第 04 例的证据冲突。三组原始实验来自同一个已知问题，另外三组为人为构造。这项历史结果没有计入本次离线通过项。</p></section>
+<footer><a href="receipt.json">验收回执与文件摘要</a>　·　复核范围还包括 MCAP 接入、合成 DB3 指令与里程计配对、同戳变速保留和四组源码索引校验。</footer>
+</main></html>
