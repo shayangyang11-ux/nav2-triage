@@ -56,8 +56,10 @@ def features(case, row):
     return set(combinations(enumerate(parts), 2))
 
 
-def enhanced(case, seed=0):
+def enhanced(case, seed=0, *, budget=BUDGET):
     # Fixed deterministic pool. Never query the output oracle during selection.
+    if budget not in (BUDGET, 2 * BUDGET):
+        raise ValueError("Unsupported rule budget")
     rng = Random(seed)
     pool = {}
     while len(pool) < 128:
@@ -65,7 +67,7 @@ def enhanced(case, seed=0):
         pool[row] = features(case, row)
     chosen = []
     covered = set()
-    for _ in range(BUDGET):
+    for _ in range(budget):
 
         def priority(row, covered=covered):
             edges = sum(v in (d[0], 0, d[-1]) for v, d in zip(row, DOMAINS[case], strict=True))

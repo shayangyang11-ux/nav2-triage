@@ -5,7 +5,7 @@ import shutil
 
 import pytest
 
-from evals.limiter.inputs import DOMAINS, ROOT, validate
+from evals.limiter.inputs import DOMAINS, ROOT, enhanced, validate
 from evals.limiter.planner import campaign, disclosure
 from evals.limiter.score import load, trigger
 from scripts.limiter_discovery import compare
@@ -55,6 +55,11 @@ def test_dispatch_limits_and_replay(tmp_path, monkeypatch):
         "enhanced": ["explicit"],
     }
     assert result["cases"]["ramp"]["exclusive"] == {"agent": ["cross"], "enhanced": ["hold"]}
+    for case in result["cases"].values():
+        paired = case["paired"]
+        assert set(paired["hybrid"]) == set(case["triggers"])
+        assert sum(paired["outcomes"].values()) == 128
+        assert paired["outcomes"]["gain"] > 0
     assert b"AgentCross" in (tmp_path / "mock/ramp.cpp").read_bytes()
     assert len(calls) == manifest["maximum_requests"] == 6
     with pytest.raises(FileExistsError):
@@ -97,7 +102,17 @@ def test_compiled_results_and_no_model_claim(tmp_path):
     assert ramp["strategies"]["enhanced"]["first"] == {"hold": 4}
     assert axis["rule_seeds"]["any"] == 33
     assert ramp["rule_seeds"]["any"] == 92
+    assert axis["paired"]["rules_any"] == 64
+    assert ramp["paired"]["rules_any"] == 125
     for case, row in report["cases"].items():
+        paired = row["paired"]
+        assert paired["outcomes"] is None and paired["hybrid"] is None
+        first = enhanced(case)
+        rows = first + [t["row"] for t in paired["continuation"]]
+        assert rows == enhanced(case, budget=8)
+        assert len(set(map(tuple, rows))) == 8
+        with pytest.raises(ValueError, match="budget"):
+            validate(case, rows)
         assert all(row["tests"]["before"]["before"].values())
         assert not all(row["tests"]["before"]["after"].values())
         assert (output / f"{case}.cpp").read_bytes().count(b"TEST(") == 3

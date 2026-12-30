@@ -8,7 +8,12 @@ LABELS = {
     "hold": "到达目标后漂移",
     "cross": "行进中越过目标",
 }
-NAMES = {"enhanced": "增强规则", "agent": "Agent", "reference": "穷举参考"}
+NAMES = {
+    "enhanced": "增强规则",
+    "agent": "Agent",
+    "reference": "穷举参考",
+    "continuation": "规则第 5 至 8 条",
+}
 
 
 def witnesses(result):
@@ -78,7 +83,7 @@ def markdown(report):
     lines = [
         "# P3-E · 限速组件回归调查",
         "",
-        "每种策略每例最多 4 组输入。数值列依次为实验值和单变量对照值。穷举参考只用于事后复核。不计入任何策略。",
+        "主对照每种策略每例最多 4 组输入。另比较 8 组输入的总预算。数值列依次为实验值和单变量对照值。穷举参考不计入策略成绩。",
         "",
     ]
     if report["plans"] is None:
@@ -116,12 +121,30 @@ def markdown(report):
                 for name, p in result["strategies"].items()
             )
             lines.append(f"| {LABELS[key]} | {n} | {seeds[key]}/{seeds['total']} | {hits} |")
+        paired = result["paired"]
+        rule_names = "、".join(LABELS[k] for k in paired["rules_only"]) or "无"
+        lines += [
+            "",
+            f"**同预算复核**　规则选 8 条命中「{rule_names}」。更换候选池后有 {paired['rules_any']}/{seeds['total']} 批检出至少一种条件。",
+        ]
+        if paired["hybrid"] is not None:
+            hybrid_names = "、".join(LABELS[k] for k in paired["hybrid"]) or "无"
+            outcomes = paired["outcomes"]
+            lines += [
+                "",
+                f"规则前 4 条与 Agent 合并命中「{hybrid_names}」。复用同一份模型方案对比 8 条规则。",
+                f"覆盖严格增加 {outcomes['gain']} 批 · 相同 {outcomes['same']} 批 · 严格减少 {outcomes['loss']} 批 · 各有遗漏 {outcomes['tradeoff']} 批。",
+            ]
         lines += [
             "",
             "| 来源 | 输入 | 旧版 / 对照 | 修复版 / 对照 | 条件 |",
             "|---|---|---|---|---|",
         ]
-        strategies = dict(result["strategies"], reference={"trials": result["reference"]})
+        strategies = dict(
+            result["strategies"],
+            continuation={"trials": paired["continuation"]},
+            reference={"trials": result["reference"]},
+        )
         for name, plan in strategies.items():
             for t in plan["trials"]:
                 lines.append(

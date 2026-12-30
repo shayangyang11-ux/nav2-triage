@@ -5,9 +5,9 @@ import json
 from collections import Counter
 
 from .capture import CODE, VERSIONS, sha, sources
-from .inputs import DOMAINS, ROOT, enhanced, validate, vectors
+from .inputs import BUDGET, DOMAINS, ROOT, enhanced, validate, vectors
 
-PIN = "4e13513ad10fa93648cc743a9a1996677093b8f6aab182b40525fd46eb29b7cb"
+PIN = "a0cd41861fa308300b6b42a45a5cca96ffe245fa63f867538cba0448c1011b9e"
 SEEDS = 128
 
 
@@ -78,6 +78,43 @@ def evaluate(case, rows, grid):
     return dict(first=first, trials=results)
 
 
+def paired_rules(case, grid, agent):
+    """Hold the first four trials fixed. Spend four more on rules or a frozen proposal."""
+    rules = []
+    outcomes = Counter()
+    expanded = []
+    for seed in range(SEEDS):
+        rows = enhanced(case, seed, budget=2 * BUDGET)
+        base = evaluate(case, rows[:BUDGET], grid)
+        more = evaluate(case, rows[BUDGET:], grid)
+        rules.append(base)
+        eight = set(base["first"]) | set(more["first"])
+        expanded.append(eight)
+        if agent is not None:
+            mixed = set(base["first"]) | set(agent["first"])
+            # Incomparable sets are not ties, even when the counts match.
+            if mixed == eight:
+                outcomes["same"] += 1
+            elif mixed > eight:
+                outcomes["gain"] += 1
+            elif mixed < eight:
+                outcomes["loss"] += 1
+            else:
+                outcomes["tradeoff"] += 1
+        if seed == 0:
+            continuation = more["trials"]
+    union = None if agent is None else sorted(set(rules[0]["first"]) | set(agent["first"]))
+    return rules, dict(
+        continuation=continuation,
+        rules_only=sorted(expanded[0]),
+        hybrid=union,
+        rules_any=sum(bool(hits) for hits in expanded),
+        outcomes={k: outcomes[k] for k in ("gain", "same", "loss", "tradeoff")}
+        if agent is not None
+        else None,
+    )
+
+
 def compare(plans, folder=ROOT / "archive"):
     report, grids, pin = load(folder)
     if plans is not None and (
@@ -95,10 +132,11 @@ def compare(plans, folder=ROOT / "archive"):
                 counts[key] += 1
                 if key not in minimal or sum(map(abs, row)) < sum(map(abs, minimal[key])):
                     minimal[key] = row
-        rules = [evaluate(case, enhanced(case, i), grid) for i in range(SEEDS)]
+        agent = evaluate(case, plans[case]["runs"], grid) if plans is not None else None
+        rules, paired = paired_rules(case, grid, agent)
         strategies = {"enhanced": rules[0]}
-        if plans is not None:
-            strategies["agent"] = evaluate(case, plans[case]["runs"], grid)
+        if agent is not None:
+            strategies["agent"] = agent
         coverage = {name: set(s["first"]) for name, s in strategies.items()}
         cases[case] = dict(
             tests={v: report["cases"][case][v]["tests"] for v in VERSIONS},
@@ -106,6 +144,7 @@ def compare(plans, folder=ROOT / "archive"):
             triggers=dict(counts),
             reference=evaluate(case, [list(row) for row in minimal.values()], grid)["trials"],
             strategies=strategies,
+            paired=paired,
             rule_seeds=dict(
                 total=SEEDS,
                 any=sum(bool(r["first"]) for r in rules),
