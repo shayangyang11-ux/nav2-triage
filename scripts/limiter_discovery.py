@@ -33,7 +33,10 @@ def main():
     modes.add_argument("--record", type=Path)
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--resume", action="store_true", help="Only dispatch unstarted cases")
     args = parser.parse_args()
+    if args.resume and args.live is None:
+        parser.error("--resume requires --live and existing receipts")
     if args.preview:
         print(
             encode(
@@ -46,13 +49,13 @@ def main():
     if args.live is not None:
         if args.verify or args.archive:
             parser.error("Scoring and verification are offline only")
-        plans = campaign(args.output, args.live)
+        plans = campaign(args.output, args.live, resume=args.resume)
         for case, p in plans.items():
-            print(case, p["status"], p["reads"], p["calls"], p["usage"])
+            print(case, p["status"], p["reason"], p["reads"], p["calls"], p["usage"])
         return int(plans.keys() != DOMAINS.keys() or any(not p["runs"] for p in plans.values()))
     report = compare(args.output, args.record, args.archive or ROOT / "archive", args.verify)
     for case, result in report["cases"].items():
-        print(case, {k: v["first"] for k, v in result["strategies"].items()})
+        print(case, {k: v.get("unavailable", v["first"]) for k, v in result["strategies"].items()})
     return 0
 
 

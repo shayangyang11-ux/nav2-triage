@@ -110,6 +110,21 @@ def markdown(report):
             cells = [f"{sum(suites[k].values())}/{len(suites[k])}" for k in ("before", "after")]
             lines.append(f"| {label} | {cells[0]} | {cells[1]} |")
         seeds = result["rule_seeds"]
+        agent = result["strategies"].get("agent")
+        if agent is not None:
+            if agent.get("unavailable"):
+                lines += [
+                    "",
+                    f"**Agent 未交付** · `{agent['unavailable']}`。没有可执行输入。组合方案只用了规则前 4 条。",
+                ]
+            else:
+                rows = [t["row"] for t in agent["trials"]]
+                width = 2 if case == "axis" else 3
+                histories = {tuple(row[:width]) for row in rows}
+                lines += [
+                    "",
+                    f"Agent 提交 {len(rows)} 条输入。历史速度与目标速度共有 {len(histories)} 种组合。",
+                ]
         lines += [
             "",
             "| 触发条件 | 网格命中 | 规则命中批次 | 首次命中序号 |",
@@ -117,7 +132,7 @@ def markdown(report):
         ]
         for key, n in result["triggers"].items():
             hits = " · ".join(
-                f"{NAMES[name]} {p['first'].get(key, '未命中')}"
+                f"{NAMES[name]} {'未交付' if p.get('unavailable') else p['first'].get(key, '未命中')}"
                 for name, p in result["strategies"].items()
             )
             lines.append(f"| {LABELS[key]} | {n} | {seeds[key]}/{seeds['total']} | {hits} |")
@@ -132,7 +147,7 @@ def markdown(report):
             outcomes = paired["outcomes"]
             lines += [
                 "",
-                f"规则前 4 条与 Agent 合并命中「{hybrid_names}」。复用同一份模型方案对比 8 条规则。",
+                f"组合方案命中「{hybrid_names}」。按本轮交付结果与 8 条规则比较。",
                 f"覆盖严格增加 {outcomes['gain']} 批 · 相同 {outcomes['same']} 批 · 严格减少 {outcomes['loss']} 批 · 各有遗漏 {outcomes['tradeoff']} 批。",
             ]
         lines += [

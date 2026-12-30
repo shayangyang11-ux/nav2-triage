@@ -114,5 +114,14 @@ def investigate(model):
     )
 
 
-def campaign(folder, approval=None, transport=post):
-    return dispatch(folder, approval, transport, disclosure(), Investigator, investigate)
+def campaign(folder, approval=None, transport=post, *, resume=False):
+    return dispatch(
+        folder,
+        approval,
+        transport,
+        disclosure(),
+        Investigator,
+        investigate,
+        independent=True,
+        resume=resume,
+    )

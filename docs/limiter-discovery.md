@@ -46,6 +46,21 @@
 
 固定种子 0 时，规则增加 4 条后仍只覆盖原先的两个子条件。报告保留第 5 至 8 条的逐项观测。若加载模型回执，还会区分覆盖严格增加、相同、严格减少和各有遗漏。只看覆盖数会把互相漏掉不同条件的两组当作平局。
 
+## DeepSeek Flash 实测
+
+本轮模型未补充任何通过判据的触发条件。固定种子下增强规则前 4 条覆盖 2/4 种条件，规则前 8 条仍为 2/4，组合方案也为 2/4。保留规则和穷举作为该组件的回归来源。模型的交付可靠性与有效输入的命中情况分开记录。
+
+| 案例 | 交付情况 | 组合比规则 8 条覆盖更多 | 相同 | 更少 | 各有遗漏 |
+|---|---|---:|---:|---:|---:|
+| 反向减速 | 无输入，达到步数上限 | 0 | 95 | 33 | 0 |
+| 目标速度漂移 | 4 条输入，均未命中 | 0 | 66 | 62 | 0 |
+
+反向减速的第 2 次响应未产生有效动作。第 3 次读完测试时没有剩余提交机会。回执没有保存无效原文，不能进一步判断是格式、参数还是其他错误。组合方案在这个案例只执行了规则前 4 条。此行衡量的是未交付带来的损失，无法比较两份完整的 8 条方案。
+
+速度漂移的 4 条输入均为 `[4,3,4,j]`，只改变二阶幅值。以 j=1 为例，目标是从 3 增到 4，旧版输出 2.125，修复版 2.0625，两者都向目标反方向移动。这个现象可以单独调查，不满足本轮预设的越过目标且修复后恢复的判据。判据和模型请求模板在实测前固定，未给模型追加机会。
+
+共 6 次请求，输入 5,204 tokens，输出 310 tokens，按仓库费率估算 ¥0.012888，实际以服务商账单为准。首次运行在第一例耗尽步数后停止。随后增加独立案例续跑，离线重放第一例，只对第二例发送三次请求。两例使用同一批审批摘要。[脱敏回执](../evals/limiter/record)只存请求摘要、有效动作、计量和状态。128 批只更换规则候选池，不能据此估计模型多轮成功率。
+
 ## 复核与复用
 
 在仓库根目录执行。默认离线，无需密钥、ROS 或 C++ 环境。报告目录首次创建，复核时逐字节比对。未加载模型回执的报告不会给出模型成绩。
@@ -53,6 +68,8 @@
 ```bash
 python -m scripts.limiter_discovery --output runs/discovery
 python -m scripts.limiter_discovery --output runs/discovery --verify
+python -m scripts.limiter_discovery --record evals/limiter/record --output runs/discovery-flash
+python -m scripts.limiter_discovery --record evals/limiter/record --output runs/discovery-flash --verify
 ```
 
 阅读 `report.md` 和 `report.json`，分别使用 `axis.cpp`、`ramp.cpp` 对应的上游版本。导出每种策略每个条件首次命中的样例及穷举参考，相同输入只保留一次。默认导出的 6 条断言已用 GCC 13.3.0 和 GoogleTest 实跑，旧版 0/6、修复版 6/6。穷举参考与策略的来源在测试名中分开。
@@ -65,4 +82,4 @@ python -m scripts.limiter_discovery --output runs/recheck --archive runs/recaptu
 python -m evals.limiter.verify_native --report runs/recheck --fetch
 ```
 
-模型调查与评分分两次运行。先用 `python -m scripts.limiter_discovery --preview` 审阅请求范围和摘要。仅在获准发送公开节选和承担费用后使用 `--live 审批摘要 --output 新回执目录`。DeepSeek Flash 最多 6 次请求，按仓库费率预留 ¥0.12288。默认不重试，不发送设备记录、修复内容或测量结果。离线使用 `--record 回执目录 --output 新报告目录` 重放。请求摘要校验能发现上下文漂移，不能代替服务商签名。
+模型调查与评分分两次运行。先用 `python -m scripts.limiter_discovery --preview` 审阅请求范围和摘要。仅在获准发送公开节选和承担费用后使用 `--live 审批摘要 --output 新回执目录`。DeepSeek Flash 最多 6 次请求，按仓库费率预留 ¥0.12288。不发送设备记录、修复内容或测量结果。未交付时命令返回非零，保留回执供离线评分。仅在原授权仍有效、原目录完整且确有尚未开始的独立案例时，才可为原命令增加 `--resume`。已开始的案例只读回放，回执缺失时停止。请求摘要校验能发现上下文漂移，不能代替服务商签名。

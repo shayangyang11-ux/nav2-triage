@@ -212,7 +212,11 @@ def campaign(folder, approval=None, transport=post):
     return dispatch(folder, approval, transport, disclosure(), Flash, design)
 
 
-def dispatch(folder, approval, transport, manifest, planner, investigate):
+def dispatch(
+    folder, approval, transport, manifest, planner, investigate, *, independent=False, resume=False
+):
+    if resume and (approval is None or not independent):
+        raise ValueError("Resume requires an approved independent campaign")
     client = None
     if approval is not None:
         if approval != manifest["approval"]:
@@ -221,17 +225,31 @@ def dispatch(folder, approval, transport, manifest, planner, investigate):
         if not re.fullmatch("[!-~]{8,512}", key):
             raise ValueError("Missing key")
         client = CloudModel(PROFILE, key, transport)
-        folder.mkdir(parents=True, exist_ok=False)
-        (folder / "approval.txt").write_bytes((approval + "\n").encode())
-    elif (folder / "approval.txt").read_bytes() != (manifest["approval"] + "\n").encode():
-        raise ValueError("Unbound campaign")
+        if not resume:
+            folder.mkdir(parents=True, exist_ok=False)
+            (folder / "approval.txt").write_bytes((approval + "\n").encode())
+    if approval is None or resume:
+        if (folder / "approval.txt").read_bytes() != (manifest["approval"] + "\n").encode():
+            raise ValueError("Unbound campaign")
+    existing = {p.name for p in folder.iterdir()} - {"approval.txt"} if resume else set()
+    if resume and not existing:
+        raise ValueError("Missing prior receipts")
     rows = {}
     for role in manifest["requests"]:
-        model = planner(role, folder, manifest["requests"][role], client)
+        # A started case can only replay. Missing turns never authorize another dispatch.
+        replay = resume and any(name.startswith(role + "-") for name in existing)
+        if resume and not replay and existing:
+            raise ValueError("Unexpected receipt sequence")
+        model = planner(role, folder, manifest["requests"][role], None if replay else client)
         row = investigate(model)
         if row["calls"] != model.calls or not model.calls or row["reason"] == "model_error":
             raise ValueError("Unverified request")
+        if replay:
+            existing.difference_update(f"{role}-{n}.json" for n in range(1, model.calls + 1))
         rows[role] = row
-        if not row["usage"] or row["status"] != "completed":
+        exhausted = independent and row["reason"] in ("step_limit", "correction_limit")
+        if not row["usage"] or (row["status"] != "completed" and not exhausted):
             break
+    if existing:
+        raise ValueError("Unexpected receipt sequence")
     return rows

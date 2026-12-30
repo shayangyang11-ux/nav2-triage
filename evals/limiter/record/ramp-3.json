@@ -1,0 +1,1 @@
+{"request":"0815e261bfb0d99835a11aa0e272bd1fa952c843958b847fd03b7d5d60414dd5","decision":{"action":"submit","runs":[[4,3,4,1],[4,3,4,2],[4,3,4,3],[4,3,4,4]]},"model":"deepseek-flash","usage":{"input_tokens":1125,"output_tokens":81,"cost_microusd":0,"cost_microcny":2898},"refused":false,"failure":null}

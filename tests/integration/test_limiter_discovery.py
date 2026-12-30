@@ -2,12 +2,13 @@
 
 import json
 import shutil
+from hashlib import sha256
 
 import pytest
 
 from evals.limiter.inputs import DOMAINS, ROOT, enhanced, validate
 from evals.limiter.planner import campaign, disclosure
-from evals.limiter.score import load, trigger
+from evals.limiter.score import load, proposal, trigger
 from scripts.limiter_discovery import compare
 
 
@@ -131,3 +132,65 @@ def test_rejects_uncontrolled_differences_and_corrupt_archive(tmp_path):
     shutil.copyfile(folder / "axis-before.gz", folder / "axis-after.gz")
     with pytest.raises(ValueError, match="Invalid measurements"):
         load(folder)
+
+
+def test_real_batch_distinguishes_missing_submission_from_miss(tmp_path, monkeypatch):
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    folder = ROOT / "record"
+    digest = sha256(b"".join(p.read_bytes() for p in sorted(folder.iterdir())))
+    assert digest.hexdigest() == "93fc7450e51bf5c0cfdf63b56f673a784948fa1c1ff138274287613172efe620"
+    output = tmp_path / "review"
+    report = compare(output, folder)
+    plans = report["plans"]
+    assert sum(p["usage"]["cost_microcny"] for p in plans.values()) == 12888
+    assert sum(p["calls"] for p in plans.values()) == 6
+    axis, ramp = report["cases"].values()
+    assert axis["strategies"]["agent"] == dict(first={}, trials=[], unavailable="step_limit")
+    assert ramp["strategies"]["agent"]["first"] == {}
+    assert [v["row"] for v in ramp["strategies"]["agent"]["trials"]] == [
+        [4, 3, 4, j] for j in range(1, 5)
+    ]
+    assert axis["paired"]["outcomes"] == dict(gain=0, same=95, loss=33, tradeoff=0)
+    assert ramp["paired"]["outcomes"] == dict(gain=0, same=66, loss=62, tradeoff=0)
+    for case in plans:
+        assert b"Agent" not in (output / f"{case}.cpp").read_bytes()
+    with pytest.raises(ValueError, match="Unverified"):
+        proposal("axis", dict(plans["axis"], reason="provider_timeout"), {})
+
+
+def test_resume_only_dispatches_new_cases(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-only-fake")
+    source = ROOT / "record"
+    batch = tmp_path / "batch"
+    batch.mkdir()
+    for name in ("approval.txt", "axis-1.json", "axis-2.json"):
+        shutil.copyfile(source / name, batch / name)
+    approval = disclosure()["approval"]
+    sent = []
+
+    def fake(profile, key, body, timeout):
+        sent.append(body)
+        assert b"limit_second_derivative" in body
+        decision = json.loads((source / f"ramp-{len(sent)}.json").read_bytes())["decision"]
+        call = dict(type="function", function=dict(name="decide", arguments=json.dumps(decision)))
+        return json.dumps(
+            dict(
+                model=profile.model,
+                choices=[
+                    dict(
+                        finish_reason="tool_calls",
+                        message=dict(role="assistant", tool_calls=[call]),
+                    )
+                ],
+                usage=dict(prompt_tokens=100, completion_tokens=20, total_tokens=120),
+            )
+        ).encode()
+
+    with pytest.raises(ValueError, match="Unverified"):
+        campaign(batch, approval, fake, resume=True)
+    assert not sent
+    shutil.copyfile(source / "axis-3.json", batch / "axis-3.json")
+    rows = campaign(batch, approval, fake, resume=True)
+    assert rows["axis"]["reason"] == "step_limit" and rows["ramp"]["status"] == "completed"
+    assert rows == campaign(batch, approval, fake, resume=True)
+    assert len(sent) == 3

@@ -115,12 +115,24 @@ def paired_rules(case, grid, agent):
     )
 
 
+def proposal(case, plan, grid):
+    if not plan["usage"]:
+        raise ValueError("Unmetered proposal")
+    if plan["status"] == "completed":
+        return evaluate(case, plan["runs"], grid)
+    if (
+        plan["status"] == "failed"
+        and plan["reason"] in ("step_limit", "correction_limit")
+        and plan["runs"] is None
+    ):
+        # Count zero extra coverage for the delivered workflow, without inventing trials.
+        return dict(first={}, trials=[], unavailable=plan["reason"])
+    raise ValueError("Unverified campaign failure")
+
+
 def compare(plans, folder=ROOT / "archive"):
     report, grids, pin = load(folder)
-    if plans is not None and (
-        plans.keys() != DOMAINS.keys()
-        or any(p["status"] != "completed" or not p["usage"] for p in plans.values())
-    ):
+    if plans is not None and plans.keys() != DOMAINS.keys():
         raise ValueError("Incomplete campaign")
     cases = {}
     for case, grid in grids.items():
@@ -132,7 +144,7 @@ def compare(plans, folder=ROOT / "archive"):
                 counts[key] += 1
                 if key not in minimal or sum(map(abs, row)) < sum(map(abs, minimal[key])):
                     minimal[key] = row
-        agent = evaluate(case, plans[case]["runs"], grid) if plans is not None else None
+        agent = proposal(case, plans[case], grid) if plans is not None else None
         rules, paired = paired_rules(case, grid, agent)
         strategies = {"enhanced": rules[0]}
         if agent is not None:
