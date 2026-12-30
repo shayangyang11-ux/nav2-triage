@@ -1,0 +1,1 @@
+{"request":"8285ea1a390313d85d05efbb7c5edce28d0cc76774eddb78a8620de42b74af42","model":"deepseek-flash","elapsed_ms":3000,"input_tokens":400,"output_tokens":570,"reasoning_tokens":549,"reasoning_present":true,"status":"ok","answer":{"claim":"input_topic","evidence":["controller","smoother","traffic"]}}

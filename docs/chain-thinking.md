@@ -2,6 +2,20 @@
 
 在 [P3-F](chain-inquiry.md) 的隔离工单上分别测量结论正确率、必要证据覆盖、过度归因、未交付、请求耗时和估算费用。目标是分离“看见同样的证据后能否判断正确”和“能否自主找到这些证据”。本实验只回答前一个问题。
 
+## 本轮结论
+
+在每次输出上限 2,048 tokens 的条件下，保留增强规则作为已知链路的默认调查方式。本轮共 18 次请求，[脱敏回执](../evals/chain/paired)的返回型号均为 `deepseek-flash`。开启组 9 次均报告正数推理用量，关闭组均为零。按项目费率合计估算 ¥0.120670，未加跑。
+
+| 模式 | 结论正确 | 含证据通过 | 截断 | 请求耗时中位数 | 估算费用 |
+|---|---:|---:|---:|---:|---:|
+| 全读增强规则 | 9/9 | 9/9 | 0 | — | 无 API 费用 |
+| Flash 关闭思考 | 4/9 | 4/9 | 0 | 0.609 秒 | ¥0.008298 |
+| Flash 开启 high | 4/9 | 3/9 | 4 | 9.515 秒 | ¥0.112372 |
+
+开启组在输入话题不一致和输入类型不一致两例中通过，关闭组分别判为上游未发和证据冲突。平滑器未激活一例，开启组答对了结论，只引用生命周期和消息计数，缺少排除输入链路异常所需的控制器与平滑器材料，复核后存疑。
+
+开启组的输出共 13,152 tokens，其中 13,050 为推理用量。输出类型不一致、输出话题不一致、缺少驱动配置及混入其他批次配置四例均将 2,048 tokens 用于推理，未交付答案。其中三例关闭组通过。主指标保留全部九例。只看两组都交付的五例会排除四例超限失败，不能据此推断提高上限后的结果。当前实验不回答其他推理强度、其他模型、现场工单或自主搜索的效果。
+
 ## 设计
 
 - 固定 `deepseek-flash` 和 JSON 输出。开启组发送 `thinking.type=enabled` 与 `reasoning_effort=high`，关闭组显式发送 `thinking.type=disabled`。两边都省略温度。调用参数依据 [DeepSeek 思考模式说明](https://api-docs.deepseek.com/zh-cn/guides/thinking_mode/) 和 [JSON 输出要求](https://api-docs.deepseek.com/zh-cn/guides/json_mode/)。
@@ -21,11 +35,11 @@ python -m scripts.chain_thinking --preview --scope paired
 
 仅在确认授权和使用额度后，通过 `--scope` 选择同一范围，以 `--live 审批摘要 --output 新回执目录` 发起批次。每请求按输入 2,048、最大输出 2,048 tokens 预留。以 [DeepSeek 价格表](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) 的高峰未命中单价估算，输入和输出每百万 tokens 分别按 2 元和 8 元计算。单例预留 ¥0.02048，配对预留 ¥0.36864。价格可能变化，实际以服务商账单为准。
 
-完成批次后可在无密钥的环境复核。以下命令假定已有完整配对回执，单例需改用 `--scope single` 和对应目录。
+仓库附带本轮完整配对回执。以下命令可在无密钥环境离线复核，不会重发请求。
 
 ```powershell
-python -m scripts.chain_thinking --scope paired --record runs/p3g/live --output runs/p3g/report
-python -m scripts.chain_thinking --scope paired --record runs/p3g/live --output runs/p3g/report --verify
+python -m scripts.chain_thinking --scope paired --record evals/chain/paired --output runs/p3g/review
+python -m scripts.chain_thinking --scope paired --record evals/chain/paired --output runs/p3g/review --verify
 ```
 
 输出为 `report.md` 和 `report.json`。复核验证请求摘要、回执结构和报告字节，不能证明服务商身份或历史底层模型版本。单轮比较不用于推断普遍胜率。

@@ -8,6 +8,17 @@ from .session import Session, review
 from .thinking import cases, replay
 
 NAMES = {"enabled": "Flash 思考开启", "disabled": "Flash 思考关闭", "rules": "增强规则"}
+TITLES = {
+    "a0": "正常送达",
+    "b0": "输入话题不一致",
+    "c0": "输出类型不一致",
+    "d0": "平滑器未激活",
+    "e0": "输出话题不一致",
+    "f0": "输入类型不一致",
+    "g0": "上游未发送",
+    "missing": "驱动配置缺失",
+    "mixed": "混入其他批次配置",
+}
 
 
 def measure(snapshot, arm, turn=None):
@@ -62,14 +73,27 @@ def compare(folder, scope):
             passed=sum(r["passed"] for r in rows.values()),
             overclaims=sum(r["overclaim"] for r in rows.values()),
             undelivered=sum(r["status"] != "ok" for r in rows.values()),
+            truncated=sum(t.status == "truncated" for t in meter),
+            reasoning_tokens=sum(t.reasoning_tokens for t in meter)
+            if meter and all(t.reasoning_tokens is not None for t in meter)
+            else None,
             reasoning_observed=sum(t.reasoning_present or bool(t.reasoning_tokens) for t in meter),
             median_ms=median(t.elapsed_ms for t in meter) if meter else None,
             input_tokens=sum(t.input_tokens for t in meter),
             output_tokens=sum(t.output_tokens for t in meter),
             cost_microcny=sum(2 * t.input_tokens + 8 * t.output_tokens for t in meter),
         )
+    pairs = {}
+    if scope == "paired":
+        a, b = groups["enabled"], groups["disabled"]
+        pairs = dict(
+            enabled_only=[k for k in a if a[k]["passed"] and not b[k]["passed"]],
+            disabled_only=[k for k in a if b[k]["passed"] and not a[k]["passed"]],
+            both_delivered=[k for k in a if a[k]["status"] == b[k]["status"] == "ok"],
+        )
     return dict(
         scope=scope,
+        pairs=pairs,
         summary=summary,
         rows=groups,
         calls={
@@ -94,15 +118,33 @@ def render(report):
         lines.append(
             f"| {NAMES[mode]} | {s['correct']}/{n} | {s['passed']}/{n} | {s['overclaims']} | {s['undelivered']} | {flags} | {latency} | ¥{s['cost_microcny'] / 1e6:.6f} |"
         )
+    total = sum(s["cost_microcny"] for s in report["summary"].values())
+    lines += [
+        "",
+        f"本轮合计估算 ¥{total / 1e6:.6f}。推理用量已包含在输出用量中。",
+        "",
+        "| 模式 | 输入 tokens | 输出 tokens | 推理 tokens | 截断次数 |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for mode, s in report["summary"].items():
+        if mode != "rules":
+            reasoning = s["reasoning_tokens"] if s["reasoning_tokens"] is not None else "未报告"
+            lines.append(
+                f"| {NAMES[mode]} | {s['input_tokens']} | {s['output_tokens']} | {reasoning} | {s['truncated']} |"
+            )
     if report["scope"] == "single":
         lines += ["", "只运行一例开启思考的请求。没有关闭组。"]
     else:
-        a, b = (report["rows"][k] for k in ("enabled", "disabled"))
-        win = sum(a[k]["passed"] and not b[k]["passed"] for k in a)
-        lost = sum(b[k]["passed"] and not a[k]["passed"] for k in a)
+        pairs = report["pairs"]
+
+        def names(key):
+            return "、".join(TITLES[k] for k in pairs[key]) or "无"
+
         lines += [
             "",
-            f"仅开启通过 {win} 例 · 仅关闭通过 {lost} 例 · 通过状态相同 {len(a) - win - lost} 例。",
+            f"- 仅开启通过的情境为 {names('enabled_only')}。",
+            f"- 仅关闭通过的情境为 {names('disabled_only')}。",
+            f"- 两组均交付有效答案的情境共 {len(pairs['both_delivered'])} 个。主表保留所有未交付情境。",
         ]
     lines += [
         "",
@@ -112,8 +154,9 @@ def render(report):
     for case in report["rows"]["rules"]:
         for mode, rows in report["rows"].items():
             row = rows[case]
+            missing = (", ".join(row["missing"]) or "—") if row["status"] == "ok" else "未交付"
             lines.append(
-                f"| {case} | {NAMES[mode]} | {row['claim'] or row['status']} | {', '.join(row['missing']) or '—'} | {row['reviewed'] or '—'} | {'通过' if row['passed'] else '未通过'} |"
+                f"| {case} {TITLES[case]} | {NAMES[mode]} | {row['claim'] or row['status']} | {missing} | {row['reviewed'] or '—'} | {'通过' if row['passed'] else '未通过'} |"
             )
     lines += [
         "",

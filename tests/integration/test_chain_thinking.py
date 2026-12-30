@@ -1,6 +1,8 @@
 """The paid path is exercised with a fake transport. Never dispatch in CI."""
 
 import json
+from hashlib import sha256
+from pathlib import Path
 
 import pytest
 
@@ -146,3 +148,29 @@ def test_correct_label_without_receipts_gets_no_credit():
     assert row["reviewed"] == "unresolved"
     failed = measure(snapshot, arm, normalize(response("", finish="length"), "0" * 64, 1))
     assert failed["status"] == "truncated" and failed["claim"] is None
+
+
+def test_real_flash_batch_replays_without_credentials(monkeypatch):
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    folder = Path(__file__).resolve().parents[2] / "evals/chain/paired"
+    assert (
+        sha256(b"".join(p.read_bytes() for p in sorted(folder.iterdir()))).hexdigest()
+        == "cc809af127d08a565b8b1003dc505af2b6f62bd12b0c4e5d8a81820e8f892bd2"
+    )
+    report = compare(folder, "paired")
+    assert report["pairs"] == dict(
+        enabled_only=["b0", "f0"],
+        disabled_only=["c0", "missing", "mixed"],
+        both_delivered=["a0", "b0", "d0", "f0", "g0"],
+    )
+    summary = report["summary"]
+    on, off = summary["enabled"], summary["disabled"]
+    assert len(report["calls"]) == 18
+    assert (on["correct"], off["correct"]) == (4, 4)
+    assert (on["passed"], off["passed"], summary["rules"]["passed"]) == (3, 4, 9)
+    assert (on["reasoning_observed"], off["reasoning_observed"]) == (9, 0)
+    assert (on["reasoning_tokens"], off["reasoning_tokens"]) == (13050, 0)
+    assert (on["truncated"], off["truncated"]) == (4, 0)
+    assert on["cost_microcny"] + off["cost_microcny"] == 120670
+    assert report["rows"]["enabled"]["d0"]["missing"] == ["controller", "smoother"]
+    assert b"0.120670" in render(report)

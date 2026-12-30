@@ -24,6 +24,8 @@
 
 **速度指令为什么没送到**　[跨模块调查](docs/chain-inquiry.md)结合部署文件、运行时话题及消息计数，区分类型不一致、重映射错误、节点未激活与上游未发送。附 Jazzy 隔离实测资料和离线 Agent 接口。
 
+**思考模式能改善判断吗**　[9 组配对实验](docs/chain-thinking.md)中，开启思考补对了两种输入链路故障，也有 4 例在交付前耗尽输出预算。可离线核对 18 份脱敏回执。
+
 **实验设计对照**　[同一工单上的增强规则与两组 DeepSeek Flash 方案](docs/costmap-design.md)都可离线复查。两组模型在首次发布就检查增量，误拒了正确修复。增强规则在这一组件场景通过。
 
 **开发源码新增**　[代价地图订阅顺序回归](docs/costmap-bench.md)保留了 40 次独立启动的逐轮观测。旧版提前订阅时 5/5 正常，迟到订阅时 5/5 缺少底图。在源码根目录执行 `python -m scripts.costmap_bench.evaluate evals/p3/k7 --verify --html k7.html`，无需 ROS 即可生成离线报告。
