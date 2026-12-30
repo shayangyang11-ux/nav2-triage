@@ -1,0 +1,30 @@
+{
+  "graph": {
+    "controller": [
+      "intent",
+      "TwistStamped"
+    ],
+    "driver": [
+      "filtered",
+      "Twist"
+    ],
+    "input": [
+      "intent",
+      "TwistStamped"
+    ],
+    "output": [
+      "filtered",
+      "TwistStamped"
+    ]
+  },
+  "matched": [
+    1,
+    0
+  ],
+  "state": "active",
+  "traffic": {
+    "filtered": 15,
+    "received": 0,
+    "sent": 10
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "input": "intent",
+  "output": "filtered",
+  "type": "TwistStamped"
+}
